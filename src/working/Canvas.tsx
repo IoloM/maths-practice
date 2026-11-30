@@ -61,6 +61,16 @@ const GROW_MARGIN = 140;
 const GROW_STEP = 420;
 /** how long to hold still at the end of a stroke for it to snap into a line or shape */
 const HOLD_MS = 450;
+/**
+ * iPad and iPhone: the Apple Pencil also arrives as touches marked 'stylus', which can be stopped
+ * from scrolling while fingers still scroll. Elsewhere (a Surface or other Windows pen, an S Pen, a
+ * Chromebook stylus) a pen obeys touch-action just like a finger: if the page may scroll, the pen
+ * scrolls it and the browser cancels the stroke. So there the canvas never lets the browser scroll,
+ * and with "Pencil only" a finger dragged over it scrolls the page by hand.
+ */
+const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+/** the eraser end of a pen (a Surface Pen's top button), in PointerEvent.buttons */
+const ERASER_END = 32;
 
 export default function DrawingCanvas(props: Props) {
   const { strokes, onChange, tool, color, size, paper, pencilOnly, onHeight, fixedHeight, transparent, label, handle, onHistory, units, onCommit, onPen } = props;
@@ -83,6 +93,12 @@ export default function DrawingCanvas(props: Props) {
   const lasso = useRef<P[] | null>(null);
   const selDrag = useRef<{ mode: 'move' | 'scale'; from: P; before: Stroke[]; box: Box } | null>(null);
   const hover = useRef<P | null>(null);
+  /** hovering with a pen's eraser end */
+  const hoverRubber = useRef(false);
+  /** the tool for the stroke under way (the rubber when it's a pen's eraser end) */
+  const active = useRef<Tool>(tool);
+  /** a finger scrolling the page (Pencil only, not on an iPad) */
+  const finger = useRef<{ id: number; x: number; y: number } | null>(null);
   const erasing = useRef<{ removed: boolean } | null>(null);
   const activePointer = useRef<number | null>(null);
   const [sel, setSel] = useState<number[] | null>(null);
@@ -269,7 +285,7 @@ export default function DrawingCanvas(props: Props) {
     const h = hover.current;
     if (h) {
       ctx.save();
-      if (tool === 'eraser') {
+      if (tool === 'eraser' || hoverRubber.current || (activePointer.current !== null && active.current === 'eraser')) {
         ctx.strokeStyle = accent;
         ctx.lineWidth = 1.2 * px;
         ctx.beginPath();
@@ -356,12 +372,24 @@ export default function DrawingCanvas(props: Props) {
   };
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (tool === 'hand' || !accepts(e) || activePointer.current !== null) return;
+    if (props.tool === 'hand') return;
+    if (!accepts(e)) {
+      // Pencil only, not on an iPad: a finger scrolls the page
+      if (!IOS && !finger.current) {
+        finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
+    if (activePointer.current !== null) return;
     if (e.button !== undefined && e.button > 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
     activePointer.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
     if (e.pointerType === 'pen') onPen?.();
+    // the eraser end of the pen rubs out, whatever the tool
+    const tool = e.pointerType === 'pen' && e.buttons & ERASER_END ? 'eraser' : props.tool;
+    active.current = tool;
     const [x, y, p] = point(e);
     hover.current = e.pointerType === 'mouse' && tool === 'eraser' ? [x, y] : null;
     if (tool === 'eraser') {
@@ -388,15 +416,28 @@ export default function DrawingCanvas(props: Props) {
   };
 
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const f = finger.current;
+    if (f && f.id === e.pointerId) {
+      const dx = e.clientX - f.x,
+        dy = e.clientY - f.y;
+      f.x = e.clientX;
+      f.y = e.clientY;
+      const side = wrapRef.current?.closest('.ink-scroller') as HTMLElement | null;
+      if (side && side.scrollWidth > side.clientWidth) side.scrollLeft -= dx;
+      window.scrollBy(0, -dy);
+      return;
+    }
     if (activePointer.current !== e.pointerId) {
-      // the Pencil hovering over the page (iPad Pro), or the mouse with the rubber: show where it'll touch
-      if (e.pointerType === 'pen' || (e.pointerType === 'mouse' && tool === 'eraser')) {
+      // the pen hovering over the page (iPad Pro, Surface), or the mouse with the rubber: show where it'll touch
+      if (e.pointerType === 'pen' || (e.pointerType === 'mouse' && props.tool === 'eraser')) {
         const [x, y] = point(e);
         hover.current = [x, y];
+        hoverRubber.current = e.pointerType === 'pen' && !!(e.buttons & ERASER_END);
         schedule();
       }
       return;
     }
+    const tool = active.current;
     e.preventDefault();
     const native = e.nativeEvent;
     const got = typeof native.getCoalescedEvents === 'function' ? native.getCoalescedEvents() : [];
@@ -478,10 +519,15 @@ export default function DrawingCanvas(props: Props) {
   };
 
   const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (finger.current?.id === e.pointerId) {
+      finger.current = null;
+      return;
+    }
     if (activePointer.current !== e.pointerId) return;
     activePointer.current = null;
     stopHold();
-    const cancelled = e.type === 'pointercancel';
+    // a stroke the browser cut short (pointercancel) keeps what was drawn
+    const tool = active.current;
     if (tool === 'eraser') {
       erasing.current = null;
       if (e.pointerType !== 'mouse') hover.current = null;
@@ -507,15 +553,15 @@ export default function DrawingCanvas(props: Props) {
       liveShapes.current = null;
       shapeStart.current = null;
       const [x, y] = point(e);
-      if (shapes && a && !cancelled && dist(a, [x, y]) * scale > 4) commit([...strokesRef.current, ...shapes]);
+      if (shapes && a && dist(a, [x, y]) * scale > 4) commit([...strokesRef.current, ...shapes]);
       schedule();
       return;
     }
     if (snapped.current && liveShapes.current) {
-      if (!cancelled) commit([...strokesRef.current, ...liveShapes.current]);
+      commit([...strokesRef.current, ...liveShapes.current]);
     } else {
       const s = live.current;
-      if (s && s.points.length >= 3 && !cancelled) commit([...strokesRef.current, finishStroke(s, point(e))]);
+      if (s && s.points.length >= 3) commit([...strokesRef.current, finishStroke(s, e.type === 'pointercancel' ? null : point(e))]);
     }
     live.current = null;
     liveShapes.current = null;
@@ -632,7 +678,7 @@ export default function DrawingCanvas(props: Props) {
         ref={canvasRef}
         role="img"
         aria-label={label}
-        style={{ width, height, cursor: tool === 'eraser' ? 'none' : tool === 'lasso' ? 'default' : 'crosshair', touchAction: pencilOnly ? 'pan-x pan-y' : 'none', pointerEvents: tool === 'hand' ? 'none' : undefined }}
+        style={{ width, height, cursor: tool === 'eraser' ? 'none' : tool === 'lasso' ? 'default' : 'crosshair', touchAction: pencilOnly && IOS ? 'pan-x pan-y' : 'none', pointerEvents: tool === 'hand' ? 'none' : undefined }}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -640,6 +686,7 @@ export default function DrawingCanvas(props: Props) {
         onPointerLeave={() => {
           if (hover.current && activePointer.current === null) {
             hover.current = null;
+            hoverRubber.current = false;
             schedule();
           }
         }}
