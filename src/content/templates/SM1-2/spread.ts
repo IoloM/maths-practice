@@ -3,7 +3,7 @@ import { expectClose } from '../../../engine/core/numeric';
 import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
 
@@ -126,9 +126,9 @@ const freqTable = defineTemplate({
     const ctx = r.pick(['the number of goals scored in a football match', 'the number of books read by a student last month', 'the number of people in a car passing a checkpoint', 'the number of emails a worker receives in an hour']);
     const M = S3(mean),
       SD = S3(sd, { alts: [Math.sqrt((Sfx2 - (Sfx * Sfx) / n) / (n - 1))] });
-    const table = `| $x$ | ${xs.join(' | ')} |\n|---|${xs.map(() => '---').join('|')}|\n| Frequency $f$ | ${fs.join(' | ')} |`;
+    const tbl = table([['$x$', ...xs], ['Frequency $f$', ...fs]]);
     return {
-      stem: md`The table shows ${ctx}, $x$, for a sample.\n\n${table}`,
+      stem: md`The table shows ${ctx}, $x$, for a sample.${tbl}`,
       parts: [
         part({ label: 'a', marks: 2, prompt: 'Calculate the mean of x.', answer: M, scheme: [M1(md`$\dfrac{\sum fx}{\sum f} = \dfrac{${Sfx}}{${n}}$`), A1(md`$${answerTex(M)}$`)], hints: ['Multiply each value by its frequency, add them, divide by the total frequency.', md`$\sum fx = ${Sfx}$`, md`$\sum f = ${n}$`], errors: [err('divide-by-classes', S3(Sfx / xs.length), 'Divide by the total frequency Σf, not the number of different values.')], solution: [md`$\bar{x} = \dfrac{\sum fx}{\sum f} = \dfrac{${Sfx}}{${n}} = ${answerTex(M)}$`] }),
         part({
@@ -183,12 +183,12 @@ const grouped = defineTemplate({
     const mean = Sfx / n;
     const sd = Math.sqrt(Sfx2 / n - mean * mean);
     const ctx = r.pick(['the time, $t$ minutes, taken to complete a journey', 'the mass, $m$ g, of apples picked from an orchard', 'the length, $l$ mm, of a sample of worms', 'the daily total sunshine, in tenths of an hour, at Hurn']);
-    const table = `| Class | ${bounds.slice(0, -1).map((b, i) => `${b} – ${bounds[i + 1]}`).join(' | ')} |\n|---|${fs.map(() => '---').join('|')}|\n| Frequency | ${fs.join(' | ')} |`;
+    const tbl = table([['Class', ...bounds.slice(0, -1).map((b, i) => `${b} – ${bounds[i + 1]}`)], ['Frequency', ...fs]]);
     const M = S3(mean),
       SD = S3(sd, { alts: [Math.sqrt((Sfx2 - (Sfx * Sfx) / n) / (n - 1))] });
     const upperMean = sum(bounds.slice(1).map((b, i) => b * fs[i])) / n;
     return {
-      stem: md`The table summarises ${ctx} for a sample.\n\n${table}`,
+      stem: md`The table summarises ${ctx} for a sample.${tbl}`,
       parts: [
         part({
           label: 'a',
@@ -403,12 +403,12 @@ const interpolation = defineTemplate({
       q1 = at(n / 4),
       q3 = at((3 * n) / 4);
     const ctx = r.pick(['the times, in seconds, taken by runners to complete a race', 'the masses, in grams, of a sample of potatoes', 'the heights, in cm, of a sample of seedlings']);
-    const table = `| Class | ${bounds.slice(0, -1).map((b, i) => `${b} – ${bounds[i + 1]}`).join(' | ')} |\n|---|${fs.map(() => '---').join('|')}|\n| Frequency | ${fs.join(' | ')} |`;
+    const tbl = table([['Class', ...bounds.slice(0, -1).map((b, i) => `${b} – ${bounds[i + 1]}`)], ['Frequency', ...fs]]);
     const Md = S3(med, { alts: [at((n + 1) / 2)] }),
       I = S3(q3 - q1, { alts: [at((3 * (n + 1)) / 4) - at((n + 1) / 4)] });
     const mi = cum.findIndex((c) => c >= n / 2);
     return {
-      stem: md`The table shows ${ctx}. The data are continuous.\n\n${table}`,
+      stem: md`The table shows ${ctx}. The data are continuous.${tbl}`,
       parts: [
         part({
           label: 'a',

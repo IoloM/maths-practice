@@ -6,7 +6,7 @@ import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { esc } from '../../../engine/core/svg';
 import { answerTex } from '../../../engine/marking/mark';
 import type { ChoiceSpec, ExactSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 
 const valOf = (s: ExactSpec | NumericSpec) => (s.type === 'exact' ? evaluate(s.value) : s.value);
@@ -56,9 +56,9 @@ const twoWay = defineTemplate({
       P4 = fq(Q.of(cells[1 - i][j], rowSum[1 - i]));
     const opts = [md`Independent, because $\mathrm{P}(\text{${T.cols[j]}} \mid \text{${T.rows[i]}}) = \mathrm{P}(\text{${T.cols[j]}})$`, md`Not independent, because $\mathrm{P}(\text{${T.cols[j]}} \mid \text{${T.rows[i]}}) \neq \mathrm{P}(\text{${T.cols[j]}})$`];
     const C: ChoiceSpec = ans.choice(opts, isIndep ? 0 : 1);
-    const table = `\\begin{array}{l|ccc|c} & \\text{${T.cols.join('} & \\text{')}} & \\text{Total} \\\\ \\hline ${[0, 1].map((a) => `\\text{${T.rows[a]}} & ${cells[a].join(' & ')} & ${rowSum[a]}`).join(' \\\\ ')} \\\\ \\hline \\text{Total} & ${colSum.join(' & ')} & ${N} \\end{array}`;
+    const tbl = table([['', ...T.cols, 'Total'], ...[0, 1].map((a) => [T.rows[a], ...cells[a], rowSum[a]]), ['Total', ...colSum, N]], { head: true });
     return {
-      stem: md`${T.what} One person is chosen at random.` + `\n\n$$${table}$$`,
+      stem: md`${T.what} One person is chosen at random.` + tbl,
       parts: [
         part({ label: 'a', marks: 1, prompt: md`Find the probability that the person is in the group “${T.rows[i]}”.`, answer: P1, scheme: [B1(md`$\dfrac{${rowSum[i]}}{${N}}$`)], hints: ['Use the row total.', 'Divide by the grand total.', 'Simplify if you like.'], solution: [md`$\dfrac{${rowSum[i]}}{${N}} = ${answerTex(P1)}$`] }),
         part({ label: 'b', marks: 1, prompt: md`Find the probability that the person is in “${T.rows[i]}” and chose “${T.cols[j]}”.`, answer: P2, scheme: [B1(md`$\dfrac{${cells[i][j]}}{${N}}$`)], hints: ['Use the single cell.', 'Divide by the grand total.', 'This is P(A ∩ B).'], solution: [md`$\dfrac{${cells[i][j]}}{${N}} = ${answerTex(P2)}$`] }),

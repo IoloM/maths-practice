@@ -4,7 +4,7 @@ import { fmtDP, fmtNum, fmtSF } from '../../../engine/core/format';
 import { evaluate } from '../../../engine/core/expr';
 import { answerTex } from '../../../engine/marking/mark';
 import type { NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
 import { plot, yRangeOf } from '../../../engine/core/svg';
@@ -49,7 +49,10 @@ function trap(F: TF) {
 }
 
 const tableTex = (F: TF, ys4: number[], hide: number[]) =>
-  `| $x$ | ${ys4.map((_, i) => fmtNum(F.a + i * F.h)).join(' | ')} |\n|---|${ys4.map(() => '---').join('|')}|\n| $y$ | ${ys4.map((y, i) => (hide.includes(i) ? '' : fmtDP(y, 4))).join(' | ')} |`;
+  table([
+    ['$x$', ...ys4.map((_, i) => fmtNum(F.a + i * F.h))],
+    ['$y$', ...ys4.map((y, i) => (hide.includes(i) ? '' : fmtDP(y, 4)))],
+  ]);
 
 const trapezium = defineTemplate({
   id: 'p2.11.trapezium-rule',
@@ -74,7 +77,7 @@ const trapezium = defineTemplate({
       H2 = ans.num(ys4[hide[1]], { dp: 4 });
     const E = ans.num(est, { sf: 4 }, { alts: [trap(F).estFull] });
     return {
-      stem: md`The table shows values of $y = ${F.tex}$, with values of $y$ given to 4 decimal places.\n\n${tableTex(F, ys4, hide)}`,
+      stem: md`The table shows values of $y = ${F.tex}$, with values of $y$ given to 4 decimal places.${tableTex(F, ys4, hide)}`,
       parts: [
         part({ label: 'a', marks: 1, prompt: md`Find the missing value of $y$ when $x = ${fmtNum(F.a + hide[0] * F.h)}$.`, answer: H1, scheme: [B1(md`$${fmtDP(ys4[hide[0]], 4)}$`)], hints: ['Substitute the x-value into the equation.', 'Give 4 decimal places.', 'Check your calculator mode (radians, ln).'], solution: [md`$y = ${answerTex(H1)}$`] }),
         part({ label: 'b', marks: 1, prompt: md`Find the missing value of $y$ when $x = ${fmtNum(F.a + hide[1] * F.h)}$.`, answer: H2, scheme: [B1(md`$${fmtDP(ys4[hide[1]], 4)}$`)], hints: ['Substitute the x-value into the equation.', 'Give 4 decimal places.', 'Check your calculator mode.'], solution: [md`$y = ${answerTex(H2)}$`] }),
@@ -137,7 +140,7 @@ const overUnder = defineTemplate({
     const C = ans.choice([md`An overestimate: the curve is convex, so each trapezium's top lies above the curve.`, md`An underestimate: the curve is concave, so each trapezium's top lies below the curve.`], convex ? 0 : 1);
     const svg = plot({ x: [Math.min(-0.2, F.a - 0.2), b + 0.3], y: yRangeOf([F.f], F.a, b, 0.2), curves: [{ f: F.f, from: F.a, to: b + 0.2, label: 'C' }] });
     return {
-      stem: md`The curve $C$ has equation $y = ${F.tex}$. Values of $y$ are shown, to 4 decimal places.\n\n${tableTex(F, ys4, [])}`,
+      stem: md`The curve $C$ has equation $y = ${F.tex}$. Values of $y$ are shown, to 4 decimal places.${tableTex(F, ys4, [])}`,
       diagram: { svg, alt: `Graph of the curve C between x = ${F.a} and x = ${b}.` },
       parts: [
         part({ label: 'a', marks: 3, prompt: md`Use the trapezium rule with all the values in the table to estimate $\displaystyle\int_{${fmtNum(F.a)}}^{${fmtNum(b)}} y\,\mathrm{d}x$, to 4 significant figures.`, answer: E, scheme: [B1(md`$h = ${F.h}$`), M1('Correct bracket structure'), A1(md`$${answerTex(E)}$`)], hints: [md`$\frac{h}{2}[y_0 + y_n + 2(\text{middle values})]$`, md`$h = ${F.h}$`, 'Ends once, middles twice.'], solution: [md`Estimate $= ${answerTex(E)}$`] }),

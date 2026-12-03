@@ -498,3 +498,29 @@ axe on 13 views in light and dark) — all green.
   purple rectangle, lassoes and deletes it, undoes, cuts a line with the part rubber and checks
   the choices are kept.
 
+
+## Phase 24 — Tables in questions fixed ✅ (3 Dec 2026)
+
+- **Found broken**: the 9 questions with Markdown tables (trapezium rule ×2, frequency table,
+  grouped data ×2, histograms ×2, PMCC, the exponential model) showed raw `| x | 0 | 1 |…|---|`
+  text instead of a table. Two causes: their text used `md\`…\n\n…\`` (String.raw keeps a written
+  `\n` as a backslash and an n), and the question text was drawn inline, which turns every line
+  break into a space, so a table there could never show. The 4 tables drawn as LaTeX arrays
+  (two-way table, probability distribution, stratified sample, speed–time data) were cut off on a
+  phone, and the probability distribution sat inside a sentence.
+- **Now**: every question table is made with `table()` (engine/templates/helpers.ts): a real HTML
+  table on its own line, labels down the first column as row headers (as on exam papers; a two-way
+  table has headers both ways), shaded labels, a ruled grid. The question number hangs to the left
+  of block-laid-out question text (`QuestionStem`, used on the question page, sets, review and
+  printing). The renderer finds a table even with no blank line round it and skips empty blocks.
+- **On a phone** (`lib/fit-tables.ts`): a sideways table too wide for the space turns upright
+  (labels across the top, values down the page); a two-way table that's still too wide scrolls
+  sideways with its far edge faded. Re-checked when the screen turns and once fonts load. Printing
+  always shows tables across, in full.
+- Histogram tables use the context's own heading and letter ("Gust (knots)", 10 ⩽ g < 25), and so
+  do their part questions. Header cells with maths have a spoken name (so a screen reader announces
+  "P(X = x)", not nothing); read aloud, a table is read row by row.
+- **Checks**: the question validator (every question, 200 versions) now fails on a written `\n`
+  or a table drawn as a LaTeX array; `tests/tables.test.ts` (rendering, two-way tables, every
+  table question shows a table, no other question has an undrawn one, speech) and
+  `e2e/tables.spec.ts` (real tables, upright only when needed, nothing spills off the page, axe).

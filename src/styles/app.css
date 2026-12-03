@@ -681,8 +681,21 @@ a.tile:hover {
   font-family: var(--serif);
   margin-right: 0.6em;
 }
-.paper .stem {
+/* the question number hangs to the left of its text, as on an exam paper */
+.stem {
+  display: flex;
+  align-items: baseline;
   margin-bottom: 0.5em;
+}
+.stem .q-num {
+  flex: none;
+}
+.stem-body {
+  flex: 1;
+  min-width: 0;
+}
+.stem-body > :last-child {
+  margin-bottom: 0;
 }
 .paper p {
   margin: 0 0 0.6em;
@@ -790,20 +803,87 @@ a.tile:hover {
 .katex {
   font-size: 1.05em;
 }
+/* tables in questions and notes: a ruled grid, its labels shaded; on a phone a wide one turns upright
+   (lib/fit-tables.ts) or scrolls sideways with its far edge faded */
 .table-wrap {
   overflow-x: auto;
   max-width: 100%;
-  margin: 0.4em 0 0.8em;
+  width: fit-content;
+  margin: 0.5em 0 0.9em;
+  overscroll-behavior-x: contain;
+}
+.table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.table-wrap.scrolls:not(.at-end) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
 }
 .md-table {
   border-collapse: collapse;
   font-family: var(--serif);
+  font-variant-numeric: tabular-nums;
 }
 .md-table th,
 .md-table td {
   border: 1px solid var(--border-strong);
-  padding: 4px 10px;
+  padding: 5px 10px;
   text-align: center;
+  white-space: nowrap;
+  min-width: 2.4em;
+}
+.md-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.md-table th[scope='row'] {
+  text-align: left;
+}
+@media (max-width: 480px) {
+  .md-table th,
+  .md-table td {
+    padding: 4px 8px;
+  }
+}
+/* upright: the rows become columns (labels across the top, values running down) */
+.table-wrap.stacked .md-table {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--cols), auto);
+  border-top: 1px solid var(--border-strong);
+  border-left: 1px solid var(--border-strong);
+}
+.table-wrap.stacked .md-table tbody,
+.table-wrap.stacked .md-table tr {
+  display: contents;
+}
+.table-wrap.stacked .md-table th,
+.table-wrap.stacked .md-table td {
+  border-width: 0 1px 1px 0;
+  text-align: center;
+}
+/* on paper, every table as it is in the exam: across, in full */
+@media print {
+  .table-wrap {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .table-wrap.stacked .md-table {
+    display: table;
+    border: 0;
+  }
+  .table-wrap.stacked .md-table tbody {
+    display: table-row-group;
+  }
+  .table-wrap.stacked .md-table tr {
+    display: table-row;
+  }
+  .table-wrap.stacked .md-table th,
+  .table-wrap.stacked .md-table td {
+    border-width: 1px;
+  }
 }
 
 /* answer area */

@@ -4,7 +4,7 @@ import { expect, expectClose, integrate } from '../../../engine/core/numeric';
 import { fmtNum, fmtSF, fmtDP } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { HypothesisSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
 import { pct, pTex } from '../shared/stats';
@@ -272,9 +272,9 @@ const pmccCalc = defineTemplate({
     const sign = rv > 0 ? 'positive' : 'negative';
     const desc = [`strong ${sign}`, `weak ${sign}`, `strong ${rv > 0 ? 'negative' : 'positive'}`, 'no'];
     const C = ans.choice(desc.map((d) => `${d} correlation`), strength === 'strong' ? 0 : 1);
-    const table = `| $x$ | ${xs.join(' | ')} |\n|---|${xs.map(() => '---').join('|')}|\n| $y$ | ${ys.join(' | ')} |`;
+    const tbl = table([['$x$', ...xs], ['$y$', ...ys]]);
     return {
-      stem: md`${pr.who} records ${pr.x} ($x$) and ${pr.y} ($y$) for $${n}$ cases:\n\n${table}`,
+      stem: md`${pr.who} records ${pr.x} ($x$) and ${pr.y} ($y$) for $${n}$ cases:${tbl}`,
       parts: [
         part({
           label: 'a',

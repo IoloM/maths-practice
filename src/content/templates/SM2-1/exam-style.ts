@@ -4,7 +4,7 @@ import { expect, expectClose } from '../../../engine/core/numeric';
 import { fmtDP, fmtNum, fmtSF, roundSF } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { HypothesisSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { pct } from '../shared/stats';
 
@@ -77,13 +77,9 @@ const logRegression = defineTemplate({
       correctConclusion: opts.indexOf(reject ? yes : no),
       marks: { hyp: 1, stat: 1, decision: 1, conclusion: 1 },
     });
-    const table = [`| $t$ | ${ts.join(' | ')} |`, `|---|${ts.map(() => '---').join('|')}|`, `| $y$ | ${ys.map((y) => fmtNum(y)).join(' | ')} |`].join('\n');
+    const tbl = table([['$t$', ...ts], ['$y$', ...ys.map((y) => fmtNum(y))]]);
     return {
-      stem: md`It is suggested that ${ctx.y} $t$ ${ctx.t} after the start of a study can be modelled by $y = ab^{t}$, where $a$ and $b$ are constants. The data are:
-
-${table}
-
-The regression line of $\log_{10} y$ on $t$ is $\log_{10} y = ${fmtNum(c)} + ${fmtNum(m)}t$.`,
+      stem: md`It is suggested that ${ctx.y} $t$ ${ctx.t} after the start of a study can be modelled by $y = ab^{t}$, where $a$ and $b$ are constants. The data are:${tbl}The regression line of $\log_{10} y$ on $t$ is $\log_{10} y = ${fmtNum(c)} + ${fmtNum(m)}t$.`,
       parts: [
         part({
           label: 'a',

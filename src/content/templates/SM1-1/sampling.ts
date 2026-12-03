@@ -3,7 +3,7 @@ import { evaluate, num } from '../../../engine/core/expr';
 import { expect } from '../../../engine/core/numeric';
 import { answerTex } from '../../../engine/marking/mark';
 import type { ChoiceSpec, ExactSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, ans, defineTemplate, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, ans, defineTemplate, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 
 const valOf = (s: ExactSpec) => evaluate(s.value);
@@ -48,9 +48,9 @@ const stratified = defineTemplate({
       Aj = ans.exact(num(ks[j]));
     const opts = ['Each group is represented in proportion to its size, so the sample reflects the population structure', 'It is the quickest and cheapest method', 'It does not need a sampling frame'];
     const Ch: ChoiceSpec = ans.choice(opts, 0);
-    const table = `\\begin{array}{${'c'.repeat(g)}} ${C.groups.map((x) => `\\text{${x}}`).join(' & ')} \\\\ \\hline ${sizes.join(' & ')} \\end{array}`;
+    const tbl = table([['Group', ...C.groups], [`Number of ${C.unit}`, ...sizes]]);
     return {
-      stem: md`${C.what} has $${N}$ ${C.unit}, divided into groups as shown. A stratified sample of size $${n}$ is to be taken.` + `\n\n$$${table}$$`,
+      stem: md`${C.what} has $${N}$ ${C.unit}, divided into groups as shown. A stratified sample of size $${n}$ is to be taken.` + tbl,
       parts: [
         part({ label: 'a', marks: 2, prompt: md`Find the number of ${C.unit} from ${C.groups[i]} that should be in the sample.`, answer: Ai, scheme: [M1(md`$\dfrac{${sizes[i]}}{${N}} \times ${n}$`), A1(md`$${ks[i]}$`)], hints: ['In a stratified sample each group is sampled in proportion to its size.', md`The fraction of the population in ${C.groups[i]} is $\dfrac{${sizes[i]}}{${N}}$.`, md`Multiply by the sample size $${n}$.`], solution: [md`$\dfrac{${sizes[i]}}{${N}} \times ${n} = ${answerTex(Ai)}$`] }),
         part({ label: 'b', marks: 1, prompt: md`Find the number of ${C.unit} from ${C.groups[j]} that should be in the sample.`, answer: Aj, scheme: [B1(md`$${ks[j]}$`)], hints: ['Use the same method.', md`$\dfrac{${sizes[j]}}{${N}} \times ${n}$`, 'Check the group numbers add up to the sample size.'], solution: [md`$\dfrac{${sizes[j]}}{${N}} \times ${n} = ${answerTex(Aj)}$`] }),

@@ -4,7 +4,7 @@ import { fmtDP, fmtNum, fmtSF } from '../../../engine/core/format';
 import { evaluate } from '../../../engine/core/expr';
 import { answerTex } from '../../../engine/marking/mark';
 import type { ChoiceSpec, ExactSpec, ExprSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, unitTex } from '../shared/calculus';
 
@@ -115,9 +115,12 @@ const trapData = defineTemplate({
     const over = shape === 'convex';
     const opts = [over ? 'An overestimate, because the curve is convex (bends upwards), so each trapezium lies above the curve' : 'An underestimate, because the curve is concave (bends downwards), so each trapezium lies below the curve', over ? 'An underestimate, because the curve is convex' : 'An overestimate, because the curve is concave', 'Exact, because the trapezium rule always gives the exact area'];
     const C: ChoiceSpec = ans.choice(opts, 0);
-    const head = `\\begin{array}{c|${'c'.repeat(n + 1)}} ${ctx.t}\\ (${ctx.u[0]}) & ${ys.map((_, k) => fmtNum(k * h)).join(' & ')} \\\\ \\hline ${ctx.v}\\ (${unitTex(ctx.u[1])}) & ${ys.map((y) => fmtNum(y)).join(' & ')} \\end{array}`;
+    const tbl = table([
+      [`$${ctx.t}$ (${ctx.u[0]})`, ...ys.map((_, k) => fmtNum(k * h))],
+      [`$${ctx.v}$ ($${unitTex(ctx.u[1])}$)`, ...ys.map((y) => fmtNum(y))],
+    ]);
     return {
-      stem: md`${ctx.what} is recorded in the table.` + `\n\n$$${head}$$`,
+      stem: md`${ctx.what} is recorded in the table.` + tbl,
       parts: [
         part({ label: 'a', marks: 4, prompt: md`Use the trapezium rule with all the values in the table to estimate the ${ctx.quantity} over the $${fmtNum(T)}$ ${ctx.u[0] === 'h' ? 'hours' : ctx.u[0] === 'min' ? 'minutes' : 'seconds'}.`, answer: E, scheme: [B1(md`Strip width $h = ${fmtNum(h)}$`), M1(md`$\frac{h}{2}\left(y_{0} + y_{${n}} + 2(y_{1} + \cdots + y_{${n - 1}})\right)$`), A1('Correct bracket'), A1(md`awrt $${fmtSF(est, 3)}$`)], hints: [`The ${ctx.quantity} is the area under the ${ctx.v}–t graph.`, md`$h = ${fmtNum(h)}$; there are $${n}$ strips.`, md`$\frac{h}{2}\left(\text{first} + \text{last} + 2 \times \text{(the rest)}\right)$`], errors: [err('no-half', ans.num(2 * est, { sf: 3 }), 'Remember the h/2 at the front.', 2)], solution: [md`$\frac{${fmtNum(h)}}{2}\left(${fmtNum(ys[0])} + ${fmtNum(ys[n])} + 2(${ys.slice(1, n).map((y) => fmtNum(y)).join(' + ')})\right) = ${answerTex(E)}$`] }),
         part({ label: 'b', marks: 2, prompt: md`The graph of $${ctx.v}$ against $t$ is ${shape} for the whole interval. State, with a reason, whether your answer to (a) is an overestimate or an underestimate.`, answer: C, scheme: [B1(over ? 'Overestimate' : 'Underestimate'), B1('Reason referring to the shape of the curve')], hints: ['Picture a trapezium sitting on a curved graph.', over ? 'For a curve bending upwards, the straight top of each trapezium is above the curve.' : 'For a curve bending downwards, the straight top of each trapezium is below the curve.', 'Decide which way the error goes.'], solution: [opts[0]] }),

@@ -12,6 +12,7 @@ import { recordAttempt, updateAttempt } from '../progress/record';
 import { href, shareUrl } from '../router';
 import { CHAPTER_BY_REF } from '../content/chapters';
 import { MathText } from './MathText';
+import { QuestionStem } from './QuestionStem';
 import { AnswerInput, hasResponse } from './answers/AnswerInput';
 import { WorkingArea, emptyWorking } from '../working/WorkingArea';
 import { Icon } from './Icon';
@@ -357,10 +358,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, on
                 </Suspense>
               </div>
             )}
-            <div className="stem">
-              <span className="q-num">{number}.</span>
-              {inst.stem ? <MathText src={inst.stem} inline /> : null}
-            </div>
+            <QuestionStem n={number} stem={inst.stem} />
             {inst.diagram && (
               <figure className="diagram">
                 <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />

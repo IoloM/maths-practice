@@ -15,6 +15,7 @@ import { useSettings } from '../lib/settings';
 import { QuestionView } from '../components/QuestionView';
 import { AnswerInput } from '../components/answers/AnswerInput';
 import { MathText } from '../components/MathText';
+import { QuestionStem } from '../components/QuestionStem';
 import { Icon } from '../components/Icon';
 import { ErrorBox, Loading } from '../components/bits';
 import { SchemePanel } from '../components/SchemePanel';
@@ -326,10 +327,7 @@ function ExamView({ set, insts, metas, onSave }: { set: SetRecord; insts: Instan
         <div key={i} className="stack">
           {sectionAt.has(i) && <h2 className="exam-section">{sectionAt.get(i)}</h2>}
           <article className="paper" aria-label={`Question ${i + 1}`}>
-            <div className="stem">
-              <span className="q-num">{i + 1}.</span>
-              {inst.stem ? <MathText src={inst.stem} inline /> : null}
-            </div>
+            <QuestionStem n={i + 1} stem={inst.stem} />
             {inst.diagram && (
               <figure className="diagram">
                 <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />
@@ -395,10 +393,7 @@ function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: numb
   };
   return (
     <article className="paper" aria-label={`Review question ${n}`}>
-      <div className="stem">
-        <span className="q-num">{n}.</span>
-        {inst.stem ? <MathText src={inst.stem} inline /> : null}
-      </div>
+      <QuestionStem n={n} stem={inst.stem} />
       {inst.diagram && (
         <figure className="diagram">
           <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />

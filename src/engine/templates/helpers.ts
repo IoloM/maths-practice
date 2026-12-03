@@ -30,6 +30,20 @@ import { canonicalResponse } from '../marking/mark';
 /** Tagged template for LaTeX-heavy strings: backslashes are kept literally. */
 export const md = String.raw;
 
+/**
+ * A table in a question. Each row is [label, ...values], the labels running down the first column
+ * as on exam papers (x, Frequency, P(X = x)); on a phone a wide one turns upright. With `head`, the
+ * first row goes across the top as column headings (give it an empty first cell for a two-way
+ * table). It comes with blank lines round it, so it sits on its own wherever it goes in the text
+ * (in md`…` too, where a written `\n` would stay a backslash and an n).
+ */
+export function table(rows: (string | number)[][], opts: { head?: boolean } = {}): string {
+  const line = (r: (string | number)[]) => `| ${r.map((c) => String(c)).join(' | ')} |`;
+  const out = rows.map(line);
+  if (opts.head) out.splice(1, 0, `|${rows[0].map(() => '---').join('|')}|`);
+  return `\n\n${out.join('\n')}\n\n`;
+}
+
 export function defineTemplate(t: Template): Template {
   return t;
 }

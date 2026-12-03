@@ -4,7 +4,7 @@ import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { evaluate, num } from '../../../engine/core/expr';
 import { answerTex } from '../../../engine/marking/mark';
 import type { ExactSpec, ListSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
 import { boxPlotSvg, histogramSvg } from '../shared/statsDiagrams';
@@ -38,11 +38,14 @@ function makeHist(r: Rng) {
   });
   const fs = fd.map((f, i) => Math.round(f * widths[i]));
   const fdExact = fs.map((f, i) => f / widths[i]);
-  return { c, bounds, widths, fs, fd: fdExact };
+  // the context's own variable (m for a mass in grams), for the classes
+  const v = /\$([a-zA-Z])\$/.exec(c.what)?.[1] ?? 'x';
+  return { c, v, bounds, widths, fs, fd: fdExact };
 }
 
-const tableOf = (bounds: number[], fs: number[], first = 'Class') =>
-  `| ${first} | ${bounds.slice(0, -1).map((b, i) => `${fmtNum(b)} ⩽ x < ${fmtNum(bounds[i + 1])}`).join(' | ')} |\n|---|${fs.map(() => '---').join('|')}|\n| Frequency | ${fs.join(' | ')} |`;
+/** The classes and frequencies, headed and written with the context's own variable ("Mass (g)", 120 ⩽ m < 160). */
+const tableOf = (h: { c: { unit: string }; v: string; bounds: number[]; fs: number[] }) =>
+  table([[h.c.unit, ...h.bounds.slice(0, -1).map((b, i) => `$${fmtNum(b)} \\leqslant ${h.v} < ${fmtNum(h.bounds[i + 1])}$`)], ['Frequency', ...h.fs]]);
 
 const fdTemplate = defineTemplate({
   id: 'sm1.3.histogram-frequency-density',
@@ -68,13 +71,13 @@ const fdTemplate = defineTemplate({
     const height = r.pick([2, 3, 4, 5, 6]);
     const Hh = S3(height * ratioH);
     return {
-      stem: md`The table summarises ${h.c.what}.\n\n${tableOf(h.bounds, h.fs)}`,
+      stem: md`The table summarises ${h.c.what}.${tableOf(h)}`,
       parts: [
-        part({ label: 'a', marks: 2, prompt: md`Calculate the frequency density for the class $${fmtNum(h.bounds[i])} \leqslant x < ${fmtNum(h.bounds[i + 1])}$.`, answer: FD, scheme: [M1(md`Frequency $\div$ class width $= \dfrac{${h.fs[i]}}{${h.widths[i]}}$`), A1(md`$${answerTex(FD)}$`)], hints: ['Frequency density = frequency ÷ class width.', md`The class width is $${h.widths[i]}$.`, md`$\dfrac{${h.fs[i]}}{${h.widths[i]}}$`], errors: [err('times', S3(h.fs[i] * h.widths[i]), 'Divide the frequency by the class width — do not multiply.')], solution: [md`Class width $= ${h.widths[i]}$, so frequency density $= \dfrac{${h.fs[i]}}{${h.widths[i]}} = ${answerTex(FD)}$`] }),
+        part({ label: 'a', marks: 2, prompt: md`Calculate the frequency density for the class $${fmtNum(h.bounds[i])} \leqslant ${h.v} < ${fmtNum(h.bounds[i + 1])}$.`, answer: FD, scheme: [M1(md`Frequency $\div$ class width $= \dfrac{${h.fs[i]}}{${h.widths[i]}}$`), A1(md`$${answerTex(FD)}$`)], hints: ['Frequency density = frequency ÷ class width.', md`The class width is $${h.widths[i]}$.`, md`$\dfrac{${h.fs[i]}}{${h.widths[i]}}$`], errors: [err('times', S3(h.fs[i] * h.widths[i]), 'Divide the frequency by the class width — do not multiply.')], solution: [md`Class width $= ${h.widths[i]}$, so frequency density $= \dfrac{${h.fs[i]}}{${h.widths[i]}} = ${answerTex(FD)}$`] }),
         part({
           label: 'b',
           marks: 2,
-          prompt: md`On a histogram of these data, the bar for the class $${fmtNum(h.bounds[i])} \leqslant x < ${fmtNum(h.bounds[i + 1])}$ has height $${height}$ cm. Find the height of the bar for the class $${fmtNum(h.bounds[j])} \leqslant x < ${fmtNum(h.bounds[j + 1])}$.`,
+          prompt: md`On a histogram of these data, the bar for the class $${fmtNum(h.bounds[i])} \leqslant ${h.v} < ${fmtNum(h.bounds[i + 1])}$ has height $${height}$ cm. Find the height of the bar for the class $${fmtNum(h.bounds[j])} \leqslant x < ${fmtNum(h.bounds[j + 1])}$.`,
           answer: { ...Hh, unit: '\\text{cm}' },
           scheme: [M1('Uses the ratio of frequency densities'), A1(md`$${fmtSF(height * ratioH, 3)}$ cm`)],
           hints: ['Bar heights are proportional to frequency density, not frequency.', md`Frequency density of the second class: $\dfrac{${h.fs[j]}}{${h.widths[j]}}$.`, md`Height $= ${height} \times \dfrac{\text{FD}_2}{\text{FD}_1}$`],
@@ -118,7 +121,7 @@ const readHist = defineTemplate({
       stem: md`The histogram shows ${h.c.what}.`,
       diagram: { svg: histogramSvg(h.bounds, h.fd, { xLabel: h.c.unit }), alt: `Histogram with classes ${h.bounds.map(fmtNum).join(', ')} and frequency densities ${h.fd.map((x) => fmtNum(x)).join(', ')}.` },
       parts: [
-        part({ label: 'a', marks: 2, prompt: md`Find the number of values in the class $${fmtNum(h.bounds[i])} \leqslant x < ${fmtNum(h.bounds[i + 1])}$.`, answer: Fi, scheme: [M1('Frequency = frequency density × class width'), A1(md`$${h.fs[i]}$`)], hints: ['In a histogram, area represents frequency.', 'Frequency = frequency density × class width.', md`Read the height of the bar and multiply by $${h.widths[i]}$.`], errors: [err('height-only', ans.num(h.fd[i], { sf: 3 }), 'That is the frequency density (the bar height). Multiply by the class width.')], solution: [md`Frequency $= ${fmtNum(h.fd[i])} \times ${h.widths[i]} = ${answerTex(Fi)}$`] }),
+        part({ label: 'a', marks: 2, prompt: md`Find the number of values in the class $${fmtNum(h.bounds[i])} \leqslant ${h.v} < ${fmtNum(h.bounds[i + 1])}$.`, answer: Fi, scheme: [M1('Frequency = frequency density × class width'), A1(md`$${h.fs[i]}$`)], hints: ['In a histogram, area represents frequency.', 'Frequency = frequency density × class width.', md`Read the height of the bar and multiply by $${h.widths[i]}$.`], errors: [err('height-only', ans.num(h.fd[i], { sf: 3 }), 'That is the frequency density (the bar height). Multiply by the class width.')], solution: [md`Frequency $= ${fmtNum(h.fd[i])} \times ${h.widths[i]} = ${answerTex(Fi)}$`] }),
         part({ label: 'b', marks: 2, prompt: 'Find the total number of values represented by the histogram.', answer: Tt, scheme: [M1('Adds area of all bars'), A1(md`$${total}$`)], hints: ['Find the frequency for every bar.', 'Each frequency is FD × width.', 'Add them up.'], errors: [err('sum-heights', ans.num(sum(h.fd), { sf: 3 }), 'Add the areas (frequencies), not the heights.')], solution: [md`Frequencies: $${h.fs.join(', ')}$; total $= ${answerTex(Tt)}$`] }),
       ],
       params: { fs: h.fs },
@@ -164,7 +167,7 @@ const estimateHist = defineTemplate({
     const est = count(a, b);
     const E = S3(est);
     return {
-      stem: md`The table summarises ${h.c.what}.\n\n${tableOf(h.bounds, h.fs)}`,
+      stem: md`The table summarises ${h.c.what}.${tableOf(h)}`,
       parts: [
         part({
           marks: 3,

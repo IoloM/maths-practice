@@ -101,6 +101,10 @@ export function validateInstance(t: Template, inst: Instance, opts: { katex?: bo
       }
     const dollars = (s.replace(/\\\$/g, '').match(/\$/g) ?? []).length;
     if (dollars % 2) p(`unbalanced $ in "${s.slice(0, 60)}"`);
+    // md`…` keeps a written \n as a backslash and an n (it shows on screen, and a table after it is lost)
+    if (/\\n(?![a-zA-Z])|\\n(?=[A-Z])/.test(s)) p(`text contains a written \\n (use table(), or a real line break): ${s.slice(0, 80)}`);
+    // tables are drawn as tables (table() in helpers), not as LaTeX arrays, so they fit a phone and read as tables
+    if (/\\begin\{array\}[^]*\\hline/.test(s)) p(`text draws a table as a LaTeX array (use table()): ${s.slice(0, 80)}`);
   }
   if (inst.diagram && /NaN|Infinity/.test(inst.diagram.svg)) p('diagram contains NaN');
   if (inst.diagram && !inst.diagram.alt.trim()) p('diagram has no alt text');

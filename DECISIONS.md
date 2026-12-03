@@ -83,6 +83,14 @@ the bottom of each section.
 | AS mocks and AS papers only count towards the AS prediction, and A level ones towards the A level prediction | Each is measured against its own boundaries. |
 | Older series' boundaries grade a past paper from that series but are left out of predictions | 2018–2022 grading was unusual (small first entries, pandemic years); recent years predict better. |
 
+## Tables
+
+| Decision | Why |
+|---|---|
+| Question tables are HTML tables made with `table()`, not LaTeX arrays | A real table reads as a table to a screen reader, can scroll or turn upright on a phone, and looks the same in every question. Arrays were cut off on phones. |
+| Labels run down the first column (row headers), as on exam papers | That is how Edexcel prints x/f, x/y and P(X = x) tables; on a narrow screen the same table turns upright rather than scrolling, which is far easier to read. |
+| Question text is laid out in blocks with the number hanging to the left | Inline text turned every line break into a space, so tables and paragraphs in a question were lost. |
+
 ## Mr Astbury's booklet
 
 | Decision | Why |

@@ -10,6 +10,7 @@ import type { SetRecord } from '../storage/types';
 import { choiceOrder } from '../lib/choiceOrder';
 import { diagramHtml } from '../components/diagram';
 import { MathText } from '../components/MathText';
+import { QuestionStem } from '../components/QuestionStem';
 import { ErrorBox, Loading } from '../components/bits';
 import { Icon } from '../components/Icon';
 import { href } from '../router';
@@ -118,10 +119,7 @@ export function PrintSet({ id }: { id: string }) {
         </header>
         {insts.map((inst, i) => (
           <section className="print-question" key={i}>
-            <div className="stem">
-              <span className="q-num">{i + 1}.</span>
-              {inst.stem ? <MathText src={inst.stem} inline /> : null}
-            </div>
+            <QuestionStem n={i + 1} stem={inst.stem} />
             {inst.diagram && (
               <figure className="diagram">
                 <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />

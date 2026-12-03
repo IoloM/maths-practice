@@ -6,14 +6,18 @@ import { expect, expectClose } from '../../../engine/core/numeric';
 import { fmtNum } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { ExactSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { binomCdfBeta, d4, pX } from '../shared/stats';
 
 /** an exact probability shown as a decimal */
 const dec = (q: Q) => ans.exact(decimal(q.value, fmtNum(q.value)), undefined, { allowDecimal: true });
 const exV = (s: ExactSpec) => evaluate(s.value);
-const tableTex = (xs: (number | string)[], ps: string[], v = 'x') => md`\begin{array}{c|${'c'.repeat(xs.length)}} ${v} & ${xs.join(' & ')} \\ \hline \mathrm{P}(X = ${v}) & ${ps.join(' & ')} \end{array}`;
+const distTable = (xs: (number | string)[], ps: string[], v = 'x') =>
+  table([
+    [`$${v}$`, ...xs.map((x) => `$${x}$`)],
+    [md`$\mathrm{P}(X = ${v})$`, ...ps.map((p) => `$${p}$`)],
+  ]);
 
 /** P(X1 + X2 = s) for independent X1, X2 with the same distribution. */
 function sumProb(xs: number[], ps: Q[], s: number): { p: Q; pairs: [number, number][] } {
@@ -71,7 +75,7 @@ const twoUnknowns = defineTemplate({
     const oneOrder = pairs.filter(([u, v]) => u <= v).reduce((tq, [u, v]) => tq.add(ps[xs.indexOf(u)].mul(ps[xs.indexOf(v)])), Q.ZERO);
     const pTex = (q: Q) => fmtNum(q.value);
     return {
-      stem: md`The discrete random variable $X$ has the probability distribution $${tableTex(xs, ['a', 'b', pTex(p3), pTex(p4)])}$ where $a$ and $b$ are probabilities. Given that ${relTex},`,
+      stem: md`The discrete random variable $X$ has the probability distribution${distTable(xs, ['a', 'b', pTex(p3), pTex(p4)])}where $a$ and $b$ are probabilities. Given that ${relTex},`,
       parts: [
         part({
           label: 'a',
