@@ -77,7 +77,8 @@ const FN_WORDS: Record<string, Fn> = {
   abs: 'abs',
 };
 const GREEK = ['theta', 'alpha', 'beta', 'mu', 'sigma', 'lambda', 'phi', 'rho', 'omega', 'pi'];
-const ASCII_WORDS = [...Object.keys(FN_WORDS), ...GREEK, 'sqrt', 'log', 'or', 'and', 'infinity', 'inf'].sort(
+/** "root" is how people say and type a square root (root(6), root 6), so it reads as sqrt */
+const ASCII_WORDS = [...Object.keys(FN_WORDS), ...GREEK, 'sqrt', 'root', 'log', 'or', 'and', 'infinity', 'inf'].sort(
   (a, b) => b.length - a.length,
 );
 
@@ -421,7 +422,7 @@ function tok(s: string): Tok[] {
       if (w) {
         i += w.length;
         if (FN_WORDS[w]) push({ t: 'fn', v: FN_WORDS[w] });
-        else if (w === 'sqrt') push({ t: 'sqrt' });
+        else if (w === 'sqrt' || w === 'root') push({ t: 'sqrt' });
         else if (w === 'log') push({ t: 'log' });
         else if (w === 'or') push({ t: 'sep', v: 'or' });
         else if (w === 'and') push({ t: 'sep', v: 'and' });

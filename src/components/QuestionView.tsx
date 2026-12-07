@@ -8,6 +8,7 @@ import { getStore } from '../storage';
 import type { Attempt, Mode, Working } from '../storage/types';
 import { useSettings } from '../lib/settings';
 import { partAttemptFrom, selfScore, useActiveTime } from '../lib/attempt';
+import { allowedTicks } from '../lib/self-mark';
 import { recordAttempt, updateAttempt } from '../progress/record';
 import { href, shareUrl } from '../router';
 import { CHAPTER_BY_REF } from '../content/chapters';
@@ -33,6 +34,8 @@ interface PartState {
   /** worked-solution steps shown in step-by-step mode */
   steps: number;
   ticks: boolean[];
+  /** you said your final answer is right though the checker didn't accept it */
+  claimed?: boolean;
   showScheme: boolean;
   showSolution: boolean;
   revealed: boolean; // self parts: model answer shown
@@ -210,7 +213,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, on
       finishedAt: Date.now(),
       durationMs: Math.round(activeTime()),
       marks: total,
-      parts: ps.map((p, i) => partAttemptFrom(inst.parts[i].label, p.result, p.response ?? null, p.ticks, inst.parts[i].scheme, helpUsed(p), inst.parts[i].answer.type === 'self')),
+      parts: ps.map((p, i) => partAttemptFrom(inst.parts[i].label, p.result, p.response ?? null, p.ticks, inst.parts[i].scheme, helpUsed(p), inst.parts[i].answer.type === 'self', !!p.claimed)),
       gaveUp: gu,
       working,
     }),
@@ -292,7 +295,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, on
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  const selfTotal = parts.reduce((s, p, i) => s + Math.max(p.result?.score ?? 0, selfScore(inst.parts[i].scheme, p.ticks, inst.parts[i].answer.type === 'self')), 0);
+  const selfTotal = parts.reduce((s, p, i) => s + Math.max(p.result?.score ?? 0, selfScore(inst.parts[i].scheme, p.ticks, inst.parts[i].answer.type === 'self' || !!p.claimed)), 0);
 
   const singleLabel = inst.parts.length === 1 && inst.parts[0].label === '';
 
@@ -370,7 +373,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, on
               const r = st.result;
               const marked = !!r && r.verdict !== 'invalid' && r.verdict !== 'unanswered';
               const locked = marked || gaveUp || done;
-              const mine = selfScore(p.scheme, st.ticks, p.answer.type === 'self');
+              const mine = selfScore(p.scheme, st.ticks, p.answer.type === 'self' || !!st.claimed);
               const showSelf = r && r.score < r.max && (r.selfMarkable || p.answer.type === 'self' || r.verdict === 'unanswered');
               return (
                 <section className="q-part" key={p.label || i} aria-label={p.label ? `Part ${p.label}` : 'Question'}>
@@ -501,6 +504,9 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, on
                       auto={r?.score ?? 0}
                       where={singleLabel ? '' : `part ${p.label}`}
                       noAnswer={gaveUp || r?.verdict === 'unanswered'}
+                      claimed={!!st.claimed}
+                      // saying your answer is right ticks every mark (untick what your working doesn't show); taking it back drops the answer mark
+                      onClaim={showSelf ? (on) => setPart(i, { claimed: on, ticks: on ? p.scheme.map(() => true) : allowedTicks(p.scheme, st.ticks) }) : null}
                     />
                   )}
                   {st.showSolution && (

@@ -524,3 +524,19 @@ axe on 13 views in light and dark) — all green.
   or a table drawn as a LaTeX array; `tests/tables.test.ts` (rendering, two-way tables, every
   table question shows a table, no other question has an undrawn one, speech) and
   `e2e/tables.spec.ts` (real tables, upright only when needed, nothing spills off the page, axe).
+
+## Phase 25 — "root" read as a square root, and "my answer is right" ✅ (7 Dec 2026)
+
+- A student typed 1 ± root(6)/3 for 3x² − 6x + 1 = 0 (answer 1 ± ⅓√6) and was marked wrong: the
+  answer reader took "root" as the letters r·o·o·t. It now reads `root` (any case, with or without
+  a bracket or space) as a square root, like `sqrt` and `√`. (A typing shortcut that turns "root"
+  into √ was tried and left out: the maths keyboard then keeps you inside the root, so root(6)/3
+  would become √(6/3).)
+- The final answer mark could only come from the checker, so a right answer the checker missed
+  was stuck below full marks. The mark scheme now has **"My final answer is right"** when the
+  checker gave less than full marks for an answer you gave: it unlocks the final answer mark and
+  ticks every line (untick what your working doesn't show; marks that rely on an unticked one go
+  too). Kept with the attempt (`self.claimed`) and counted like any self-mark; on the question page
+  and when reviewing a set or exam. Not offered for multiple-choice parts (nothing to miss there).
+- Tests: `tests/root-and-claim.test.ts` and `e2e/marking-fixes.spec.ts` (the student's exact
+  keystrokes in the maths keyboard; claiming, unticking and taking it back).

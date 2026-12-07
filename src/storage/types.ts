@@ -34,7 +34,8 @@ export interface PartAttempt {
   label: string;
   response: Response | null;
   auto: { score: number; max: number; verdict: Verdict; errorId?: string; ft?: boolean } | null;
-  self: { score: number; ticks: number[] } | null;
+  /** your own marks; `claimed`: you said your final answer is right though the checker didn't accept it */
+  self: { score: number; ticks: number[]; claimed?: boolean } | null;
   /** highest hint tier used (0 = none) */
   hints: number;
 }

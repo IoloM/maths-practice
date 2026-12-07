@@ -59,6 +59,15 @@ export function toggleTick(lines: SchemeLine[], ticks: boolean[], i: number, on:
   return next;
 }
 
+/** Your ticks with any you may no longer give taken off (and the marks that relied on them). */
+export function allowedTicks(lines: SchemeLine[], ticks: boolean[], wholePart = false): boolean[] {
+  const ok = awardable(lines, wholePart);
+  const deps = dependencies(lines);
+  const next = lines.map((_, k) => !!ticks[k] && ok[k]);
+  for (let k = 0; k < lines.length; k++) if (deps[k] !== null && !next[deps[k]!]) next[k] = false;
+  return next;
+}
+
 /** Marks from your ticks: a line counts if you may give it yourself and the mark it relies on counts too. */
 export function selfScore(lines: SchemeLine[], ticks: boolean[], wholePart = false): number {
   const ok = awardable(lines, wholePart);

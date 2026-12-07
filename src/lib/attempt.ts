@@ -24,9 +24,13 @@ export function useActiveTime(): () => number {
 export { selfScore };
 export { effectiveScore } from './score';
 
-/** wholePart: the app can't check this part's answer (a proof or explanation), so every line can be self-awarded. */
-export function partAttemptFrom(label: string, result: MarkResult | undefined, response: PartAttempt['response'], ticks: boolean[] | undefined, scheme: SchemeLine[], hints: number, wholePart = false): PartAttempt {
-  const self = ticks && ticks.some(Boolean) ? { score: selfScore(scheme, ticks, wholePart), ticks: ticks.map((t, i) => (t ? i : -1)).filter((i) => i >= 0) } : null;
+/**
+ * wholePart: the app can't check this part's answer (a proof or explanation), so every line can be
+ * self-awarded. claimed: you said your final answer is right though the checker didn't accept it,
+ * so the final answer mark is yours to give too.
+ */
+export function partAttemptFrom(label: string, result: MarkResult | undefined, response: PartAttempt['response'], ticks: boolean[] | undefined, scheme: SchemeLine[], hints: number, wholePart = false, claimed = false): PartAttempt {
+  const self = ticks && ticks.some(Boolean) ? { score: selfScore(scheme, ticks, wholePart || claimed), ticks: ticks.map((t, i) => (t ? i : -1)).filter((i) => i >= 0), ...(claimed ? { claimed: true } : {}) } : null;
   return {
     label,
     response: response ?? null,

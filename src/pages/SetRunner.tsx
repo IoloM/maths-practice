@@ -8,6 +8,7 @@ import type { Attempt, SetRecord, Working } from '../storage/types';
 import { encodeSet, setMarks, decodeSet } from '../lib/sets';
 import { attemptsForSet, markInstance } from '../lib/set-marking';
 import { partAttemptFrom, selfScore, formatDuration } from '../lib/attempt';
+import { allowedTicks } from '../lib/self-mark';
 import { recordAttempt, updateAttempt } from '../progress/record';
 import { scoreOf } from '../progress/mastery';
 import { useProgress } from '../lib/useProgress';
@@ -385,10 +386,13 @@ function responseText(inst: Instance, k: number, r: Response | undefined | null)
 
 function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: number; attempt: Attempt; results: MarkResult[] }) {
   const [ticks, setTicks] = useState<boolean[][]>(() => inst.parts.map((p, k) => p.scheme.map((_, j) => attempt.parts[k]?.self?.ticks.includes(j) ?? false)));
+  // parts where you said your final answer is right though the checker didn't accept it
+  const [claims, setClaims] = useState<boolean[]>(() => inst.parts.map((_, k) => !!attempt.parts[k]?.self?.claimed));
   const [showSol, setShowSol] = useState(false);
-  const save = (next: boolean[][]) => {
+  const save = (next: boolean[][], nextClaims = claims) => {
     setTicks(next);
-    const parts = inst.parts.map((p, k) => partAttemptFrom(p.label, results[k], attempt.parts[k]?.response ?? null, next[k], p.scheme, 0, p.answer.type === 'self'));
+    setClaims(nextClaims);
+    const parts = inst.parts.map((p, k) => partAttemptFrom(p.label, results[k], attempt.parts[k]?.response ?? null, next[k], p.scheme, 0, p.answer.type === 'self', nextClaims[k]));
     void updateAttempt({ ...attempt, parts });
   };
   return (
@@ -402,7 +406,7 @@ function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: numb
       {inst.parts.map((p, k) => {
         const r = results[k];
         const canSelf = (p.answer.type === 'self' || r.selfMarkable) && r.score < r.max;
-        const self = selfScore(p.scheme, ticks[k], p.answer.type === 'self');
+        const self = selfScore(p.scheme, ticks[k], p.answer.type === 'self' || claims[k]);
         return (
           <section className="q-part" key={p.label || k}>
             <div className="q-part-head">
@@ -449,6 +453,16 @@ function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: numb
               auto={r.score}
               where={`in question ${n}${p.label ? ` part ${p.label}` : ''}`}
               noAnswer={r.verdict === 'unanswered'}
+              claimed={claims[k]}
+              onClaim={
+                canSelf
+                  ? (on) =>
+                      save(
+                        ticks.map((row, kk) => (kk === k ? (on ? p.scheme.map(() => true) : allowedTicks(p.scheme, row)) : row)),
+                        claims.map((c, kk) => (kk === k ? on : c)),
+                      )
+                  : null
+              }
             />
             {showSol && (
               <div className="panel">
