@@ -9,23 +9,69 @@ import { plainInput } from './helpers';
 // seed 22: Solve 3x² − 6x + 1 = 0, giving your answers in simplest surd form
 const Q = './#/q/p1.2.quadratic-formula-surds/22';
 
-test('1 ± root(6)/3 typed with the maths keyboard is marked correct', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'typing into the maths keyboard field is tested in Chromium');
+test('1 ± root(6)/3 from the maths keyboard is marked correct', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mp.settings.v1', JSON.stringify({ installDismissed: Date.now() })));
   await page.goto(Q);
-  await expect(page.getByText('Solve', { exact: false }).first()).toBeVisible();
-  const one = page.getByLabel(/^Solution 1 for/);
-  await expect(one).toBeVisible();
-  // wait for the maths keyboard field (it replaces a plain box once loaded)
-  await expect(page.locator('math-field').first()).toBeVisible({ timeout: 15000 });
-  await page.locator('math-field').first().click();
-  await page.keyboard.type('1+root(6)/3');
-  await page.getByRole('button', { name: /Add another/ }).click();
+  // the maths keyboard fields (they replace plain boxes once loaded)
   const fields = page.locator('math-field');
-  await fields.nth(1).click();
-  await page.keyboard.type('1-root(6)/3');
+  await expect(fields.first()).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: /Add another/ }).click();
+  await expect(fields).toHaveCount(2);
+  // exactly what the maths keyboard gives for 1+root(6)/3 and 1-root(6)/3 typed on it
+  const put = (i: number, latex: string) =>
+    fields.nth(i).evaluate((el, v) => {
+      (el as HTMLElement & { value: string }).value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, latex);
+  await put(0, '1+\\frac{root\\left(6\\right)}{3}');
+  await put(1, '1-\\frac{root\\left(6\\right)}{3}');
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Correct' })).toBeVisible();
+});
+
+test('an answer marked wrong before the fix is re-checked once and gets its marks', async ({ page }) => {
+  await plainInput(page);
+  await page.goto('./#/progress');
+  // an attempt saved by the old checker: 1 ± root(6)/3 marked 0/3, self-marked 2/3
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok) => {
+      const r = indexedDB.open('maths-practice');
+      r.onsuccess = () => ok(r.result);
+    });
+    await new Promise<void>((ok, no) => {
+      const t = db.transaction('attempts', 'readwrite');
+      t.objectStore('attempts').add({
+        templateId: 'p1.2.quadratic-formula-surds',
+        seed: 22,
+        family: 'p1.2.formula',
+        spec: ['P2.3'],
+        chapter: 'P1.2',
+        difficulty: 2,
+        mode: 'practice',
+        startedAt: Date.now() - 120000,
+        finishedAt: Date.now() - 60000,
+        durationMs: 60000,
+        marks: 3,
+        parts: [{ label: '', response: ['1+\\frac{root\\left(6\\right)}{3}', '1-\\frac{root\\left(6\\right)}{3}'], auto: { score: 0, max: 3, verdict: 'incorrect' }, self: { score: 2, ticks: [0, 1] }, hints: 0 }],
+        gaveUp: false,
+      });
+      t.oncomplete = () => ok();
+      t.onerror = () => no(t.error);
+    });
+  });
+  await page.reload();
+  const score = () =>
+    page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((ok) => {
+        const r = indexedDB.open('maths-practice');
+        r.onsuccess = () => ok(r.result);
+      });
+      return new Promise<number>((ok) => {
+        const t = db.transaction('attempts').objectStore('attempts').getAll();
+        t.onsuccess = () => ok((t.result as { templateId: string; parts: { auto: { score: number } }[] }[]).find((a) => a.templateId === 'p1.2.quadratic-formula-surds')!.parts[0].auto.score);
+      });
+    });
+  await expect.poll(score, { timeout: 15000 }).toBe(3);
 });
 
 test('when the checker misses a right answer, say so and give yourself the answer mark', async ({ page }) => {

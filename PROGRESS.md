@@ -540,3 +540,7 @@ axe on 13 views in light and dark) — all green.
   and when reviewing a set or exam. Not offered for multiple-choice parts (nothing to miss there).
 - Tests: `tests/root-and-claim.test.ts` and `e2e/marking-fixes.spec.ts` (the student's exact
   keystrokes in the maths keyboard; claiming, unticking and taking it back).
+- Past answers the old checker turned down are re-checked once on each device
+  (`progress/remark.ts`, run shortly after start): only answers that used "root" and weren't
+  given full marks, and only ever raising a mark. When devices merge, the copy with more marks now
+  wins if self-marking is equal, so the re-checked copy spreads.

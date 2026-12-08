@@ -1,7 +1,8 @@
 /**
  * Merging another device's progress into this one (pure, so it can be tested without a browser).
  * There is no deletion log, so the rules only ever add or take the more advanced copy:
- *   attempts — union (same question, seed and finish time = the same attempt; more self-marking wins)
+ *   attempts — union (same question, seed and finish time = the same attempt; more self-marking
+ *              wins, then more marks: a copy re-checked after the checker improved)
  *   drafts   — newest wins, and a draft is dropped once that question has been finished anywhere
  *   cards    — newest review wins
  *   sets     — new < running < finished; a tie keeps this device's copy
@@ -28,6 +29,8 @@ export interface Changes {
 
 export const attemptKey = (a: Attempt) => `${a.templateId}:${a.seed}:${a.finishedAt}`;
 const selfMarked = (a: Attempt) => a.parts.filter((p) => p.self).length;
+/** its marks: a copy re-checked after the checker improved (progress/remark.ts) has more */
+const scored = (a: Attempt) => a.parts.reduce((t, p) => t + Math.max(p.auto?.score ?? 0, p.self?.score ?? 0), 0);
 const SET_RANK: Record<SetRecord['status'], number> = { new: 0, running: 1, finished: 2 };
 /** drafts untouched for this long are not synced */
 export const DRAFT_MAX_AGE = 30 * 86_400_000;
@@ -55,7 +58,7 @@ export function incoming(local: Snapshot, remote: Snapshot, now = Date.now()): C
     if (!l) {
       addAttempts.push(rest as Attempt);
       byKey.set(attemptKey(r), r);
-    } else if (selfMarked(r) > selfMarked(l)) updateAttempts.push({ ...rest, id: l.id, working: l.working ?? r.working });
+    } else if (selfMarked(r) > selfMarked(l) || (selfMarked(r) === selfMarked(l) && scored(r) > scored(l))) updateAttempts.push({ ...rest, id: l.id, working: l.working ?? r.working });
   }
   const done = finishedAt([...local.attempts, ...remote.attempts]);
   const localDrafts = new Map(local.drafts.map((d) => [d.key, d]));

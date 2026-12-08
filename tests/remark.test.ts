@@ -1,0 +1,50 @@
+/**
+ * After the checker learnt that "root" is a square root, past answers it had turned down are
+ * re-checked once: right ones get their marks (keeping any self-marks), wrong ones stay wrong, and
+ * the improved copy is the one that syncs to other devices.
+ */
+import { describe, expect, it } from 'vitest';
+import { remarkPastAnswers } from '../src/progress/remark';
+import { getStore } from '../src/storage';
+import { incoming, type Snapshot } from '../src/lib/sync-merge';
+import type { Attempt } from '../src/storage/types';
+
+const attempt = (response: string[], finishedAt: number): Attempt => ({
+  templateId: 'p1.2.quadratic-formula-surds',
+  seed: 22, // Solve 3x² − 6x + 1 = 0, giving your answers in simplest surd form
+  family: 'p1.2.formula',
+  spec: [],
+  chapter: 'P1.2',
+  difficulty: 2,
+  mode: 'practice',
+  startedAt: finishedAt - 60_000,
+  finishedAt,
+  durationMs: 60_000,
+  marks: 3,
+  parts: [{ label: '', response, auto: { score: 0, max: 3, verdict: 'incorrect' }, self: { score: 2, ticks: [0, 1] }, hints: 0 }],
+  gaveUp: false,
+});
+
+describe('re-checking past answers', () => {
+  it('gives 1 ± root(6)/3 its marks, leaves a wrong answer alone, and runs once', async () => {
+    const store = await getStore();
+    await store.addAttempt(attempt(['1+\\frac{root\\left(6\\right)}{3}', '1-\\frac{root\\left(6\\right)}{3}'], 1000));
+    await store.addAttempt(attempt(['1+root(5)/3', '1-root(5)/3'], 2000));
+    expect(await remarkPastAnswers()).toBe(1);
+    const [right, wrong] = (await store.allAttempts()).sort((a, b) => a.finishedAt - b.finishedAt);
+    expect(right.parts[0].auto).toMatchObject({ score: 3, max: 3, verdict: 'correct' });
+    expect(right.parts[0].self).toEqual({ score: 2, ticks: [0, 1] });
+    expect(wrong.parts[0].auto).toMatchObject({ score: 0, verdict: 'incorrect' });
+    // once only
+    expect(await remarkPastAnswers()).toBe(0);
+  });
+
+  it('the re-checked copy wins when devices merge', () => {
+    const empty: Snapshot = { attempts: [], drafts: [], cards: [], sets: [] };
+    const old = { ...attempt(['1+root(6)/3', '1-root(6)/3'], 5000), id: 7 };
+    const fixed = { ...old, parts: [{ ...old.parts[0], auto: { score: 3, max: 3, verdict: 'correct' as const } }] };
+    expect(incoming({ ...empty, attempts: [old] }, { ...empty, attempts: [fixed] }).updateAttempts).toHaveLength(1);
+    // and an old copy never replaces it
+    expect(incoming({ ...empty, attempts: [fixed] }, { ...empty, attempts: [old] }).updateAttempts).toHaveLength(0);
+  });
+});
