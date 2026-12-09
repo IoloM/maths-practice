@@ -3277,3 +3277,28 @@ svg.qr {
   margin: 6px 0 0;
   padding-left: 1.2em;
 }
+
+/* daily summary: plain text to copy, and the scrollable list of past ones */
+.summary-text {
+  margin: 0;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.summary-history {
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.summary-history details > summary {
+  cursor: pointer;
+  padding: 10px 0;
+}

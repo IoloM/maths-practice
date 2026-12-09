@@ -49,6 +49,7 @@ const PAGES: [string, string, string, Record<string, string>?][] = [
   ['Mistake notebook', 'Questions you dropped marks on', '/mistakes'],
   ['Saved for later', 'Questions you starred to come back to', '/saved'],
   ['Progress', 'Predicted grade, grades over time, chapters', '/progress'],
+  ['Daily summary', 'What you did since your last summary, to copy into your planner', '/summary'],
   ['Formula booklet', 'The exam booklet', '/reference', { tab: 'booklet' }],
   ['Formulae not in the booklet', 'What you must learn', '/reference', { tab: 'learn' }],
   ['Binomial tables', 'Statistical tables', '/reference', { tab: 'binomial' }],

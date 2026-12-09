@@ -566,3 +566,23 @@ axe on 13 views in light and dark) — all green.
   (binomial tails, friction, tensions, projectile ranges, quartiles, inverse normal…): working now
   keeps one or two more figures than the answer (`d5`, `fmtSF(…, 5)`).
 - Tests: `tests/arithmetic.test.ts`.
+
+## Phase 27 — Daily summary ✅ (9 Dec 2026)
+
+- New page `#/summary` ("Daily summary"), opened from a button at the top of Progress, from the
+  practice session summary and from a mock/timed set's results. Opening it is asking for a summary:
+  it makes one covering what you did **since your last summary** (the first one covers today) and
+  saves it. If nothing is new since the last one, it shows that one again rather than saving an
+  empty one.
+- Plain text, ready to paste into a planner: date and time; time practised and questions (since the
+  last summary, and this week from Monday); topics practised with questions and %; accuracy (since
+  the last summary, this week, overall); predicted grade with its trend (against your last summary
+  if a paper was finished since, otherwise against before your latest paper); the 3 weakest chapters
+  (2+ questions, with the weakest spec point when a chapter covers several); one suggested focus for
+  next session (`focusTopic` from the plan) with a link that opens practice on it.
+- "Copy summary" (clipboard, with a fallback for browsers that block it) on the new one and on every
+  past one. Past summaries are kept as written in a scrollable list (newest first, last 300), stored
+  in the `summaries` setting and synced with your account (`lib/summary-records.ts`, merged by id), so
+  "since your last summary" means the same on every device.
+- Time practised counts a question left open for hours as at most 10 minutes a mark.
+- Tests: `tests/daily-summary.test.ts`, `e2e/summary.spec.ts` (with an accessibility check).

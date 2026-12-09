@@ -24,6 +24,7 @@ const Graphs = lazy(() => import('./pages/Graphs').then((m) => ({ default: m.Gra
 const Learn = lazy(() => import('./pages/Learn').then((m) => ({ default: m.Learn })));
 const LearnTopic = lazy(() => import('./pages/Learn').then((m) => ({ default: m.LearnTopic })));
 const Checkin = lazy(() => import('./pages/Checkin').then((m) => ({ default: m.Checkin })));
+const Summary = lazy(() => import('./pages/Summary').then((m) => ({ default: m.Summary })));
 const Confidence = lazy(() => import('./pages/Confidence').then((m) => ({ default: m.Confidence })));
 const Report = lazy(() => import('./pages/Report').then((m) => ({ default: m.Report })));
 const Saved = lazy(() => import('./pages/Saved').then((m) => ({ default: m.Saved })));
@@ -102,6 +103,8 @@ function Page({ path, parts, query }: ReturnType<typeof useRoute>) {
       return <Report key={parts[1]} who={parts[1] ?? 'all'} />;
     case 'confidence':
       return <Confidence />;
+    case 'summary':
+      return <Summary />;
     case 'checkin':
       return <Checkin key={parts[1]} chapter={parts[1]} />;
     case 'learn':
@@ -141,7 +144,7 @@ export default function App() {
   const mustChoose = cloudMode && !!me?.mustChange;
   const locked = (needsSignIn() && !['join', 'invite', 'move'].includes(route.parts[0])) || mustChoose;
   const lockScreen = mustChoose ? <ChoosePasswordScreen /> : cloudMode ? <CloudSignIn screen /> : <SignInScreen />;
-  const active = (p: string) => (p === '/' ? route.path === '/' || route.parts[0] === 'practice' || route.parts[0] === 'q' : route.path.startsWith(p) || (p === '/topics' && (route.parts[0] === 'chapter' || route.parts[0] === 'booklet')) || (p === '/exams' && (route.parts[0] === 'set' || route.parts[0] === 'print')) || (p === '/settings' && ['account', 'logins', 'join', 'group', 'report'].includes(route.parts[0])) || (p === '/reference' && (route.parts[0] === 'flashcards' || route.parts[0] === 'data' || route.parts[0] === 'graphs')) || (p === '/review' && (route.parts[0] === 'mistakes' || route.parts[0] === 'saved')) || (p === '/progress' && route.parts[0] === 'confidence') || (p === '/learn' && route.parts[0] === 'checkin') || (p === '/exams' && (route.parts[0] === 'past-papers' || route.parts[0] === 'sit' || route.parts[0] === 'speed' || route.parts[0] === 'stretch')));
+  const active = (p: string) => (p === '/' ? route.path === '/' || route.parts[0] === 'practice' || route.parts[0] === 'q' : route.path.startsWith(p) || (p === '/topics' && (route.parts[0] === 'chapter' || route.parts[0] === 'booklet')) || (p === '/exams' && (route.parts[0] === 'set' || route.parts[0] === 'print')) || (p === '/settings' && ['account', 'logins', 'join', 'group', 'report'].includes(route.parts[0])) || (p === '/reference' && (route.parts[0] === 'flashcards' || route.parts[0] === 'data' || route.parts[0] === 'graphs')) || (p === '/review' && (route.parts[0] === 'mistakes' || route.parts[0] === 'saved')) || (p === '/progress' && (route.parts[0] === 'confidence' || route.parts[0] === 'summary')) || (p === '/learn' && route.parts[0] === 'checkin') || (p === '/exams' && (route.parts[0] === 'past-papers' || route.parts[0] === 'sit' || route.parts[0] === 'speed' || route.parts[0] === 'stretch')));
   return (
     <>
       <a className="skip-link" href="#main" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}>

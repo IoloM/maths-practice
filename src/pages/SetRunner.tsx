@@ -665,6 +665,9 @@ function SetResults({ set, insts, metas }: { set: SetRecord; insts: Instance[]; 
         <button className="btn" onClick={() => void share()}>
           <Icon name="share" /> Share these questions
         </button>
+        <a className="btn" href={href('/summary')}>
+          <Icon name="copy" /> Daily summary
+        </a>
         <button className="btn" onClick={() => navigate('/exams')}>
           Back to exams and sets
         </button>

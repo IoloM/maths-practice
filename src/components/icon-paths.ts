@@ -1,5 +1,6 @@
 /** SVG path data for the inline icons (plain data, so the build can draw the static app shell too). */
 export const ICON_PATHS: Record<string, string> = {
+  copy: 'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3',
   pen: 'M3 21l3.8-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L3 21z M14 6l3 3',
   highlighter: 'M9 11l-6 6v3h9l3-3 M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4',
   eraser: 'M7 21h10 M5.5 13.5l7-7a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H7.5l-2-2a2 2 0 0 1 0-2.8z',

@@ -225,6 +225,9 @@ export function Progress() {
       <div className="page-head">
         <h1>Progress</h1>
         <span className="spacer" />
+        <a className="btn btn-small btn-primary no-print" href={href('/summary')}>
+          <Icon name="copy" /> Daily summary
+        </a>
         <button className="btn btn-small no-print" onClick={() => window.print()}>
           <Icon name="download" /> Print or save as PDF
         </button>

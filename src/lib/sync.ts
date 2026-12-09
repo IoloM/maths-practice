@@ -17,6 +17,7 @@ import { TOPICS_KEY, type TopicMarks } from './topics';
 import { SAVED_KEY, type SavedQuestions } from './saved';
 import { BOOKLET_KEY, mergeBooklet, outgoingBooklet, type BookletWorks } from './booklet';
 import { SPEED_KEY, type SpeedRecords } from './speed-records';
+import { SUMMARIES_KEY, keepNewest, type SummaryRecords } from './summary-records';
 import { streak, thisWeek } from './streak';
 import { scoreOf } from '../progress/mastery';
 import { earned } from './badges';
@@ -74,6 +75,8 @@ interface Payload {
   saved?: SavedQuestions;
   /** speed-round personal bests */
   speed?: SpeedRecords;
+  /** summaries you asked for (daily-summary.ts) */
+  summaries?: SummaryRecords;
   /** Mr Astbury's booklet: answers and typed working (not handwriting) */
   booklet?: BookletWorks;
 }
@@ -100,9 +103,9 @@ export function mergeNewest<T extends { updatedAt: number }>(a: Record<string, T
 export const mergePapers = (a: PaperResults, b: PaperResults): PaperResults => mergeNewest(a, b);
 
 /** Merge a by-id setting with the other device's copy; true if this device's copy changed. */
-async function mergeSetting<T extends { updatedAt: number }>(store: Store, key: string, remote: Record<string, T> | undefined): Promise<[Record<string, T>, boolean]> {
+async function mergeSetting<T extends { updatedAt: number }>(store: Store, key: string, remote: Record<string, T> | undefined, trim: (r: Record<string, T>) => Record<string, T> = (r) => r): Promise<[Record<string, T>, boolean]> {
   const local = await store.getSetting<Record<string, T>>(key, {});
-  const merged = mergeNewest(local, remote ?? {});
+  const merged = trim(mergeNewest(local, remote ?? {}));
   if (JSON.stringify(merged) === JSON.stringify(local)) return [merged, false];
   await store.putSetting(key, merged);
   return [merged, true];
@@ -187,17 +190,18 @@ async function run(): Promise<void> {
       const [topics, topicsChanged] = await mergeSetting(store, TOPICS_KEY, remote?.topics);
       const [saved, savedChanged] = await mergeSetting(store, SAVED_KEY, remote?.saved);
       const [speed, speedChanged] = await mergeSetting(store, SPEED_KEY, remote?.speed);
+      const [summaries, summariesChanged] = await mergeSetting(store, SUMMARIES_KEY, remote?.summaries, keepNewest);
       const localBooklet = await store.getSetting<BookletWorks>(BOOKLET_KEY, {});
       const bookletAll = mergeBooklet(localBooklet, remote?.booklet ?? {});
       const bookletChanged = JSON.stringify(bookletAll) !== JSON.stringify(localBooklet);
       if (bookletChanged) await store.putSetting(BOOKLET_KEY, bookletAll);
       const booklet = outgoingBooklet(bookletAll);
-      if (papersChanged || notesChanged || topicsChanged || savedChanged || speedChanged || bookletChanged) changed = true;
+      if (papersChanged || notesChanged || topicsChanged || savedChanged || speedChanged || summariesChanged || bookletChanged) changed = true;
       const prefs = { values: syncedPrefs(), at: readSettings().prefsAt };
       const snapshot = await localSnapshot(store);
       const out = outgoing(snapshot);
-      if (remote && JSON.stringify([out, prefs, papers, notes, topics, saved, speed, booklet]) === JSON.stringify([outgoing(remote.stores), remote.prefs ?? null, remote.papers ?? {}, remote.notes ?? {}, remote.topics ?? {}, remote.saved ?? {}, remote.speed ?? {}, remote.booklet ?? {}])) break;
-      const payload: Payload = { app: 'maths-practice', kind: 'sync', version: 1, savedAt: Date.now(), stores: out, prefs, papers, notes, topics, saved, speed, booklet };
+      if (remote && JSON.stringify([out, prefs, papers, notes, topics, saved, speed, summaries, booklet]) === JSON.stringify([outgoing(remote.stores), remote.prefs ?? null, remote.papers ?? {}, remote.notes ?? {}, remote.topics ?? {}, remote.saved ?? {}, remote.speed ?? {}, remote.summaries ?? {}, remote.booklet ?? {}])) break;
+      const payload: Payload = { app: 'maths-practice', kind: 'sync', version: 1, savedAt: Date.now(), stores: out, prefs, papers, notes, topics, saved, speed, summaries, booklet };
       const data = await pack(JSON.stringify(payload));
       if (data.length > MAX_SYNC_CHARS) throw new Error('Your progress is too big to save online — back it up to a file instead');
       if (await pushProgress(got.v, data, summarise(snapshot, new Date(), papers))) break;

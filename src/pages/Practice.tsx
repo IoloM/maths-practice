@@ -69,6 +69,9 @@ function SessionSummary({ session, onMore }: { session: Attempt[]; onMore: () =>
         <button className="btn btn-primary" onClick={onMore}>
           <Icon name="play" /> Keep practising
         </button>
+        <a className="btn" href={href('/summary')}>
+          <Icon name="copy" /> Daily summary
+        </a>
         <a className="btn" href={href('/progress')}>
           See your progress
         </a>
