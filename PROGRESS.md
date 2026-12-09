@@ -544,3 +544,25 @@ axe on 13 views in light and dark) — all green.
   (`progress/remark.ts`, run shortly after start): only answers that used "root" and weren't
   given full marks, and only ever raising a mark. When devices merge, the copy with more marks now
   wins if self-marking is equal, so the re-checked copy spreads.
+
+## Phase 26 — Every written sum checked ✅ (8 Dec 2026)
+
+- Reported: a probability question's mark scheme read "M1 P(A ∩ B) = 0.8 × 0.1, A1 0.82", as if
+  0.8 × 0.1 = 0.82. The answer (P(A ∪ B) = 0.8 + 0.1 − 0.08 = 0.82) was right; the scheme skipped the
+  step. Now M1 is P(A ∪ B) = 0.8 + 0.1 − 0.8 × 0.1, the solution works out P(A ∩ B) = 0.08 first, and
+  the question's answers are in decimals throughout (they were fractions like 41/50).
+- New checker (`engine/templates/arithmetic.ts`), run by the question validator on every question
+  (200 versions each, in the tests and when the bank is built):
+  - any written sum of numbers ("a × b = c") is worked out and must be true, allowing for the
+    rounding shown (decimal places, 3 s.f., numbers rounded on the way);
+  - a sum you can check by hand (+ − × ÷ of the numbers shown) must come out from those numbers to
+    within one in its last figure;
+  - a mark-scheme step that reads as a false sum with the next line fails;
+  - a negative number to a power must be bracketed (−20² is −400).
+  "Find the error" questions are skipped (they show wrong working on purpose).
+- Found and fixed across all 67,850 banked versions: the reported scheme (every version);
+  unbracketed negative squares in 6 question types (vectors, forces, statistics, projectiles: now
+  `powTex`); and 18 question types whose working rounded a value and then used the unrounded one
+  (binomial tails, friction, tensions, projectile ranges, quartiles, inverse normal…): working now
+  keeps one or two more figures than the answer (`d5`, `fmtSF(…, 5)`).
+- Tests: `tests/arithmetic.test.ts`.

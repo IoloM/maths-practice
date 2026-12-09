@@ -3,7 +3,7 @@ import { expect, expectClose } from '../../../engine/core/numeric';
 import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, dM1, ACC_G, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, dM1, ACC_G, ans, defineTemplate, err, md, part, powTex } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { G, U, deg, forceDiagram, pickAngle, planeDiagram, polar, rad, vAdd, vLen, vScale, type Angle, type V2 } from '../shared/mech';
 
@@ -65,7 +65,7 @@ const resultant = defineTemplate({
           solution: [
             md`$\mathbf{i}$: $${F1} + ${F2}\cos ${t2}^{\circ} + ${F3}\cos ${t3}^{\circ} = ${fmtSF(R[0], 4)}$`,
             md`$\mathbf{j}$: $${F2}\sin ${t2}^{\circ} + ${F3}\sin ${t3}^{\circ} = ${fmtSF(R[1], 4)}$`,
-            md`$|\mathbf{R}| = \sqrt{${fmtSF(R[0], 4)}^{2} + ${fmtSF(R[1], 4)}^{2}} = ${answerTex(Mg)}$`,
+            md`$|\mathbf{R}| = \sqrt{${powTex(fmtSF(R[0], 4), 2)} + ${powTex(fmtSF(R[1], 4), 2)}} = ${answerTex(Mg)}$`,
           ],
         }),
         part({
@@ -265,7 +265,7 @@ const angledPull = defineTemplate({
       diagram: { svg: forceDiagram([{ angle: th, label: `${P} N` }, { angle: 180, label: 'F' }, { angle: 90, label: 'R' }, { angle: 270, label: `${m}g` }]), alt: `Force diagram: tension ${P} N at ${th} degrees above horizontal, friction F, reaction R and weight.` },
       parts: [
         part({ label: 'a', marks: 3, prompt: 'Find the normal reaction between the ground and the ' + ctx + '.', answer: Rn, scheme: [M1('Resolves vertically with three terms'), A1(md`$R + ${P}\sin ${th}^{\circ} = ${m}g$`), A1(md`$R = ${answerTex(Rn)}$`)], hints: ['Resolve vertically.', 'The rope pulls partly upwards, reducing R.', md`$R + ${P}\sin ${th}^{\circ} = ${m}g$`], errors: [err('R-equals-mg', NG(m * G), md`The rope has an upward component $${P}\sin ${th}^{\circ}$, so $R$ is less than $mg$.`, 1)], solution: [md`$\uparrow$: $R + ${P}\sin ${th}^{\circ} = ${m}g \Rightarrow R = ${answerTex(Rn)}$`] }),
-        part({ label: 'b', marks: 3, prompt: 'Find the acceleration of the ' + ctx + '.', answer: A, ft: (prev) => (prev.a?.value ? NG((P * Math.cos(rad(th)) - mu * prev.a.value) / m) : null), scheme: [M1(md`$F = ${mu}R$`), M1(md`$${P}\cos ${th}^{\circ} - F = ${m}a$`), A1(md`$a = ${answerTex(A)}$`)], hints: ['Friction is limiting while sliding: F = μR.', 'Resolve horizontally and use F = ma.', md`$${P}\cos ${th}^{\circ} - ${mu}R = ${m}a$`], errors: [err('used-mg', NG((P * Math.cos(rad(th)) - mu * m * G) / m), 'Use the reaction from part (a) in F = μR, not mg.', 2)], solution: [md`$F = ${mu} \times ${fmtSF(R, 4)} = ${fmtSF(mu * R, 4)}$`, md`$${P}\cos ${th}^{\circ} - ${fmtSF(mu * R, 4)} = ${m}a \Rightarrow a = ${answerTex(A)}$`] }),
+        part({ label: 'b', marks: 3, prompt: 'Find the acceleration of the ' + ctx + '.', answer: A, ft: (prev) => (prev.a?.value ? NG((P * Math.cos(rad(th)) - mu * prev.a.value) / m) : null), scheme: [M1(md`$F = ${mu}R$`), M1(md`$${P}\cos ${th}^{\circ} - F = ${m}a$`), A1(md`$a = ${answerTex(A)}$`)], hints: ['Friction is limiting while sliding: F = μR.', 'Resolve horizontally and use F = ma.', md`$${P}\cos ${th}^{\circ} - ${mu}R = ${m}a$`], errors: [err('used-mg', NG((P * Math.cos(rad(th)) - mu * m * G) / m), 'Use the reaction from part (a) in F = μR, not mg.', 2)], solution: [md`$F = ${mu} \times ${fmtSF(R, 5)} = ${fmtSF(mu * R, 4)}$`, md`$${P}\cos ${th}^{\circ} - ${fmtSF(mu * R, 4)} = ${m}a \Rightarrow a = ${answerTex(A)}$`] }),
       ],
       params: { m, P, th, mu },
     };
@@ -320,7 +320,7 @@ const slidingDown = defineTemplate({
           ],
           solution: [md`$R = ${m}g${cosT(a)}$, so $F = ${mu} \times ${m}g${cosT(a)} = ${fmtSF(mu * m * G * a.cos, 4)}$`, md`$${m}g${sinT(a)} - ${fmtSF(mu * m * G * a.cos, 4)} = ${m}a \Rightarrow a = ${answerTex(A)}$`],
         }),
-        part({ label: 'b', marks: 2, prompt: md`Find the distance it moves in the first $${t}$ seconds.`, answer: S, ft: (prev) => (prev.a?.value && prev.a.value > 0 ? NG(0.5 * prev.a.value * t * t) : null), scheme: [M1(md`$s = \tfrac{1}{2}a(${t})^{2}$`), A1(md`$${answerTex(S)}$`)], hints: ['From rest with constant acceleration.', 's = ut + ½at²', md`$u = 0$, $t = ${t}$`], solution: [md`$s = \tfrac{1}{2} \times ${fmtSF(acc, 4)} \times ${t}^{2} = ${answerTex(S)}$`] }),
+        part({ label: 'b', marks: 2, prompt: md`Find the distance it moves in the first $${t}$ seconds.`, answer: S, ft: (prev) => (prev.a?.value && prev.a.value > 0 ? NG(0.5 * prev.a.value * t * t) : null), scheme: [M1(md`$s = \tfrac{1}{2}a(${t})^{2}$`), A1(md`$${answerTex(S)}$`)], hints: ['From rest with constant acceleration.', 's = ut + ½at²', md`$u = 0$, $t = ${t}$`], solution: [md`$s = \tfrac{1}{2} \times ${fmtSF(acc, 4)} \times ${powTex(t, 2)} = ${answerTex(S)}$`] }),
       ],
       params: { sin: a.sin, cos: a.cos, m, mu },
     };
@@ -417,7 +417,7 @@ const projectedUp = defineTemplate({
       diagram: { svg: planeDiagram({ angleDeg: a.deg, angleLabel: a.exact ? 'α' : `${a.deg}°`, forces: [{ kind: 'friction-down', label: 'F' }, { kind: 'normal', label: 'R' }, { kind: 'weight', label: `${m}g` }] }), alt: 'Particle moving up a rough plane with friction acting down the plane.' },
       parts: [
         part({ label: 'a', marks: 4, prompt: 'Find the deceleration of the particle as it moves up the plane.', answer: D, scheme: [B1(md`$R = ${m}g${cosT(a)}$`), M1('Friction acts down the plane, F = μR'), M1(md`$-(${m}g${sinT(a)} + F) = ${m}a$`), A1(md`Deceleration $${answerTex(D)}$`)], hints: ['Moving up the plane, both friction and the weight component act down the plane.', 'R = mg cos α and F = μR.', md`$${m}g${sinT(a)} + ${mu}${m}g${cosT(a)} = ${m} \times \text{deceleration}$`], errors: [err('friction-up', NG(G * (a.sin - mu * a.cos)), 'While moving up, friction acts down the plane (opposing motion).', 2)], solution: [md`$R = ${m}g${cosT(a)}$, $F = ${mu}R$`, md`Deceleration $= g(${sinT(a)} + ${mu}${cosT(a)}) = ${answerTex(D)}$`] }),
-        part({ label: 'b', marks: 2, prompt: 'Find the distance the particle travels up the plane before coming to rest.', answer: S, ft: (prev) => (prev.a?.value && prev.a.value > 0 ? NG((u * u) / (2 * prev.a.value)) : null), scheme: [M1(md`$0 = ${u}^{2} - 2(${fmtSF(dec, 3)})s$`), A1(md`$${answerTex(S)}$`)], hints: ['Final speed 0.', 'v² = u² + 2as with a negative.', md`$s = \dfrac{${u}^{2}}{2 \times ${fmtSF(dec, 4)}}$`], solution: [md`$0 = ${u}^{2} - 2 \times ${fmtSF(dec, 4)} \times s \Rightarrow s = ${answerTex(S)}$`] }),
+        part({ label: 'b', marks: 2, prompt: 'Find the distance the particle travels up the plane before coming to rest.', answer: S, ft: (prev) => (prev.a?.value && prev.a.value > 0 ? NG((u * u) / (2 * prev.a.value)) : null), scheme: [M1(md`$0 = ${powTex(u, 2)} - 2(${fmtSF(dec, 3)})s$`), A1(md`$${answerTex(S)}$`)], hints: ['Final speed 0.', 'v² = u² + 2as with a negative.', md`$s = \dfrac{${powTex(u, 2)}}{2 \times ${fmtSF(dec, 4)}}$`], solution: [md`$0 = ${powTex(u, 2)} - 2 \times ${fmtSF(dec, 4)} \times s \Rightarrow s = ${answerTex(S)}$`] }),
         part({ label: 'c', marks: 2, prompt: 'Determine whether the particle then remains at rest. Give a reason.', answer: C, scheme: [M1(md`Compares $${m}g\sin\alpha$ with $\mu R$ (or $\mu$ with $\tan\alpha$)`), A1(slides ? 'Slides back down' : 'Remains at rest')], hints: ['When it stops, friction can act either way up to μR.', 'It stays at rest if μR ⩾ mg sin α.', md`That is, if $\mu \geqslant \tan\alpha = ${fmtSF(a.tan, 3)}$.`], solution: [md`$\tan\alpha = ${fmtSF(a.tan, 3)}$ and $\mu = ${mu}$, so ${slides ? 'mg sin α > μR: it slides back down' : 'μR ⩾ mg sin α: it remains at rest'}.`] }),
       ],
       params: { sin: a.sin, cos: a.cos, m, mu, u },

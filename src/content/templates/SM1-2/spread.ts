@@ -1,9 +1,9 @@
 /** Statistics Year 1, Chapter 2 — measures of location and spread (variance, standard deviation, coding). */
 import { expectClose } from '../../../engine/core/numeric';
-import { fmtNum, fmtSF } from '../../../engine/core/format';
+import { fmtDP, fmtNum, fmtSF } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
+import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, table, powTex } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
 
@@ -62,7 +62,7 @@ const summary = defineTemplate({
     const M = S3(mean, { unit: c.unit === '°C' ? '^{\\circ}\\text{C}' : `\\text{${c.unit}}` });
     const SD = S3(sd, { alts: [sdSample] });
     return {
-      stem: md`The random variable $${c.sym}$ represents ${c.what}. For a sample of $${n}$ days or items: $\sum ${c.sym} = ${fmtNum(Sx)}$ and $\sum ${c.sym}^{2} = ${fmtNum(Sxx)}$.`,
+      stem: md`The random variable $${c.sym}$ represents ${c.what}. For a sample of $${n}$ days or items: $\sum ${c.sym} = ${fmtNum(Sx)}$ and $\sum ${powTex(c.sym, 2)} = ${fmtNum(Sxx)}$.`,
       parts: [
         part({ label: 'a', marks: 1, prompt: md`Find the mean of $${c.sym}$.`, answer: M, scheme: [B1(md`$\bar{${c.sym}} = ${fmtSF(mean, 4)}$`)], hints: ['Mean = Σx ÷ n.', md`$\bar{${c.sym}} = \dfrac{${fmtNum(Sx)}}{${n}}$`, 'Give your answer to 3 significant figures.'], solution: [md`$\bar{${c.sym}} = \dfrac{${fmtNum(Sx)}}{${n}} = ${answerTex(M)}$`] }),
         part({
@@ -70,7 +70,7 @@ const summary = defineTemplate({
           marks: 3,
           prompt: md`Find the standard deviation of $${c.sym}$.`,
           answer: SD,
-          scheme: [M1(md`Uses $\dfrac{\sum ${c.sym}^{2}}{n} - \bar{${c.sym}}^{2}$ (or $S_{${c.sym}${c.sym}}$)`), A1(md`Variance $= ${fmtSF(variance, 4)}$`), A1(md`$\sigma = ${answerTex(SD)}$`)],
+          scheme: [M1(md`Uses $\dfrac{\sum ${powTex(c.sym, 2)}}{n} - \bar{${c.sym}}^{2}$ (or $S_{${c.sym}${c.sym}}$)`), A1(md`Variance $= ${fmtSF(variance, 4)}$`), A1(md`$\sigma = ${answerTex(SD)}$`)],
           hints: [
             md`Variance $= \dfrac{\sum x^{2}}{n} - \bar{x}^{2}$; standard deviation is its square root.`,
             md`$\dfrac{${fmtNum(Sxx)}}{${n}} - \left(\dfrac{${fmtNum(Sx)}}{${n}}\right)^{2}$`,
@@ -274,7 +274,7 @@ const coding = defineTemplate({
           errors: [
             err('coded-sd', S3(ysd), 'That is the standard deviation of y — multiply by the scale factor.', 2),
             err('added-a', S3(a + b * ysd), md`The $${a}$ shifts every value equally, so it does not affect the standard deviation.`, 2),
-            err('variance-scale', S3(b * b * ysd), md`The standard deviation scales by $${fmtNum(b)}$ (the variance scales by $${fmtNum(b)}^{2}$).`, 2),
+            err('variance-scale', S3(b * b * ysd), md`The standard deviation scales by $${fmtNum(b)}$ (the variance scales by $${powTex(fmtNum(b), 2)}$).`, 2),
           ],
           solution: [md`$\sigma_y = \sqrt{\dfrac{${Syy}}{${n}} - (${fmtSF(ym, 5)})^{2}} = ${fmtSF(ysd, 5)}$`, md`$\sigma_x = ${fmtNum(b)} \times ${fmtSF(ysd, 5)} = ${answerTex(SD)}$`],
         }),
@@ -350,10 +350,10 @@ const combined = defineTemplate({
             dM1(md`$\sqrt{\dfrac{\sum x^{2}}{${N}} - \bar{x}^{2}}$ for the combined group`),
             A1(md`$${answerTex(SD)}$`),
           ],
-          hints: [md`Rearrange $\sigma^{2} = \dfrac{\sum x^{2}}{n} - \bar{x}^{2}$ to find $\sum x^{2}$ for each group.`, md`$\sum x^{2} = n(\sigma^{2} + \bar{x}^{2})$`, md`Group 1: $\sum x^{2} = ${n1}(${fmtNum(s1)}^{2} + ${fmtNum(m1)}^{2}) = ${fmtNum(sxx1)}$`],
+          hints: [md`Rearrange $\sigma^{2} = \dfrac{\sum x^{2}}{n} - \bar{x}^{2}$ to find $\sum x^{2}$ for each group.`, md`$\sum x^{2} = n(\sigma^{2} + \bar{x}^{2})$`, md`Group 1: $\sum x^{2} = ${n1}(${powTex(fmtNum(s1), 2)} + ${powTex(fmtNum(m1), 2)}) = ${fmtNum(sxx1)}$`],
           errors: [err('average-sds', S3((s1 + s2) / 2), 'Standard deviations cannot be averaged — combine Σx² and Σx.')],
           solution: [
-            md`$\sum x^{2}$: $${n1}(${fmtNum(s1)}^{2} + ${fmtNum(m1)}^{2}) = ${fmtNum(sxx1)}$ and $${n2}(${fmtNum(s2)}^{2} + ${fmtNum(m2)}^{2}) = ${fmtNum(sxx2)}$`,
+            md`$\sum x^{2}$: $${n1}(${powTex(fmtNum(s1), 2)} + ${powTex(fmtNum(m1), 2)}) = ${fmtNum(sxx1)}$ and $${n2}(${powTex(fmtNum(s2), 2)} + ${powTex(fmtNum(m2), 2)}) = ${fmtNum(sxx2)}$`,
             md`$\sigma = \sqrt{\dfrac{${fmtNum(sxx1 + sxx2)}}{${N}} - (${fmtSF(mean, 5)})^{2}} = ${answerTex(SD)}$`,
           ],
         }),
@@ -424,9 +424,10 @@ const interpolation = defineTemplate({
           marks: 3,
           prompt: 'Estimate the interquartile range.',
           answer: I,
-          scheme: [M1(md`$Q_1$ at position $${n / 4}$`), M1(md`$Q_3$ at position $${(3 * n) / 4}$`), A1(md`IQR $= ${fmtSF(q3, 4)} - ${fmtSF(q1, 4)} = ${answerTex(I)}$`)],
+          scheme: [M1(md`$Q_1$ at position $${n / 4}$`), M1(md`$Q_3$ at position $${(3 * n) / 4}$`), A1(md`IQR $= ${fmtDP(q3, 2)} - ${fmtDP(q1, 2)} = ${answerTex(I)}$`)],
           hints: [md`$Q_1$ is the $\frac{n}{4}$th value and $Q_3$ the $\frac{3n}{4}$th.`, md`Positions $${n / 4}$ and $${(3 * n) / 4}$.`, 'Interpolate each in the same way as the median, then subtract.'],
-          solution: [md`$Q_1 \approx ${fmtSF(q1, 4)}$, $Q_3 \approx ${fmtSF(q3, 4)}$`, md`IQR $\approx ${answerTex(I)}$`],
+          // quartiles to the same 2 d.p., so their difference comes out from the numbers shown
+          solution: [md`$Q_1 \approx ${fmtDP(q1, 2)}$, $Q_3 \approx ${fmtDP(q3, 2)}$`, md`IQR $\approx ${answerTex(I)}$`],
         }),
       ],
       params: { bounds, fs },
@@ -483,8 +484,8 @@ const addValue = defineTemplate({
           marks: 3,
           prompt: 'Find the new standard deviation.',
           answer: SD,
-          scheme: [M1(md`$\sum x^{2} = ${n}(${fmtNum(s)}^{2} + ${fmtNum(m)}^{2}) = ${fmtNum(Sxx)}$`), M1(md`$\sqrt{\dfrac{\sum x^{2} + ${fmtNum(extra)}^{2}}{${n + 1}} - (\text{new mean})^{2}}$`), A1(md`$${answerTex(SD)}$`)],
-          hints: [md`Work out $\sum x^{2}$ for the original data from $\sigma^{2} = \dfrac{\sum x^{2}}{n} - \bar{x}^{2}$.`, md`Add $${fmtNum(extra)}^{2}$ to $\sum x^{2}$.`, 'Then use the new n and new mean.'],
+          scheme: [M1(md`$\sum x^{2} = ${n}(${powTex(fmtNum(s), 2)} + ${powTex(fmtNum(m), 2)}) = ${fmtNum(Sxx)}$`), M1(md`$\sqrt{\dfrac{\sum x^{2} + ${powTex(fmtNum(extra), 2)}}{${n + 1}} - (\text{new mean})^{2}}$`), A1(md`$${answerTex(SD)}$`)],
+          hints: [md`Work out $\sum x^{2}$ for the original data from $\sigma^{2} = \dfrac{\sum x^{2}}{n} - \bar{x}^{2}$.`, md`Add $${powTex(fmtNum(extra), 2)}$ to $\sum x^{2}$.`, 'Then use the new n and new mean.'],
           solution: [md`$\sum x^{2} = ${fmtNum(Sxx)}$; new $\sum x^{2} = ${fmtNum(Sxx + extra * extra)}$`, md`$\sigma = \sqrt{\dfrac{${fmtNum(Sxx + extra * extra)}}{${n + 1}} - (${fmtSF(nm, 5)})^{2}} = ${answerTex(SD)}$`],
         }),
       ],

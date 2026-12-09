@@ -3,7 +3,7 @@ import { expect, expectClose } from '../../../engine/core/numeric';
 import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { NumericSpec, VectorSpec } from '../../../engine/marking/types';
-import { A1, A1ft, B1, M1, dM1, ACC_G, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, A1ft, B1, M1, dM1, ACC_G, ans, defineTemplate, err, md, part, powTex } from '../../../engine/templates/helpers';
 import { evaluate, num } from '../../../engine/core/expr';
 import type { Template } from '../../../engine/templates/types';
 import { G, U, deg, forceDiagram, liftDiagram, pulleyDiagram, tableDiagram, towDiagram, vAdd, vLen } from '../shared/mech';
@@ -107,7 +107,7 @@ const equilibriumVectors = defineTemplate({
           marks: 3,
           prompt: md`The force $\mathbf{F}_3$ is removed. Find the magnitude of the acceleration of $P$.`,
           answer: A,
-          scheme: [M1(md`Resultant is $-\mathbf{F}_3$ (or $\mathbf{F}_1 + \mathbf{F}_2$)`), M1(md`$|\mathbf{F}| = ${m}a$ with $|\mathbf{F}| = \sqrt{${f3[0]}^{2} + ${f3[1]}^{2}}$`), A1(md`$a = ${answerTex(A)}$`)],
+          scheme: [M1(md`Resultant is $-\mathbf{F}_3$ (or $\mathbf{F}_1 + \mathbf{F}_2$)`), M1(md`$|\mathbf{F}| = ${m}a$ with $|\mathbf{F}| = \sqrt{${powTex(f3[0], 2)} + ${powTex(f3[1], 2)}}$`), A1(md`$a = ${answerTex(A)}$`)],
           hints: ['After removing F₃, the resultant is F₁ + F₂.', 'Find its magnitude with Pythagoras.', 'Then use F = ma.'],
           errors: [err('no-divide', N3(vLen(f3)), 'That is the magnitude of the force — divide by the mass to get the acceleration.', 2)],
           solution: [md`Resultant $= \mathbf{F}_1 + \mathbf{F}_2 = ${vt([f1[0] + f2[0], f1[1] + f2[1]])}$, magnitude $\sqrt{${f3[0] ** 2 + f3[1] ** 2}}$ N`, md`$a = \dfrac{\sqrt{${f3[0] ** 2 + f3[1] ** 2}}}{${m}} = ${answerTex(A)}$`],
@@ -433,7 +433,7 @@ const pulleyHanging = defineTemplate({
       diagram: { svg: pulleyDiagram(`A (${m1} kg)`, `B (${m2} kg)`), alt: `Particles A of mass ${m1} kg and B of mass ${m2} kg hanging either side of a pulley.` },
       parts: [
         part({ label: 'a', marks: 4, prompt: 'Find the acceleration of the particles.', answer: A, scheme: [M1('Equation of motion for A'), M1('Equation of motion for B'), dM1('Solves for a'), A1(md`$a = ${answerTex(A)}$`)], hints: ['B is heavier, so B moves down and A moves up with the same acceleration.', md`A: $T - ${m1}g = ${m1}a$. B: $${m2}g - T = ${m2}a$.`, 'Add the equations to eliminate T.'], errors: [err('one-mass', NG(((m2 - m1) * G) / m2), md`Use the total mass $${m1 + m2}$ kg when you add the equations.`, 2)], solution: [md`$A$: $T - ${m1}g = ${m1}a$; $\quad B$: $${m2}g - T = ${m2}a$`, md`Adding: $${fmtNum(m2 - m1)}g = ${fmtNum(m1 + m2)}a \Rightarrow a = ${answerTex(A)}$`] }),
-        part({ label: 'b', marks: 2, prompt: 'Find the tension in the string.', answer: Tn, ft: (prev) => (prev.a?.value ? NG(m1 * (G + prev.a.value)) : null), scheme: [M1('Substitutes a into an equation'), A1(md`$T = ${answerTex(Tn)}$`)], hints: ['Substitute your acceleration into either equation.', md`$T = ${m1}(g + a)$`, 'Use the unrounded value of a.'], errors: [err('weight', NG(m1 * G), 'The tension is more than the weight of A because A accelerates upwards.')], solution: [md`$T = ${m1}(9.8 + ${fmtSF(a, 4)}) = ${answerTex(Tn)}$`] }),
+        part({ label: 'b', marks: 2, prompt: 'Find the tension in the string.', answer: Tn, ft: (prev) => (prev.a?.value ? NG(m1 * (G + prev.a.value)) : null), scheme: [M1('Substitutes a into an equation'), A1(md`$T = ${answerTex(Tn)}$`)], hints: ['Substitute your acceleration into either equation.', md`$T = ${m1}(g + a)$`, 'Use the unrounded value of a.'], errors: [err('weight', NG(m1 * G), 'The tension is more than the weight of A because A accelerates upwards.')], solution: [md`$T = ${m1}(9.8 + ${fmtSF(a, 5)}) = ${answerTex(Tn)}$`] }),
       ],
       params: { m1, m2 },
     };
@@ -478,7 +478,7 @@ const pulleyTable = defineTemplate({
       diagram: { svg: tableDiagram(`P (${m1} kg)`, `Q (${m2} kg)`), alt: 'Particle P on a horizontal table attached by a string over a pulley at the edge to particle Q hanging vertically.' },
       parts: [
         part({ label: 'a', marks: 4, prompt: 'Find the acceleration of the system.', answer: A, scheme: [M1(md`$P$: $T${res ? ` - ${res}` : ''} = ${m1}a$`), M1(md`$Q$: $${m2}g - T = ${m2}a$`), dM1('Eliminates T'), A1(md`$a = ${answerTex(A)}$`)], hints: ['Write an equation of motion for each particle; they share the same acceleration and tension.', md`$Q$: $${m2}g - T = ${m2}a$`, md`$P$: $T${res ? ` - ${res}` : ''} = ${m1}a$`], errors: [err('total-weight', NG(((m1 + m2) * G - res) / (m1 + m2)), "P's weight is balanced by the table — only Q's weight drives the motion.")], solution: [md`$P$: $T${res ? ` - ${res}` : ''} = ${m1}a$; $\quad Q$: $${m2}g - T = ${m2}a$`, md`Adding: $${m2}g${res ? ` - ${res}` : ''} = ${m1 + m2}a \Rightarrow a = ${answerTex(A)}$`] }),
-        part({ label: 'b', marks: 2, prompt: 'Find the tension in the string.', answer: Tn, ft: (prev) => (prev.a?.value ? NG(m1 * prev.a.value + res) : null), scheme: [M1('Substitutes a'), A1(md`$T = ${answerTex(Tn)}$`)], hints: ["Use P's equation.", md`$T = ${m1}a${res ? ` + ${res}` : ''}$`, 'Keep a unrounded.'], solution: [md`$T = ${m1} \times ${fmtSF(a, 4)}${res ? ` + ${res}` : ''} = ${answerTex(Tn)}$`] }),
+        part({ label: 'b', marks: 2, prompt: 'Find the tension in the string.', answer: Tn, ft: (prev) => (prev.a?.value ? NG(m1 * prev.a.value + res) : null), scheme: [M1('Substitutes a'), A1(md`$T = ${answerTex(Tn)}$`)], hints: ["Use P's equation.", md`$T = ${m1}a${res ? ` + ${res}` : ''}$`, 'Keep a unrounded.'], solution: [md`$T = ${m1} \times ${fmtSF(a, 5)}${res ? ` + ${res}` : ''} = ${answerTex(Tn)}$`] }),
         part({ label: 'c', marks: 2, prompt: 'Find the magnitude of the force exerted on the pulley by the string.', answer: Pn, ft: (prev) => (prev.b?.value ? NG(prev.b.value * Math.SQRT2) : null), scheme: [M1('Resultant of two perpendicular tensions'), A1(md`$T\sqrt{2} = ${answerTex(Pn)}$`)], hints: ['The string pulls on the pulley horizontally and vertically.', 'Both parts have tension T and they are perpendicular.', 'Magnitude = √(T² + T²).'], errors: [err('just-T', NG(T), 'The string pulls on the pulley in two directions — combine them.'), err('2T', NG(2 * T), 'The two tensions are perpendicular, so use Pythagoras, not 2T.', 1)], solution: [md`Force $= \sqrt{T^{2} + T^{2}} = T\sqrt{2} = ${answerTex(Pn)}$`] }),
       ],
       params: { m1, m2, res },
@@ -532,7 +532,7 @@ const stringBreaks = defineTemplate({
           scheme: [B1(md`$A$ has risen $${h}$ m when $B$ lands`), M1(md`Free motion: $0 = v^{2} - 2g s$`), A1(md`Extra height $= ${g3(extra)}$ m`), A1(md`Total $= ${answerTex(H)}$`)],
           hints: [md`While $B$ falls $${h}$ m, $A$ rises $${h}$ m.`, 'After that, the string is slack: A moves with deceleration g.', 'Use v² = u² − 2gs with v = 0 to find the extra height, then add.'],
           errors: [err('only-extra', NG(extra), md`Add the $${h}$ m that $A$ rose before $B$ hit the ground.`, 3), err('only-h', NG(h), 'A keeps rising after B lands — find the extra height under gravity.', 1)],
-          solution: [md`After $B$ lands, $A$ moves freely: $0 = ${fmtSF(v, 4)}^{2} - 2(9.8)s \Rightarrow s = ${g3(extra)}$ m`, md`Greatest height above start $= ${h} + ${g3(extra)} = ${answerTex(H)}$`],
+          solution: [md`After $B$ lands, $A$ moves freely: $0 = ${powTex(fmtSF(v, 4), 2)} - 2(9.8)s \Rightarrow s = ${g3(extra)}$ m`, md`Greatest height above start $= ${h} + ${g3(extra)} = ${answerTex(H)}$`],
         }),
       ],
       params: { m1, m2, h },

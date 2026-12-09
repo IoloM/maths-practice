@@ -4,7 +4,7 @@ import { Q } from '../../../engine/core/rational';
 import { expect, expectClose } from '../../../engine/core/numeric';
 import { answerTex } from '../../../engine/marking/mark';
 import type { CoordSpec, EquationSpec, ExactSpec, ExprSpec, ListSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part, powTex } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
 
@@ -80,7 +80,7 @@ const cubic = defineTemplate({
           scheme: [M1(md`Finds $${D2YDX2} = ${sumTex([[6, 'x'], [2 * b, '']])}$ and evaluates it at a stationary point`), A1(md`At $x = ${q}$: $${D2YDX2} = ${6 * q + 2 * b} > 0$, so a minimum`), A1(md`$(${q}, ${f(q)})$`)],
           hints: ['Use the second derivative to tell maximum from minimum.', md`Positive $${D2YDX2}$ means a minimum.`, 'Then substitute that x into the equation of C to get y.'],
           errors: [err('maximum', ans.coord(X(p), X(f(p))), 'That is the maximum: the second derivative is negative there.')],
-          solution: [md`$${D2YDX2} = ${sumTex([[6, 'x'], [2 * b, '']])}$: at $x = ${q}$ it is $${6 * q + 2 * b} > 0$ (minimum); at $x = ${p}$ it is $${6 * p + 2 * b} < 0$ (maximum).`, md`$y = ${q}^{3} ${b < 0 ? '-' : '+'} ${Math.abs(b)}(${q})^{2} ${c < 0 ? '-' : '+'} ${Math.abs(c)}(${q}) ${d < 0 ? '-' : '+'} ${Math.abs(d)} = ${f(q)}$, so the minimum is $${answerTex(MIN)}$`],
+          solution: [md`$${D2YDX2} = ${sumTex([[6, 'x'], [2 * b, '']])}$: at $x = ${q}$ it is $${6 * q + 2 * b} > 0$ (minimum); at $x = ${p}$ it is $${6 * p + 2 * b} < 0$ (maximum).`, md`$y = ${powTex(q, 3)} ${b < 0 ? '-' : '+'} ${Math.abs(b)}(${q})^{2} ${c < 0 ? '-' : '+'} ${Math.abs(c)}(${q}) ${d < 0 ? '-' : '+'} ${Math.abs(d)} = ${f(q)}$, so the minimum is $${answerTex(MIN)}$`],
         }),
         part({
           label: 'd',

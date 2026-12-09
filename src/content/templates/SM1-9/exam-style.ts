@@ -57,7 +57,7 @@ const overtaking = defineTemplate({
           scheme: [M1(md`Car: $s = \tfrac{1}{2}(${fmtNum(acc)})t^{2}$ or $\dfrac{${V}^{2}}{2(${fmtNum(acc)})}$; lorry: $${Ul}t$`), A1(md`$${fmtSF(gap, 3)}$ m`)],
           hints: [md`Car distance: $s = \tfrac{1}{2}at^{2}$ with your time.`, 'Lorry distance: constant speed × time.', 'Subtract.'],
           errors: [err('car-only', N3((V * V) / (2 * acc), U.m), "That's how far the car has gone; compare it with the lorry's distance.", 1)],
-          solution: [md`Car: $\dfrac{${V}^{2}}{2 \times ${fmtNum(acc)}} = ${fmtSF((V * V) / (2 * acc), 4)}$ m; lorry: $${Ul} \times ${fmtSF(t1, 4)} = ${fmtSF(Ul * t1, 4)}$ m`, md`Gap $= ${answerTex(GAP)}$`],
+          solution: [md`Car: $\dfrac{${V}^{2}}{2 \times ${fmtNum(acc)}} = ${fmtSF((V * V) / (2 * acc), 4)}$ m; lorry: $${Ul} \times ${fmtSF(t1, 5)} = ${fmtSF(Ul * t1, 4)}$ m`, md`Gap $= ${answerTex(GAP)}$`],
         }),
         part({
           label: 'c',

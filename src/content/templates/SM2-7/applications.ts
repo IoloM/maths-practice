@@ -140,7 +140,7 @@ const planePulley = defineTemplate({
             md`Adding: $${m2}g - ${fmtSF(mu * m1 * G * a.cos, 4)} - ${fmtSF(m1 * G * a.sin, 4)} = ${m1 + m2}a \Rightarrow a = ${answerTex(A)}$`,
           ],
         }),
-        part({ label: 'b', marks: 2, prompt: 'Find the tension in the string.', answer: Tn, ft: (prev) => (prev.a?.value ? NG(m2 * (G - prev.a.value)) : null), scheme: [M1("Uses B's equation"), A1(md`$T = ${answerTex(Tn)}$`)], hints: ["B's equation is simplest.", md`$T = ${m2}(g - a)$`, 'Use the unrounded acceleration.'], solution: [md`$T = ${m2}(9.8 - ${fmtSF(acc, 4)}) = ${answerTex(Tn)}$`] }),
+        part({ label: 'b', marks: 2, prompt: 'Find the tension in the string.', answer: Tn, ft: (prev) => (prev.a?.value ? NG(m2 * (G - prev.a.value)) : null), scheme: [M1("Uses B's equation"), A1(md`$T = ${answerTex(Tn)}$`)], hints: ["B's equation is simplest.", md`$T = ${m2}(g - a)$`, 'Use the unrounded acceleration.'], solution: [md`$T = ${m2}(9.8 - ${fmtSF(acc, 5)}) = ${answerTex(Tn)}$`] }),
       ],
       params: { sin: a.sin, cos: a.cos, m1, m2, mu },
     };

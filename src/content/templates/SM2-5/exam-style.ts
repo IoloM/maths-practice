@@ -69,7 +69,7 @@ const roughTable = defineTemplate({
           ft: (prev) => (prev.a?.value && prev.a.value > 0 && prev.a.value < G ? NG(m2 * (G - prev.a.value), U.N) : null),
           scheme: [M1('Substitutes their a into an equation of motion'), A1(md`$T = ${answerTex(TT)}$`)],
           hints: ['Use either equation from (a).', md`$B$: $${fmtNum(m2)}g - T = ${fmtNum(m2)}a$`, 'Put in your acceleration.'],
-          solution: [md`$T = ${fmtNum(m2)}(9.8 - ${g3(a)}) = ${answerTex(TT)}$`],
+          solution: [md`$T = ${fmtNum(m2)}(9.8 - ${fmtSF(a, 5)}) = ${answerTex(TT)}$`],
         }),
         part({
           label: 'c',
@@ -172,7 +172,7 @@ const upAndBack = defineTemplate({
           scheme: [B1(md`$F = ${fmtNum(mu)}R$`), M1(md`Resolves along the plane: $${fmtNum(m)}g\sin ${al.tex} + F = ${fmtNum(m)}a$`), A1('Correct equation'), A1(md`$a = ${answerTex(UP)}$`)],
           hints: ['Moving up, friction acts down the slope — the same way as the weight component.', md`$F = \mu R$, and $F + mg\sin ${al.tex} = ma$`, 'Divide by m.'],
           errors: [err('friction-wrong-way', NG(G * (al.sin - mu * al.cos), U.ms2), 'Friction opposes the motion: while P moves up, friction acts down the slope, adding to the weight component.', 2)],
-          solution: [md`$F = ${fmtNum(mu)} \times ${g3(R)} = ${g3(mu * R)}$ N`, md`$${fmtNum(m)}(9.8)${sinT} + ${g3(mu * R)} = ${fmtNum(m)}a \Rightarrow a = ${answerTex(UP)}$`],
+          solution: [md`$F = ${fmtNum(mu)} \times ${fmtSF(R, 4)} = ${g3(mu * R)}$ N`, md`$${fmtNum(m)}(9.8)${sinT} + ${g3(mu * R)} = ${fmtNum(m)}a \Rightarrow a = ${answerTex(UP)}$`],
         }),
         part({
           label: 'c',

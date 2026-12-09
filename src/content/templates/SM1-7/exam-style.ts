@@ -6,7 +6,7 @@ import { answerTex } from '../../../engine/marking/mark';
 import type { ChoiceSpec, IntervalSpec, NumericSpec } from '../../../engine/marking/types';
 import { A1, B1, M1, ans, defineTemplate, err, iv, md, part } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
-import { binomCdfBeta, binomPmfDirect, d4, pX, pct, pTex, pickContext } from '../shared/stats';
+import { binomCdfBeta, binomPmfDirect, d4, d5, pX, pct, pTex, pickContext } from '../shared/stats';
 
 const INF = sym('infty');
 
@@ -121,7 +121,7 @@ const binomialTest = defineTemplate({
           answer: AS,
           scheme: [B1(md`awrt $${d4(actual)}$`)],
           hints: ['The actual significance level is the probability of landing in the critical region when H₀ is true.', 'Add the probabilities of the two tails.', md`$${pX('<=', cl)} + ${pX('>=', cu)}$`],
-          solution: [md`$${d4(binomCdf(n, p, cl))} + ${d4(1 - binomCdf(n, p, cu - 1))} = ${answerTex(AS)}$`],
+          solution: [md`$${d5(binomCdf(n, p, cl))} + ${d5(1 - binomCdf(n, p, cu - 1))} = ${answerTex(AS)}$`],
         }),
         part({
           label: 'f',

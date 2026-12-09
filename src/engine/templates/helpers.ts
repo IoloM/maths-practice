@@ -30,6 +30,12 @@ import { canonicalResponse } from '../marking/mark';
 /** Tagged template for LaTeX-heavy strings: backslashes are kept literally. */
 export const md = String.raw;
 
+/** A number to a power, bracketed when it's negative: (−3)^{2}, not −3^{2} (which is −9). */
+export const powTex = (n: number | string, k: number | string = 2) => {
+  const s = String(n).trim();
+  return s.startsWith('-') ? `(${s})^{${k}}` : `${s}^{${k}}`;
+};
+
 /**
  * A table in a question. Each row is [label, ...values], the labels running down the first column
  * as on exam papers (x, Frequency, P(X = x)); on a phone a wide one turns upright. With `head`, the

@@ -32,6 +32,18 @@ test('1 ± root(6)/3 from the maths keyboard is marked correct', async ({ page }
 test('an answer marked wrong before the fix is re-checked once and gets its marks', async ({ page }) => {
   await plainInput(page);
   await page.goto('./#/progress');
+  // wait for the app to have made its database (opening it first would make an empty one)
+  await page.waitForFunction(async () => {
+    const dbs = await indexedDB.databases();
+    if (!dbs.some((d) => d.name === 'maths-practice')) return false;
+    const db = await new Promise<IDBDatabase>((ok) => {
+      const r = indexedDB.open('maths-practice');
+      r.onsuccess = () => ok(r.result);
+    });
+    const ready = db.objectStoreNames.contains('attempts');
+    db.close();
+    return ready;
+  });
   // an attempt saved by the old checker: 1 ± root(6)/3 marked 0/3, self-marked 2/3
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((ok) => {

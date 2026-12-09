@@ -4,6 +4,7 @@ import { withRetries } from '../core/rng';
 import { answerTex, canonicalResponse, markPart, schemeTotal } from '../marking/mark';
 import type { FtValue } from '../marking/types';
 import type { Instance, Template } from './types';
+import { arithmeticIssues, checkSchemeReading, negativePowerIssues } from './arithmetic';
 
 /** All $…$ and $$…$$ segments in a Markdown-lite string. */
 export function mathSegments(src: string): string[] {
@@ -105,7 +106,15 @@ export function validateInstance(t: Template, inst: Instance, opts: { katex?: bo
     if (/\\n(?![a-zA-Z])|\\n(?=[A-Z])/.test(s)) p(`text contains a written \\n (use table(), or a real line break): ${s.slice(0, 80)}`);
     // tables are drawn as tables (table() in helpers), not as LaTeX arrays, so they fit a phone and read as tables
     if (/\\begin\{array\}[^]*\\hline/.test(s)) p(`text draws a table as a LaTeX array (use table()): ${s.slice(0, 80)}`);
+    // the sums written in it add up (arithmetic.ts); a "find the error" question shows wrong working on purpose
+    if (!/error/.test(t.id))
+      for (const seg of mathSegments(s)) {
+        for (const i of arithmeticIssues(seg)) if (i.kind !== 'shown') p(`a sum ${i.message} in "${s.slice(0, 80)}"`);
+        for (const m of negativePowerIssues(seg)) p(`${m} in "${s.slice(0, 80)}"`);
+      }
   }
+  // a mark scheme step that, read with the next line, looks like a false sum (M1 P(A∩B) = 0.8 × 0.1, A1 0.82)
+  if (!/error/.test(t.id)) for (const part of inst.parts) for (const m of checkSchemeReading(part.scheme)) p(`part (${part.label || '-'}) mark scheme: ${m}`);
   if (inst.diagram && /NaN|Infinity/.test(inst.diagram.svg)) p('diagram contains NaN');
   if (inst.diagram && !inst.diagram.alt.trim()) p('diagram has no alt text');
   try {

@@ -1,6 +1,6 @@
 /** Statistics Year 1, Chapter 5 — probability: Venn diagrams, mutually exclusive and independent events, tree diagrams, modelling. */
 import { Q } from '../../../engine/core/rational';
-import { evaluate, num } from '../../../engine/core/expr';
+import { dec as decimal, evaluate, num } from '../../../engine/core/expr';
 import { expect, expectClose } from '../../../engine/core/numeric';
 import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { esc } from '../../../engine/core/svg';
@@ -11,6 +11,8 @@ import type { Template } from '../../../engine/templates/types';
 
 const valOf = (s: ExactSpec | NumericSpec) => (s.type === 'exact' ? evaluate(s.value) : s.value);
 const pq = (q: Q) => ans.exact(num(q), undefined, { allowDecimal: true });
+/** an exact probability shown as a decimal (in a question given in decimals) */
+const pd = (q: Q) => ans.exact(decimal(q.value, fmtNum(q.value, 4)), undefined, { allowDecimal: true });
 const dTex = (q: Q) => fmtNum(q.value, 4);
 
 /** Two-set Venn diagram with region labels: [only A, A and B, only B, neither]. */
@@ -109,18 +111,19 @@ const meVsIndep = defineTemplate({
     const pA = Q.of(r.int(1, 9), 10),
       pB = Q.of(r.int(1, 9), 10);
     r.require(pA.add(pB).value < 1);
-    const ME = pq(pA.add(pB));
-    const IN = pq(pA.add(pB).sub(pA.mul(pB)));
-    const AnB = pq(pA.mul(Q.of(1).sub(pB)));
+    // decimals throughout, as the question gives them
+    const ME = pd(pA.add(pB));
+    const IN = pd(pA.add(pB).sub(pA.mul(pB)));
+    const AnB = pd(pA.mul(Q.of(1).sub(pB)));
     // unknown: P(C) such that A and C independent with P(A ∪ C) = v
     const pC = Q.of(r.int(1, 9), 10);
     const v = pA.add(pC).sub(pA.mul(pC));
-    const Cs = pq(pC);
+    const Cs = pd(pC);
     return {
       stem: md`Events $A$ and $B$ have $\mathrm{P}(A) = ${dTex(pA)}$ and $\mathrm{P}(B) = ${dTex(pB)}$.`,
       parts: [
         part({ label: 'a', marks: 1, prompt: md`Find $\mathrm{P}(A \cup B)$ given that $A$ and $B$ are mutually exclusive.`, answer: ME, scheme: [B1(md`$${dTex(pA.add(pB))}$`)], hints: ['Mutually exclusive events cannot happen together.', md`So $\mathrm{P}(A \cap B) = 0$.`, md`$\mathrm{P}(A \cup B) = \mathrm{P}(A) + \mathrm{P}(B)$`], solution: [md`$\mathrm{P}(A \cup B) = ${dTex(pA)} + ${dTex(pB)} = ${answerTex(ME)}$`] }),
-        part({ label: 'b', marks: 2, prompt: md`Find $\mathrm{P}(A \cup B)$ given instead that $A$ and $B$ are independent.`, answer: IN, scheme: [M1(md`$\mathrm{P}(A \cap B) = ${dTex(pA)} \times ${dTex(pB)}$`), A1(md`$${dTex(pA.add(pB).sub(pA.mul(pB)))}$`)], hints: [md`Independent: $\mathrm{P}(A \cap B) = \mathrm{P}(A)\mathrm{P}(B)$.`, md`$\mathrm{P}(A \cup B) = \mathrm{P}(A) + \mathrm{P}(B) - \mathrm{P}(A \cap B)$`, 'Substitute.'], errors: [err('treated-as-me', pq(pA.add(pB)), 'Independent events can happen together — subtract P(A ∩ B).')], solution: [md`$${dTex(pA)} + ${dTex(pB)} - ${dTex(pA.mul(pB))} = ${answerTex(IN)}$`] }),
+        part({ label: 'b', marks: 2, prompt: md`Find $\mathrm{P}(A \cup B)$ given instead that $A$ and $B$ are independent.`, answer: IN, scheme: [M1(md`$\mathrm{P}(A \cup B) = ${dTex(pA)} + ${dTex(pB)} - ${dTex(pA)} \times ${dTex(pB)}$`), A1(md`$${dTex(pA.add(pB).sub(pA.mul(pB)))}$`)], hints: [md`Independent: $\mathrm{P}(A \cap B) = \mathrm{P}(A)\mathrm{P}(B)$.`, md`$\mathrm{P}(A \cup B) = \mathrm{P}(A) + \mathrm{P}(B) - \mathrm{P}(A \cap B)$`, 'Substitute.'], errors: [err('treated-as-me', pq(pA.add(pB)), 'Independent events can happen together — subtract P(A ∩ B).')], solution: [md`$\mathrm{P}(A \cap B) = ${dTex(pA)} \times ${dTex(pB)} = ${dTex(pA.mul(pB))}$`, md`$\mathrm{P}(A \cup B) = ${dTex(pA)} + ${dTex(pB)} - ${dTex(pA.mul(pB))} = ${answerTex(IN)}$`] }),
         part({ label: 'c', marks: 1, prompt: md`For independent $A$ and $B$, find $\mathrm{P}(A \cap B')$.`, answer: AnB, scheme: [B1(md`$${dTex(pA)} \times ${dTex(Q.of(1).sub(pB))} = ${dTex(pA.mul(Q.of(1).sub(pB)))}$`)], hints: ["If A and B are independent, so are A and B′.", md`$\mathrm{P}(B') = 1 - ${dTex(pB)}$`, 'Multiply.'], solution: [md`$${dTex(pA)} \times ${dTex(Q.of(1).sub(pB))} = ${answerTex(AnB)}$`] }),
         part({ label: 'd', marks: 3, prompt: md`Another event $C$ is independent of $A$, and $\mathrm{P}(A \cup C) = ${dTex(v)}$. Find $\mathrm{P}(C)$.`, answer: Cs, scheme: [M1(md`$${dTex(v)} = ${dTex(pA)} + c - ${dTex(pA)}c$`), dM1('Solves the linear equation'), A1(md`$${dTex(pC)}$`)], hints: [md`Let $\mathrm{P}(C) = c$. Then $\mathrm{P}(A \cap C) = ${dTex(pA)}c$.`, md`$\mathrm{P}(A \cup C) = ${dTex(pA)} + c - ${dTex(pA)}c$`, 'Collect the c terms and solve.'], solution: [md`$${dTex(v)} = ${dTex(pA)} + ${dTex(Q.of(1).sub(pA))}c \Rightarrow c = ${answerTex(Cs)}$`] }),
       ],

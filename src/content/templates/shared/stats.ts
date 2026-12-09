@@ -29,6 +29,8 @@ export function binomPmfDirect(n: number, p: number, r: number): number {
 
 /** 4 d.p. string. */
 export const d4 = (x: number) => fmtDP(x, 4);
+/** a probability in working that leads to a 4-d.p. answer: one more place, so the sum comes out from the numbers shown */
+export const d5 = (x: number) => fmtDP(x, 5);
 export const pct = (a: number) => `${fmtNum(a * 100)}\\%`;
 export const pTex = (p: number) => fmtNum(p);
 

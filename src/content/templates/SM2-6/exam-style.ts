@@ -90,7 +90,7 @@ const cliff = defineTemplate({
           ft: (prev) => (prev.b?.value && prev.b.value > 0 ? NG(ux * prev.b.value, U.m) : null),
           scheme: [M1(md`$${fmtSF(ux, 4)} \times$ their time`), A1(md`$${answerTex(RR)}$`)],
           hints: ['Horizontally there is no acceleration.', md`Horizontal component $${fmtSF(ux, 4)}$ m s$^{-1}$`, 'distance = speed × time'],
-          solution: [md`$${fmtSF(ux, 4)} \times ${fmtSF(T, 4)} = ${answerTex(RR)}$`],
+          solution: [md`$${fmtSF(ux, 5)} \times ${fmtSF(T, 5)} = ${answerTex(RR)}$`],
         }),
         part({
           label: 'd',

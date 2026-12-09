@@ -3,12 +3,16 @@ import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { expect, expectClose } from '../../../engine/core/numeric';
 import { answerTex } from '../../../engine/marking/mark';
 import type { ChoiceSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, ACC_G, B1, M1, ans, defineTemplate, dM1, md, part } from '../../../engine/templates/helpers';
+import { A1, ACC_G, B1, M1, ans, defineTemplate, dM1, md, part, powTex } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { G, U } from '../shared/mech';
 
 const NG = (v: number, unit: string) => ans.num(v, ACC_G, { unit });
 const g3 = (v: number) => fmtSF(v, 3);
+/** working kept to more figures than the answers, so each step comes out from the numbers shown */
+const g4 = (v: number) => fmtSF(v, 4);
+/** for a subtraction of close numbers, where rounding is magnified */
+const g5 = (v: number) => fmtSF(v, 5);
 
 const hitTarget = defineTemplate({
   id: 'sm2.6.stretch-speed-to-hit-a-target',
@@ -59,7 +63,7 @@ const hitTarget = defineTemplate({
           scheme: [
             M1(md`Horizontal: $${d} = U\cos\theta \times t$, with $\cos\theta = ${fmtNum(c, 4)}$`),
             M1(md`Vertical: $${hTex} = U\sin\theta \times t - \tfrac{1}{2}g t^{2}$`),
-            dM1(md`Eliminates $t$: $${hTex} = ${d}\tan\theta - \dfrac{g \times ${d}^{2}}{2U^{2}\cos^{2}\theta}$`),
+            dM1(md`Eliminates $t$: $${hTex} = ${d}\tan\theta - \dfrac{g \times ${powTex(d, 2)}}{2U^{2}\cos^{2}\theta}$`),
             A1(md`$U = ${g3(u)}$`),
           ],
           hints: [md`From $\tan\theta = ${tanTex}$: $\sin\theta = ${fmtNum(s, 4)}$ and $\cos\theta = ${fmtNum(c, 4)}$ (a right-angled triangle).`, md`Horizontally there is no acceleration: $t = \dfrac{${d}}{U\cos\theta}$.`, md`Put that $t$ into $s = ut + \tfrac{1}{2}at^{2}$ vertically, with $s = ${hTex}$ and $a = -g$, then solve for $U^{2}$.`],
@@ -80,8 +84,8 @@ const hitTarget = defineTemplate({
           prompt: 'Find the speed of the ball as it reaches the target.',
           answer: SV,
           scheme: [B1(md`Horizontal component $${g3(vx)}$`), M1(md`Vertical: $v = U\sin\theta - gt$`), M1('Speed = √(horizontal² + vertical²)'), A1(md`$${answerTex(SV)}$`)],
-          hints: ['The horizontal component of velocity never changes.', md`Vertically $v = ${g3(u * s)} - 9.8 \times ${g3(T)} = ${g3(vy)}$`, 'Combine the two components with Pythagoras.'],
-          solution: [md`Horizontal: $${g3(vx)}$; vertical: $${g3(u * s)} - 9.8 \times ${g3(T)} = ${g3(vy)}$`, md`Speed $= \sqrt{${g3(vx)}^{2} + ${g3(vy)}^{2}} = ${answerTex(SV)}$`],
+          hints: ['The horizontal component of velocity never changes.', md`Vertically $v = ${g5(u * s)} - 9.8 \times ${g5(T)} = ${g3(vy)}$`, 'Combine the two components with Pythagoras.'],
+          solution: [md`Horizontal: $${g4(vx)}$; vertical: $${g5(u * s)} - 9.8 \times ${g5(T)} = ${g3(vy)}$`, md`Speed $= \sqrt{${powTex(g4(vx), 2)} + ${powTex(g4(vy), 2)}} = ${answerTex(SV)}$`],
         }),
         part({
           label: 'd',

@@ -7,7 +7,7 @@ import type { HypothesisSpec, IntervalSpec, NumericSpec } from '../../../engine/
 import { A1, B1, M1, dM1, ans, defineTemplate, err, iv, md, part } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
-import { binomCdfBeta, d4, pX, pickContext, pTex, pct, type BinContext } from '../shared/stats';
+import { binomCdfBeta, d4, d5, pX, pickContext, pTex, pct, type BinContext } from '../shared/stats';
 
 const INF = sym('infty');
 
@@ -300,10 +300,10 @@ const crTwo = defineTemplate({
           marks: 1,
           prompt: md`Find the actual significance level of this test.`,
           answer: SL,
-          scheme: [B1(md`$${d4(pl)} + ${d4(pu)} = ${d4(pl + pu)}$`)],
-          hints: ['Add the probabilities of both tails.', md`$${pX('<=', lo)} + ${pX('>=', hi)}$`, md`$${d4(pl)} + ${d4(pu)}$`],
+          scheme: [B1(md`$${d5(pl)} + ${d5(pu)} = ${d4(pl + pu)}$`)],
+          hints: ['Add the probabilities of both tails.', md`$${pX('<=', lo)} + ${pX('>=', hi)}$`, md`$${d5(pl)} + ${d5(pu)}$`],
           errors: [err('one-tail', ans.num(pu, { dp: 4 }), 'That is only one tail — add the probabilities of both tails.'), err('other-tail', ans.num(pl, { dp: 4 }), 'That is only one tail — add the probabilities of both tails.')],
-          solution: [md`Actual significance level $= ${d4(pl)} + ${d4(pu)} = ${answerTex(SL)}$`],
+          solution: [md`Actual significance level $= ${d5(pl)} + ${d5(pu)} = ${answerTex(SL)}$`],
         }),
       ],
       params: { n, p, half, lo, hi },

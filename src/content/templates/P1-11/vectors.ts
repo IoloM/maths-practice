@@ -5,7 +5,7 @@ import { expect, expectClose } from '../../../engine/core/numeric';
 import { fmtNum, fmtSF } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { ExactSpec, ExprSpec, ListSpec, NumericSpec, VectorSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, powTex } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
 
@@ -77,7 +77,7 @@ const magDir = defineTemplate({
     const Ang = ans.num(ang, { sf: 3 }, { unit: '^{\\circ}' });
     return {
       parts: [
-        part({ label: 'a', marks: 2, prompt: md`Find the exact magnitude of $\mathbf{v} = ${ij(x, y)}$.`, answer: M, scheme: [M1(md`$\sqrt{${x}^{2} + ${y}^{2}}$`), A1(md`$${answerTex(M)}$`)], hints: ['|v| = √(x² + y²)', md`$\sqrt{${x * x} + ${y * y}}$`, 'Simplify the surd.'], solution: [md`$|\mathbf{v}| = \sqrt{${x * x} + ${y * y}} = \sqrt{${m2}} = ${answerTex(M)}$`] }),
+        part({ label: 'a', marks: 2, prompt: md`Find the exact magnitude of $\mathbf{v} = ${ij(x, y)}$.`, answer: M, scheme: [M1(md`$\sqrt{${powTex(x, 2)} + ${powTex(y, 2)}}$`), A1(md`$${answerTex(M)}$`)], hints: ['|v| = √(x² + y²)', md`$\sqrt{${x * x} + ${y * y}}$`, 'Simplify the surd.'], solution: [md`$|\mathbf{v}| = \sqrt{${x * x} + ${y * y}} = \sqrt{${m2}} = ${answerTex(M)}$`] }),
         part({ label: 'b', marks: 2, prompt: md`Find the angle that $\mathbf{v}$ makes with the positive $\mathbf{i}$ direction, measured anticlockwise, in degrees between $0^{\circ}$ and $360^{\circ}$.`, answer: Ang, scheme: [M1('Uses tan with a sketch to choose the quadrant'), A1(md`$${answerTex(Ang)}$`)], hints: ['Sketch the vector to see its quadrant.', md`Reference angle: $\tan^{-1}\left|\frac{${y}}{${x}}\right| = ${fmtSF((Math.atan(Math.abs(y / x)) * 180) / Math.PI, 4)}^{\circ}$`, 'Adjust for the quadrant.'], errors: [err('reference-only', ans.num((Math.atan(Math.abs(y / x)) * 180) / Math.PI, { sf: 3 }), 'That is only the reference (acute) angle — use the quadrant to adjust it.', 1)], solution: [md`Reference angle $${fmtSF((Math.atan(Math.abs(y / x)) * 180) / Math.PI, 4)}^{\circ}$; the vector is in quadrant ${ang < 90 ? 1 : ang < 180 ? 2 : ang < 270 ? 3 : 4}, so the angle is $${answerTex(Ang)}$`] }),
       ],
       params: { x, y },
@@ -123,7 +123,7 @@ const unit = defineTemplate({
     const W = vecSpec(Q.of(k * x, h), Q.of(k * y, h));
     return {
       parts: [
-        part({ label: 'a', marks: 2, prompt: md`Find a unit vector in the direction of $${ij(x, y)}$.`, answer: V, scheme: [M1(md`Magnitude $\sqrt{${x}^{2} + ${y}^{2}} = ${h}$`), A1(md`$\frac{1}{${h}}(${ij(x, y)})$`)], hints: ['A unit vector has magnitude 1.', 'Divide the vector by its magnitude.', md`$|\mathbf{v}| = ${h}$`], errors: [err('not-divided', vecSpec(x, y), 'Divide by the magnitude so the length is 1.')], solution: [md`$|\mathbf{v}| = ${h}$, so the unit vector is $\frac{1}{${h}}(${ij(x, y)}) = ${answerTex(V)}$`] }),
+        part({ label: 'a', marks: 2, prompt: md`Find a unit vector in the direction of $${ij(x, y)}$.`, answer: V, scheme: [M1(md`Magnitude $\sqrt{${powTex(x, 2)} + ${powTex(y, 2)}} = ${h}$`), A1(md`$\frac{1}{${h}}(${ij(x, y)})$`)], hints: ['A unit vector has magnitude 1.', 'Divide the vector by its magnitude.', md`$|\mathbf{v}| = ${h}$`], errors: [err('not-divided', vecSpec(x, y), 'Divide by the magnitude so the length is 1.')], solution: [md`$|\mathbf{v}| = ${h}$, so the unit vector is $\frac{1}{${h}}(${ij(x, y)}) = ${answerTex(V)}$`] }),
         part({ label: 'b', marks: 1, prompt: md`Find the vector of magnitude $${k}$ in the same direction.`, answer: W, scheme: [B1(md`$${answerTex(W)}$`)], hints: ['Multiply the unit vector by the required magnitude.', md`$${k} \times$ unit vector`, 'Keep fractions exact.'], solution: [md`$${k} \times \frac{1}{${h}}(${ij(x, y)}) = ${answerTex(W)}$`] }),
       ],
       params: { x, y, k },
@@ -343,7 +343,7 @@ const distance = defineTemplate({
       stem: md`Points $A$ and $B$ have position vectors $${ij(A[0], A[1])}$ and $${ij(B[0], B[1])}$.`,
       parts: [
         part({ label: 'a', marks: 1, prompt: md`Find $\overrightarrow{AB}$.`, answer: V, scheme: [B1(md`$${answerTex(V)}$`)], hints: [md`$\overrightarrow{AB} = \mathbf{b} - \mathbf{a}$`, 'Subtract components.', 'Order matters: B minus A.'], errors: [err('a-minus-b', vecSpec(-AB[0], -AB[1]), 'AB = b − a, not a − b.')], solution: [md`$\overrightarrow{AB} = ${answerTex(V)}$`] }),
-        part({ label: 'b', marks: 2, prompt: md`Find the exact distance $AB$.`, answer: D, scheme: [M1('Pythagoras on the components'), A1(md`$${answerTex(D)}$`)], hints: ['The distance is the magnitude of AB.', md`$\sqrt{${AB[0]}^{2} + ${AB[1]}^{2}}$`, 'Simplify the surd.'], solution: [md`$AB = \sqrt{${AB[0] ** 2} + ${AB[1] ** 2}} = ${answerTex(D)}$`] }),
+        part({ label: 'b', marks: 2, prompt: md`Find the exact distance $AB$.`, answer: D, scheme: [M1('Pythagoras on the components'), A1(md`$${answerTex(D)}$`)], hints: ['The distance is the magnitude of AB.', md`$\sqrt{${powTex(AB[0], 2)} + ${powTex(AB[1], 2)}}$`, 'Simplify the surd.'], solution: [md`$AB = \sqrt{${AB[0] ** 2} + ${AB[1] ** 2}} = ${answerTex(D)}$`] }),
       ],
       params: { A, B },
     };
