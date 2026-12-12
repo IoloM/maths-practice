@@ -126,7 +126,7 @@ export interface Summary {
   /** everything up to `to` */
   overall: Tally;
   /** chapters practised in the period, most questions first */
-  chapters: { chapter: string; label: string; questions: number; pct: number | null }[];
+  chapters: { chapter: string; label: string; questions: number; pct: number | null; ms: number }[];
   /**
    * the predicted grade, and what it was to compare with: at the last summary when a paper was
    * finished since, otherwise before the latest paper
@@ -145,7 +145,7 @@ export function buildSummary(input: SummaryInput, from: number | null, to: numbe
   const inPeriod = upTo.filter((a) => a.finishedAt > start);
 
   const chapters = [...groupBy(inPeriod, (a) => a.chapter).entries()]
-    .map(([chapter, as]) => ({ chapter, label: chapterLabel(chapter), questions: as.length, pct: pctOf(tally(as)) }))
+    .map(([chapter, as]) => ({ chapter, label: chapterLabel(chapter), questions: as.length, pct: pctOf(tally(as)), ms: tally(as).ms }))
     .sort((a, b) => b.questions - a.questions || a.label.localeCompare(b.label));
 
   const graded = input.graded.filter((g) => g.finishedAt <= to).sort((a, b) => b.finishedAt - a.finishedAt);

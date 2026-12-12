@@ -586,3 +586,19 @@ axe on 13 views in light and dark) — all green.
   "since your last summary" means the same on every device.
 - Time practised counts a question left open for hours as at most 10 minutes a mark.
 - Tests: `tests/daily-summary.test.ts`, `e2e/summary.spec.ts` (with an accessibility check).
+
+## Phase 28 — Copy summary in the planner's format ✅ (12 Dec 2026)
+
+- "Copy summary" button on Progress, at the end of a practice session and on a mock/timed set's
+  results. It copies `IOLO MATHS SUMMARY v1` and nothing else: date, session and week minutes,
+  predicted grade (up/down/flat), one line per chapter practised, the two weakest chapters, `END`.
+  The layout and chapter names are read by the revision planner, so they're fixed
+  (`lib/planner-summary.ts`, held by `tests/planner-summary.test.ts`).
+- A session is everything since the last copy (the first one covers today), on any device
+  (`lib/planner-copy.ts`, synced). Copying again with nothing new gives the same text again.
+  The daily summary is unchanged and keeps its own place.
+- With no mock or past paper marked yet the grade is `none (flat)`; with no chapter at 2+ questions
+  the weakest is `none`. The planner's list stops at Pure Year 2 chapter 8, so practising chapters
+  9 to 12 gives Differentiation, Numerical methods, Integration and Vectors, tagged (Y2).
+- The text is worked out before the copy with nothing awaited in between, because iPhones only allow
+  a copy straight from the tap.

@@ -12,6 +12,7 @@ import { PastPaperRefs } from '../components/PastPaperRefs';
 import { PAST_QUESTIONS } from '../content/past-papers';
 import { useSettings } from '../lib/settings';
 import { scoreOf } from '../progress/mastery';
+import { CopySummary } from '../components/CopySummary';
 import { Icon } from '../components/Icon';
 import type { Attempt, Mode } from '../storage/types';
 
@@ -69,8 +70,9 @@ function SessionSummary({ session, onMore }: { session: Attempt[]; onMore: () =>
         <button className="btn btn-primary" onClick={onMore}>
           <Icon name="play" /> Keep practising
         </button>
+        <CopySummary />
         <a className="btn" href={href('/summary')}>
-          <Icon name="copy" /> Daily summary
+          <Icon name="list" /> Daily summary
         </a>
         <a className="btn" href={href('/progress')}>
           See your progress

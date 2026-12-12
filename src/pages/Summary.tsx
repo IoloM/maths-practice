@@ -9,29 +9,7 @@ import { gradedPapers, loadSummaries, requestSummary, summaryList, timeText, whe
 import { href, shareUrl } from '../router';
 import { ErrorBox, Loading, plural } from '../components/bits';
 import { Icon } from '../components/Icon';
-
-/** Copy text, falling back to a hidden text box where the clipboard API isn't allowed. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand('copy');
-      ta.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
+import { copyText } from '../lib/copy';
 
 function CopyButton({ text, primary = false }: { text: string; primary?: boolean }) {
   const [state, setState] = useState<'idle' | 'done' | 'fail'>('idle');

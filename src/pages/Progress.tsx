@@ -13,6 +13,7 @@ import { getStore } from '../storage';
 import type { SetRecord } from '../storage/types';
 import { MINUTES_PER_MARK, setMarks } from '../lib/sets';
 import { PredictedGrade } from '../components/PredictedGrade';
+import { CopySummary } from '../components/CopySummary';
 import { GradeChart, type PaperPoint } from '../components/GradeChart';
 import { BADGES, earned } from '../lib/badges';
 import { Icon } from '../components/Icon';
@@ -225,8 +226,9 @@ export function Progress() {
       <div className="page-head">
         <h1>Progress</h1>
         <span className="spacer" />
-        <a className="btn btn-small btn-primary no-print" href={href('/summary')}>
-          <Icon name="copy" /> Daily summary
+        <CopySummary className="btn btn-small btn-primary no-print" />
+        <a className="btn btn-small no-print" href={href('/summary')}>
+          <Icon name="list" /> Daily summary
         </a>
         <button className="btn btn-small no-print" onClick={() => window.print()}>
           <Icon name="download" /> Print or save as PDF

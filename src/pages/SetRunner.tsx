@@ -17,6 +17,7 @@ import { QuestionView } from '../components/QuestionView';
 import { AnswerInput } from '../components/answers/AnswerInput';
 import { MathText } from '../components/MathText';
 import { QuestionStem } from '../components/QuestionStem';
+import { CopySummary } from '../components/CopySummary';
 import { Icon } from '../components/Icon';
 import { ErrorBox, Loading } from '../components/bits';
 import { SchemePanel } from '../components/SchemePanel';
@@ -665,8 +666,9 @@ function SetResults({ set, insts, metas }: { set: SetRecord; insts: Instance[]; 
         <button className="btn" onClick={() => void share()}>
           <Icon name="share" /> Share these questions
         </button>
+        <CopySummary />
         <a className="btn" href={href('/summary')}>
-          <Icon name="copy" /> Daily summary
+          <Icon name="list" /> Daily summary
         </a>
         <button className="btn" onClick={() => navigate('/exams')}>
           Back to exams and sets
