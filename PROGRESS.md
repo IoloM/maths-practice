@@ -625,3 +625,17 @@ axe on 13 views in light and dark) — all green.
   particles. The older shared mechanics drawings are unchanged; the new questions give them a larger
   frame so long labels aren't cut off.
 - A critical region for r is asked for as r < −c or r > c, and < or ≤ is accepted.
+
+## Phase 30 — Work through everything ✅ (13 Dec 2026)
+
+- A button at the top of Home (also on Topics and in search) that goes through all 431 question types
+  in textbook order: chapter, then section, then easiest first. Full marks: the next type. Less than
+  full marks: one more of the same type with new numbers, then on to the next whatever the mark.
+- Full marks means the marks you end with, so marks you give yourself and "my answer is right" count.
+  Giving up never does. The 183 explain-and-prove questions have one version each, so they're left out.
+- Skip leaves a type for the end. "All chapters" shows what's done in each and lets you carry on from
+  any of them; what you haven't done before it comes round again afterwards. AS mode keeps to Year 1.
+- Where you are is worked out from the answers themselves (attempts carry the round's set id,
+  `lib/run-through.ts`), so it can't drift between devices. A small synced record (`lib/run-record.ts`)
+  keeps the question on screen, the skips and the chosen chapter. Starting again begins a new round.
+- Tests: `tests/run-through.test.ts`, `e2e/run-through.spec.ts`, and the page is in the accessibility checks.

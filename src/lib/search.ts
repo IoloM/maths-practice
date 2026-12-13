@@ -39,6 +39,7 @@ export const plain = (s: string) =>
 const PAGES: [string, string, string, Record<string, string>?][] = [
   ['Home', 'Today’s plan, goal and streak', '/'],
   ['Topics', 'Every textbook chapter', '/topics'],
+  ['Work through everything', 'One of each question type, chapter by chapter', '/all'],
   ['Learn', 'Topics you need help with: notes, videos, worked examples', '/learn'],
   ['Confidence vs reality', 'How sure you feel about each topic against your marks', '/confidence'],
   ['Mock papers and timed sets', 'Exams', '/exams'],

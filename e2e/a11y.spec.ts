@@ -7,6 +7,7 @@ const Q = 'p1.13.definite-polynomial';
 const PAGES: [string, string][] = [
   ['home', './'],
   ['topics', './#/topics'],
+  ['work through everything', './#/all'],
   ['chapter', './#/chapter/P1.13'],
   ['question', `./#/q/${Q}/1`],
   ['question with diagram', './#/q/p2.5.segment-area-and-perimeter/3'],

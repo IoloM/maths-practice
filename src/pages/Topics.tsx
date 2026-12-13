@@ -25,6 +25,9 @@ export function Topics() {
     <div className="stack">
       <div className="page-head">
         <h1>Topics</h1>
+        <a className="btn btn-small btn-primary" href={href('/all')}>
+          Work through everything
+        </a>
         <a className="btn btn-small" href={href('/learn')}>
           Learn: notes and videos
         </a>

@@ -11,76 +11,10 @@ import { href } from '../router';
 import { PastPaperRefs } from '../components/PastPaperRefs';
 import { PAST_QUESTIONS } from '../content/past-papers';
 import { useSettings } from '../lib/settings';
-import { scoreOf } from '../progress/mastery';
-import { CopySummary } from '../components/CopySummary';
-import { Icon } from '../components/Icon';
+import { SessionSummary, sessionTotals } from '../components/SessionSummary';
 import type { Attempt, Mode } from '../storage/types';
 
 const PPQ_FAMILIES = [...new Set(PAST_QUESTIONS.flatMap((q) => q.families))];
-
-const sessionTotals = (as: Attempt[]) => {
-  const got = as.reduce((t, a) => t + scoreOf(a), 0),
-    of = as.reduce((t, a) => t + a.marks, 0);
-  return { got, of, pct: of ? Math.round((100 * got) / of) : 0, minutes: Math.max(1, Math.round(as.reduce((t, a) => t + a.durationMs, 0) / 60_000)) };
-};
-
-/** What you did this session: marks, time, and the questions to look at again. */
-function SessionSummary({ session, onMore }: { session: Attempt[]; onMore: () => void }) {
-  const t = sessionTotals(session);
-  const again = session.filter((a) => scoreOf(a) < a.marks);
-  return (
-    <section className="card stack session-summary" aria-labelledby="session-h">
-      <h2 id="session-h">Session summary</h2>
-      <div className="week-kpis">
-        <div>
-          <b>{session.length}</b>
-          <span className="muted small">{session.length === 1 ? 'question' : 'questions'}</span>
-        </div>
-        <div>
-          <b>
-            {t.got}/{t.of}
-          </b>
-          <span className="muted small">marks ({t.pct}%)</span>
-        </div>
-        <div>
-          <b>{t.minutes}</b>
-          <span className="muted small">{t.minutes === 1 ? 'minute' : 'minutes'}</span>
-        </div>
-      </div>
-      {again.length ? (
-        <>
-          <h3>Worth another go</h3>
-          <ul className="list">
-            {again.map((a) => (
-              <li key={`${a.templateId}:${a.seed}`}>
-                <a className="list-link" href={href(`/q/${a.templateId}/${a.seed}`)}>
-                  <span style={{ flex: 1 }}>{ENTRY_BY_ID.get(a.templateId)?.title ?? a.templateId}</span>
-                  <span className="chip">
-                    {scoreOf(a)}/{a.marks}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p style={{ margin: 0 }}>Full marks on every question. Try something harder, or a timed set.</p>
-      )}
-      <div className="btn-row">
-        <button className="btn btn-primary" onClick={onMore}>
-          <Icon name="play" /> Keep practising
-        </button>
-        <CopySummary />
-        <a className="btn" href={href('/summary')}>
-          <Icon name="list" /> Daily summary
-        </a>
-        <a className="btn" href={href('/progress')}>
-          See your progress
-        </a>
-      </div>
-    </section>
-  );
-}
 
 export function Practice({ query }: { query: URLSearchParams }) {
   const { settings } = useSettings();

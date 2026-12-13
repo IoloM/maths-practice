@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BANK } from '../content/bank-meta';
 import { CHAPTERS } from '../content/chapters';
 import { href } from '../router';
@@ -21,6 +21,9 @@ import { isOpen, mistakesFrom, useMistakeNotes } from '../lib/mistakes';
 import { flagged, useTopicMarks } from '../lib/topics';
 import { savedList, useSaved } from '../lib/saved';
 import { useSpeed } from '../lib/speed-records';
+import { newRun, viewRun, whereIs } from '../lib/run-through';
+import { useRun } from '../lib/useRun';
+import type { Course } from '../lib/course';
 import { pctOf, weekSummary } from '../lib/week';
 
 const PRIORITY = [
@@ -195,6 +198,35 @@ function GroupTile({ todo, admin }: { todo: number | null; admin: boolean }) {
   );
 }
 
+/** One button: every question type in textbook order, carrying on from where you stopped. */
+function RunCard({ attempts, course }: { attempts: Attempt[]; course: Course }) {
+  const run = useRun();
+  const view = useMemo(() => viewRun(run ?? newRun(), attempts, course), [run, attempts, course]);
+  const at = view.next ? whereIs(view.next) : null;
+  return (
+    <section className="card run-card" aria-labelledby="run-h">
+      <div className="run-card-text">
+        <h2 id="run-h">Work through everything</h2>
+        {run && view.done > 0 ? (
+          <>
+            <div className="goal-bar" role="progressbar" aria-label="Question types finished" aria-valuemin={0} aria-valuemax={view.total} aria-valuenow={view.done}>
+              <span style={{ width: `${(100 * view.done) / view.total}%` }} />
+            </div>
+            <span className="muted small">
+              {view.done} of {view.total} question types done{at ? ` · next: ${at.section || at.chapter}` : ''}
+            </span>
+          </>
+        ) : (
+          <span className="muted small">Every chapter in order, one of each question type. Miss a mark and you get one more like it, then move on.</span>
+        )}
+      </div>
+      <a className="btn btn-primary" href={href('/all')}>
+        <Icon name="play" /> {run ? 'Carry on' : 'Start'}
+      </a>
+    </section>
+  );
+}
+
 export function Home() {
   const { attempts, cards } = useProgress();
   const { settings } = useSettings();
@@ -260,6 +292,7 @@ export function Home() {
           </p>
         )
       )}
+      <RunCard attempts={attempts} course={settings.course} />
       <GoalCard attempts={attempts} goal={settings.dailyGoal} />
       <PlanCard attempts={attempts} cards={cards} setWork={setWork ?? []} exams={exams} />
       <WeekCard attempts={attempts} />

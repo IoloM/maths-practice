@@ -47,6 +47,8 @@ interface Props {
   number?: number;
   mode: Mode;
   setId?: string;
+  /** show the question's own clock although it belongs to a set (sets normally have one of their own) */
+  clock?: boolean;
   onFinished?: (a: Attempt) => void;
   onNext?: () => void;
   nextLabel?: string;
@@ -82,7 +84,7 @@ export function QuestionView(props: Props) {
   return <QuestionViewInner key={`${props.inst.templateId}:${props.inst.seed}`} {...props} />;
 }
 
-function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, onNext, nextLabel = 'Next question' }: Props) {
+function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinished, onNext, nextLabel = 'Next question' }: Props) {
   const { settings } = useSettings();
   const key = `${inst.templateId}:${inst.seed}`;
   const total = inst.parts.reduce((s, p) => s + p.marks, 0);
@@ -125,10 +127,10 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, on
   const [, setTick] = useState(0);
   const tookMs = useRef<number | null>(null);
   useEffect(() => {
-    if (done || setId) return;
+    if (done || (setId && !clock)) return;
     const t = setInterval(() => setTick((x) => x + 1), 1000);
     return () => clearInterval(t);
-  }, [done, setId]);
+  }, [done, setId, clock]);
   useEffect(() => {
     if (!loaded.current || done) return;
     const t = setTimeout(async () => {
@@ -314,7 +316,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, onFinished, on
           <Difficulty d={meta.difficulty} /> <span className="sr-only">Difficulty {meta.difficulty} of 5</span>
         </span>
         <span className="chip">{total} marks</span>
-        {setId ? (
+        {setId && !clock ? (
           <span className="chip">~{meta.time} min</span>
         ) : (
           <span className={`chip q-timer ${!done && activeTime() > meta.time * 60_000 ? 'over' : ''}`} title="Time on this question (it pauses when you switch away)">

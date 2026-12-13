@@ -3302,3 +3302,45 @@ svg.qr {
   cursor: pointer;
   padding: 10px 0;
 }
+
+/* ---------- work through everything ---------- */
+.run-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.run-card-text {
+  flex: 1 1 240px;
+}
+.run-card-text h2 {
+  margin: 0 0 2px;
+}
+.run-card-text .goal-bar {
+  margin: 6px 0;
+}
+.run-progress .goal-bar {
+  margin: 0 0 6px;
+}
+.run-type {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.run-chapters > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.run-chapter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.run-chapter-name {
+  flex: 1;
+  min-width: 0;
+}
+.run-chapter-end {
+  min-width: 84px;
+  text-align: center;
+}
