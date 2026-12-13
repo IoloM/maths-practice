@@ -48,12 +48,16 @@ export function CopySummary({ className = 'btn' }: { className?: string }) {
     const { from, to, fresh } = plannerPeriod(input, copies.last);
     // nothing may be awaited before this: iPhones only allow a copy straight from the tap
     if (!(await copyText(plannerText(input, from, to)))) return setToast('Couldn’t copy: your browser blocked it');
-    setToast(fresh ? 'Copied: paste it into your planner' : `Copied again: nothing new since ${whenText(to)}`);
-    if (!fresh) return;
+    if (!fresh) return setToast(`Copied again: nothing new since ${whenText(to)}`);
     const next: PlannerCopies = { last: { from, at: to, updatedAt: to } };
     setCopies(next);
-    await (await getStore()).putSetting(PLANNER_COPY_KEY, next);
-    notifyProgress();
+    try {
+      // recorded before it says so: closing the page straight after must not copy this session twice
+      await (await getStore()).putSetting(PLANNER_COPY_KEY, next);
+      notifyProgress();
+    } finally {
+      setToast('Copied: paste it into your planner');
+    }
   };
   return (
     <>
