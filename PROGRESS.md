@@ -602,3 +602,26 @@ axe on 13 views in light and dark) — all green.
   9 to 12 gives Differentiation, Numerical methods, Integration and Vectors, tagged (Y2).
 - The text is worked out before the copy with nothing awaited in between, because iPhones only allow
   a copy straight from the tap.
+
+## Phase 29 — 59 more questions in the eight hardest chapters ✅ (13 Dec 2026)
+
+- Additions only: the rebuilt bank has every earlier entry unchanged. 57 generated question types and
+  2 explain-and-prove ones, in new files beside the old ones (431 types, 78,275 verified questions):
+
+  | Chapter | Before | Added | Now |
+  |---|---|---|---|
+  | Further kinematics (SM2.8) | 3 | 12 | 15 |
+  | Trigonometric functions (P2.6) | 5 | 10 | 15 |
+  | Parametric equations (P2.8) | 7 | 8 | 15 |
+  | Applications of forces (SM2.7) | 8 | 7 | 15 |
+  | Moments (SM2.4) | 8 | 6 | 14 |
+  | Correlation (SM1.4) | 8 | 6 | 14 |
+  | Regression and correlation (SM2.1) | 9 | 5 | 14 |
+  | Binomial expansion (P2.4) | 9 | 5 | 14 |
+
+- Each one checks its own answers a second way (for example, critical values of r against the density
+  of r, series against the function near 0, forces against a full balance of vectors) for 200 versions.
+- New diagrams: beams and planks, ladder, scatter diagrams (`shared/scatter.ts`), a wedge with two
+  particles. The older shared mechanics drawings are unchanged; the new questions give them a larger
+  frame so long labels aren't cut off.
+- A critical region for r is asked for as r < −c or r > c, and < or ≤ is accepted.

@@ -4935,6 +4935,165 @@
    "n": 200
   },
   {
+   "id": "p2.4.coefficient-of-a-given-power",
+   "family": "p2.4.binomial-coefficients",
+   "title": "Find the coefficient of one power of x in (1 + kx)ⁿ for negative or fractional n",
+   "spec": [
+    "P4.1"
+   ],
+   "chapter": "P2.4",
+   "sections": [
+    "4.1"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 2,
+   "marks": 5,
+   "time": 6,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "binomial expansion",
+    "coefficients",
+    "rational powers"
+   ],
+   "n": 178
+  },
+  {
+   "id": "p2.4.sum-of-two-expansions-validity",
+   "family": "p2.4.binomial-rational",
+   "title": "Add two binomial expansions and find the values of x for which both are valid",
+   "spec": [
+    "P4.1"
+   ],
+   "chapter": "P2.4",
+   "sections": [
+    "4.1"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 3,
+   "marks": 8,
+   "time": 9,
+   "commands": [
+    "Find",
+    "Explain"
+   ],
+   "tags": [
+    "binomial expansion",
+    "validity",
+    "rational powers"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.4.root-estimate-and-percentage-error",
+   "family": "p2.4.binomial-approximation",
+   "title": "Expand a cube or fourth root, use it to estimate a large root, and find the percentage error",
+   "spec": [
+    "P4.1"
+   ],
+   "chapter": "P2.4",
+   "sections": [
+    "4.2"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 10,
+   "time": 12,
+   "commands": [
+    "Find",
+    "State",
+    "Hence"
+   ],
+   "tags": [
+    "binomial expansion",
+    "cube root",
+    "approximation",
+    "percentage error",
+    "validity"
+   ],
+   "n": 126
+  },
+  {
+   "id": "p2.4.square-root-of-a-quotient",
+   "family": "p2.4.binomial-approximation",
+   "title": "Expand √((1 + ax)/(1 − bx)) as a product of two expansions and use it to estimate a surd",
+   "spec": [
+    "P4.1"
+   ],
+   "chapter": "P2.4",
+   "sections": [
+    "4.1",
+    "4.2"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Find",
+    "State",
+    "Hence"
+   ],
+   "tags": [
+    "binomial expansion",
+    "product of expansions",
+    "validity",
+    "approximation",
+    "surds"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.4.repeated-factor-partial-fractions-expand",
+   "family": "p2.4.binomial-partial-fractions",
+   "title": "Partial fractions with a repeated factor, then a series expansion and its validity",
+   "spec": [
+    "P4.1",
+    "P2.10"
+   ],
+   "chapter": "P2.4",
+   "sections": [
+    "4.3"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 5,
+   "marks": 12,
+   "time": 15,
+   "commands": [
+    "Find",
+    "Hence",
+    "State"
+   ],
+   "tags": [
+    "partial fractions",
+    "repeated factor",
+    "binomial expansion",
+    "validity"
+   ],
+   "n": 200
+  },
+  {
    "id": "p2.4.stretch-binomial-estimate-of-an-integral",
    "family": "stretch.binomial-estimate-of-an-integral",
    "title": "A* stretch: estimate an integral with a binomial expansion, then find the percentage error",
@@ -5148,6 +5307,277 @@
     "radians"
    ],
    "n": 150
+  },
+  {
+   "id": "p2.6.reciprocal-ratios-from-one-ratio",
+   "family": "p2.6.reciprocal-functions",
+   "title": "Given one trig ratio and the quadrant, find sec, cosec and cot exactly",
+   "spec": [
+    "P5.4",
+    "P5.5"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.1",
+    "6.3"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 2,
+   "marks": 5,
+   "time": 5,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "sec",
+    "cosec",
+    "cot",
+    "exact values",
+    "CAST diagram"
+   ],
+   "n": 96
+  },
+  {
+   "id": "p2.6.solve-simple-reciprocal-equation",
+   "family": "p2.6.reciprocal-functions",
+   "title": "Solve sec(bx + c) = k, cosec(bx + c) = k or cot(bx + c) = k",
+   "spec": [
+    "P5.4",
+    "P5.7"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.3"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 2,
+   "marks": 4,
+   "time": 5,
+   "commands": [
+    "Solve"
+   ],
+   "tags": [
+    "sec",
+    "cosec",
+    "cot",
+    "trigonometric equations"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.6.translated-reciprocal-graph",
+   "family": "p2.6.reciprocal-graphs",
+   "title": "Graph of y = b sec(x − c) or y = b cosec(x − c): asymptotes, turning point, when there are no solutions",
+   "spec": [
+    "P5.4",
+    "P2.9",
+    "P5.3"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.2"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 3,
+   "marks": 6,
+   "time": 7,
+   "commands": [
+    "Find",
+    "Write down"
+   ],
+   "tags": [
+    "sec",
+    "cosec",
+    "graphs",
+    "asymptotes",
+    "transformations",
+    "diagram"
+   ],
+   "n": 150
+  },
+  {
+   "id": "p2.6.arcsin-arccos-function",
+   "family": "p2.6.inverse-trig",
+   "title": "f(x) = a + b arcsin x or a + b arccos x: range, solving, and the inverse function",
+   "spec": [
+    "P5.4",
+    "P2.8"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.5"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Find",
+    "Solve"
+   ],
+   "tags": [
+    "arcsin",
+    "arccos",
+    "inverse functions",
+    "range",
+    "exact values"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.6.prove-identity-then-solve",
+   "family": "p2.6.identities",
+   "title": "Prove an identity with cosec or sec, then use it to solve an equation",
+   "spec": [
+    "P5.8",
+    "P5.5",
+    "P5.7"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.3",
+    "6.4"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Prove",
+    "Hence",
+    "Solve"
+   ],
+   "tags": [
+    "identities",
+    "proof",
+    "sec",
+    "cosec",
+    "cot",
+    "trigonometric equations"
+   ],
+   "n": 72
+  },
+  {
+   "id": "p2.6.tan-sec-equation-r-form",
+   "family": "p2.6.r-form",
+   "title": "a tan x ± b = c sec x: rewrite with R sin(x ± α) and solve",
+   "spec": [
+    "P5.6",
+    "P5.4",
+    "P5.7"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.3"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 9,
+   "time": 12,
+   "commands": [
+    "Show that",
+    "Find",
+    "Solve"
+   ],
+   "tags": [
+    "R sin(θ ± α)",
+    "harmonic form",
+    "sec",
+    "trigonometric equations"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.6.r-form-double-angle-radians",
+   "family": "p2.6.r-form",
+   "title": "a sin 2x ± b cos 2x in the form R sin(2x ± α) in radians: greatest value and solving",
+   "spec": [
+    "P5.6",
+    "P5.7"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.3"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 5,
+   "marks": 10,
+   "time": 13,
+   "commands": [
+    "Find",
+    "Solve"
+   ],
+   "tags": [
+    "R sin(θ ± α)",
+    "harmonic form",
+    "radians",
+    "maximum value",
+    "trigonometric equations"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.6.sec-plus-tan-given",
+   "family": "p2.6.identities",
+   "title": "Given sec θ + tan θ (or cosec θ + cot θ), find exact values using the difference of two squares",
+   "spec": [
+    "P5.5",
+    "P5.4",
+    "P5.7"
+   ],
+   "chapter": "P2.6",
+   "sections": [
+    "6.4"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 5,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Hence",
+    "Find"
+   ],
+   "tags": [
+    "identities",
+    "sec",
+    "cosec",
+    "cot",
+    "difference of two squares",
+    "exact values"
+   ],
+   "n": 46
   },
   {
    "id": "p2.6.exact-sec-cosec-cot",
@@ -5708,6 +6138,271 @@
     "area"
    ],
    "n": 60
+  },
+  {
+   "id": "p2.8.gradient-and-tangent-at-a-point",
+   "family": "p2.8.gradients",
+   "title": "Parametric curve: the point, the gradient and the tangent for a given value of t",
+   "spec": [
+    "P7.5"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.1",
+    "8.3"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 2,
+   "marks": 7,
+   "time": 8,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "parametric differentiation",
+    "tangent",
+    "gradient"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.8.normal-to-a-parametric-parabola",
+   "family": "p2.8.gradients",
+   "title": "Normal to x = at², y = 2at: equation, where it crosses the x-axis, and a triangle area",
+   "spec": [
+    "P7.5",
+    "P3.3",
+    "P3.1"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.1",
+    "8.3",
+    "8.4"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 3,
+   "marks": 9,
+   "time": 11,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "parametric differentiation",
+    "normal",
+    "coordinate geometry",
+    "area of a triangle",
+    "diagram"
+   ],
+   "n": 94
+  },
+  {
+   "id": "p2.8.tangents-parallel-to-the-axes",
+   "family": "p2.8.gradients",
+   "title": "Points on a parametric curve where the tangent is parallel to the x-axis or the y-axis",
+   "spec": [
+    "P7.5",
+    "P7.3"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.1",
+    "8.3"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 9,
+   "time": 11,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "parametric differentiation",
+    "stationary points",
+    "tangent parallel to the y-axis"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.8.rational-parametric-to-cartesian",
+   "family": "p2.8.cartesian-form",
+   "title": "Rational parametric equations to Cartesian form y = f(x), with the domain and range",
+   "spec": [
+    "P3.3",
+    "P2.8"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.1"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Find",
+    "Show that"
+   ],
+   "tags": [
+    "parametric equations",
+    "Cartesian equation",
+    "algebraic fractions",
+    "domain",
+    "range"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.8.area-under-polynomial-parametric-curve",
+   "family": "p2.8.areas",
+   "title": "Area between a parametric curve and the x-axis, by integrating y dx/dt",
+   "spec": [
+    "P8.3",
+    "P7.5"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.1",
+    "8.4"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 10,
+   "time": 12,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "parametric integration",
+    "area under a curve",
+    "maximum",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.8.area-with-logs-and-partial-fractions",
+   "family": "p2.8.areas",
+   "title": "Curve with x = ln(t + a): Cartesian form, and an exact area using partial fractions",
+   "spec": [
+    "P8.3",
+    "P8.6",
+    "P3.3"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.1",
+    "8.4"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Find",
+    "Show that"
+   ],
+   "tags": [
+    "parametric integration",
+    "area under a curve",
+    "partial fractions",
+    "logarithms"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.8.tangent-meets-curve-again",
+   "family": "p2.8.intersections",
+   "title": "Tangent to a parametric curve, and the second point where it meets the curve",
+   "spec": [
+    "P7.5",
+    "P3.3",
+    "P2.4"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.1",
+    "8.4"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "parametric differentiation",
+    "tangent",
+    "intersection",
+    "factor theorem",
+    "cubic"
+   ],
+   "n": 200
+  },
+  {
+   "id": "p2.8.ellipse-tangent-triangle",
+   "family": "p2.8.gradients",
+   "title": "Tangent to x = a cos θ, y = b sin θ, and the triangle it makes with the axes",
+   "spec": [
+    "P7.5",
+    "P5.6",
+    "P3.3"
+   ],
+   "chapter": "P2.8",
+   "sections": [
+    "8.2",
+    "8.4"
+   ],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Find",
+    "Show that"
+   ],
+   "tags": [
+    "parametric differentiation",
+    "tangent",
+    "ellipse",
+    "exact values",
+    "double angle",
+    "diagram"
+   ],
+   "n": 112
   },
   {
    "id": "p2.8.parametric-to-cartesian-polynomial",
@@ -8232,6 +8927,204 @@
    "n": 200
   },
   {
+   "id": "sm1.4.scatter-diagram-match-the-pmcc",
+   "family": "sm1.4.correlation",
+   "title": "Describe a scatter diagram, choose its correlation coefficient and interpret it in context",
+   "spec": [
+    "S2.2"
+   ],
+   "chapter": "SM1.4",
+   "sections": [
+    "4.1"
+   ],
+   "level": "AS",
+   "paper": [
+    3
+   ],
+   "difficulty": 1,
+   "marks": 4,
+   "time": 4,
+   "commands": [
+    "Describe",
+    "Interpret",
+    "Explain"
+   ],
+   "tags": [
+    "correlation",
+    "scatter diagram",
+    "PMCC",
+    "bivariate data",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm1.4.scatter-diagram-two-groups",
+   "family": "sm1.4.correlation",
+   "title": "A scatter diagram with two separate groups: why the overall correlation can mislead",
+   "spec": [
+    "S2.2"
+   ],
+   "chapter": "SM1.4",
+   "sections": [
+    "4.1"
+   ],
+   "level": "AS",
+   "paper": [
+    3
+   ],
+   "difficulty": 2,
+   "marks": 4,
+   "time": 5,
+   "commands": [
+    "State",
+    "Explain",
+    "Comment"
+   ],
+   "tags": [
+    "correlation",
+    "scatter diagram",
+    "sections of a population",
+    "interpretation",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm1.4.pmcc-with-and-without-an-outlier",
+   "family": "sm1.4.pmcc",
+   "title": "Calculate a correlation coefficient with and without an unusual point",
+   "spec": [
+    "S2.2",
+    "S5.1"
+   ],
+   "chapter": "SM1.4",
+   "sections": [
+    "4.1"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 6,
+   "time": 7,
+   "commands": [
+    "Calculate",
+    "Describe",
+    "Explain"
+   ],
+   "tags": [
+    "correlation",
+    "PMCC",
+    "outlier",
+    "calculator",
+    "bivariate data",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm1.4.pmcc-from-summary-statistics",
+   "family": "sm1.4.pmcc",
+   "title": "Find a correlation coefficient from totals, and what happens when the units change",
+   "spec": [
+    "S2.2",
+    "S2.3",
+    "S5.1"
+   ],
+   "chapter": "SM1.4",
+   "sections": [
+    "4.1"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 8,
+   "time": 9,
+   "commands": [
+    "Find",
+    "Interpret",
+    "State"
+   ],
+   "tags": [
+    "correlation",
+    "PMCC",
+    "summary statistics",
+    "coding",
+    "units"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm1.4.pmcc-and-coding",
+   "family": "sm1.4.pmcc",
+   "title": "Code a set of bivariate data, find r for the coded data and write down r for the original data",
+   "spec": [
+    "S2.2",
+    "S2.3",
+    "S5.1"
+   ],
+   "chapter": "SM1.4",
+   "sections": [
+    "4.1"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 6,
+   "time": 7,
+   "commands": [
+    "Find",
+    "Write down",
+    "Explain"
+   ],
+   "tags": [
+    "correlation",
+    "PMCC",
+    "coding",
+    "bivariate data",
+    "calculator"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm1.4.decode-a-regression-line",
+   "family": "sm1.4.regression",
+   "title": "Change a regression line in coded variables back to the original variables and interpret it",
+   "spec": [
+    "S2.2",
+    "S2.3"
+   ],
+   "chapter": "SM1.4",
+   "sections": [
+    "4.2"
+   ],
+   "level": "AS",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Estimate",
+    "Find",
+    "Interpret"
+   ],
+   "tags": [
+    "regression",
+    "coding",
+    "prediction",
+    "interpretation"
+   ],
+   "n": 200
+  },
+  {
    "id": "sm1.4.regression-interpret-predict",
    "family": "sm1.4.regression",
    "title": "Interpreting and using a regression line",
@@ -10141,6 +11034,173 @@
    "n": 200
   },
   {
+   "id": "sm2.1.regression-line-use-and-misuse",
+   "family": "sm2.1.regression",
+   "title": "Use a regression line, and spot when it should not be used (extrapolation, and predicting x from y)",
+   "spec": [
+    "S2.2"
+   ],
+   "chapter": "SM2.1",
+   "sections": [
+    "1.1"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 2,
+   "marks": 6,
+   "time": 7,
+   "commands": [
+    "Estimate",
+    "Explain",
+    "Comment"
+   ],
+   "tags": [
+    "regression",
+    "interpolation",
+    "extrapolation",
+    "explanatory variable"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.1.pmcc-from-data-then-test",
+   "family": "sm2.1.pmcc-test",
+   "title": "Find r from a table of data, then test for positive or negative correlation",
+   "spec": [
+    "S5.1",
+    "S2.2"
+   ],
+   "chapter": "SM2.1",
+   "sections": [
+    "1.2",
+    "1.3"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 7,
+   "time": 9,
+   "commands": [
+    "Calculate",
+    "Test",
+    "Explain"
+   ],
+   "tags": [
+    "hypothesis test",
+    "correlation",
+    "PMCC",
+    "calculator",
+    "critical value",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.1.pmcc-critical-region",
+   "family": "sm2.1.pmcc-test",
+   "title": "Critical region for r in a two-tailed test for zero correlation, and using it",
+   "spec": [
+    "S5.1",
+    "S5.2"
+   ],
+   "chapter": "SM2.1",
+   "sections": [
+    "1.3"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 7,
+   "time": 8,
+   "commands": [
+    "State",
+    "Find",
+    "Explain"
+   ],
+   "tags": [
+    "hypothesis test",
+    "correlation",
+    "critical region",
+    "two-tailed test",
+    "significance level"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.1.pmcc-smallest-sample-size",
+   "family": "sm2.1.pmcc-test",
+   "title": "The same value of r with different sample sizes: find the smallest sample that gives evidence",
+   "spec": [
+    "S5.1"
+   ],
+   "chapter": "SM2.1",
+   "sections": [
+    "1.3"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 5,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Test",
+    "Find",
+    "Explain"
+   ],
+   "tags": [
+    "hypothesis test",
+    "correlation",
+    "sample size",
+    "critical value",
+    "tables"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.1.linear-or-exponential-model",
+   "family": "sm2.1.log-models",
+   "title": "Compare r for (x, y) with r for (x, log y), choose a model and use it",
+   "spec": [
+    "S2.2",
+    "P6.6"
+   ],
+   "chapter": "SM2.1",
+   "sections": [
+    "1.1",
+    "1.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Find",
+    "Explain",
+    "Show that",
+    "Estimate"
+   ],
+   "tags": [
+    "correlation",
+    "PMCC",
+    "exponential model",
+    "logarithms",
+    "regression",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
    "id": "sm2.2.two-way-table-conditional",
    "family": "sm2.2.conditional",
    "title": "Conditional probability from a two-way table, and independence",
@@ -10763,6 +11823,203 @@
     "Find",
     "Show that",
     "State"
+   ],
+   "tags": [
+    "moments",
+    "ladders",
+    "friction",
+    "limiting equilibrium",
+    "rigid bodies",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.4.resultant-moment-about-a-pivot",
+   "family": "sm2.4.moments",
+   "title": "Resultant moment of several forces about a pivot, and the force that balances the rod",
+   "spec": [
+    "M9.1"
+   ],
+   "chapter": "SM2.4",
+   "sections": [
+    "4.1",
+    "4.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 1,
+   "marks": 6,
+   "time": 6,
+   "commands": [
+    "Find",
+    "State"
+   ],
+   "tags": [
+    "moments",
+    "resultant moment",
+    "clockwise",
+    "equilibrium",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.4.uniform-plank-seesaw",
+   "family": "sm2.4.moments",
+   "title": "Uniform plank balanced on one support: where the second child sits, and the reaction",
+   "spec": [
+    "M9.1",
+    "M8.4"
+   ],
+   "chapter": "SM2.4",
+   "sections": [
+    "4.3"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 2,
+   "marks": 7,
+   "time": 8,
+   "commands": [
+    "Find",
+    "State"
+   ],
+   "tags": [
+    "moments",
+    "equilibrium",
+    "uniform rod",
+    "modelling assumptions",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.4.how-far-before-the-plank-tilts",
+   "family": "sm2.4.moments",
+   "title": "How far a person can walk past the support before a plank tilts, and the mass that prevents it",
+   "spec": [
+    "M9.1"
+   ],
+   "chapter": "SM2.4",
+   "sections": [
+    "4.3",
+    "4.5"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 9,
+   "time": 11,
+   "commands": [
+    "Explain",
+    "Find"
+   ],
+   "tags": [
+    "moments",
+    "tilting",
+    "uniform rod",
+    "reactions",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.4.one-reaction-a-multiple-of-the-other",
+   "family": "sm2.4.moments",
+   "title": "Beam on two supports where one reaction is a multiple of the other: find the reactions and where the load is",
+   "spec": [
+    "M9.1",
+    "M8.4"
+   ],
+   "chapter": "SM2.4",
+   "sections": [
+    "4.3"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Find",
+    "State"
+   ],
+   "tags": [
+    "moments",
+    "equilibrium",
+    "reactions",
+    "uniform rod",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.4.non-uniform-rod-on-two-ropes",
+   "family": "sm2.4.moments",
+   "title": "Non-uniform rod held by two ropes: use two “about to go slack” conditions to find its mass and centre of mass",
+   "spec": [
+    "M9.1",
+    "M8.4"
+   ],
+   "chapter": "SM2.4",
+   "sections": [
+    "4.4",
+    "4.5"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Explain",
+    "Find"
+   ],
+   "tags": [
+    "moments",
+    "non-uniform rod",
+    "centre of mass",
+    "tension",
+    "tilting",
+    "simultaneous equations",
+    "diagram"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.4.how-far-up-the-ladder",
+   "family": "sm2.4.ladders",
+   "title": "How far up a ladder a person can climb before it slips",
+   "spec": [
+    "M9.1",
+    "M8.6",
+    "M8.4"
+   ],
+   "chapter": "SM2.4",
+   "sections": [
+    "4.3"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Find",
+    "Explain"
    ],
    "tags": [
     "moments",
@@ -11416,6 +12673,231 @@
    "n": 200
   },
   {
+   "id": "sm2.7.smooth-plane-held-by-string",
+   "family": "sm2.7.statics-planes",
+   "title": "Particle held on a smooth plane by a string: tension, reaction, and when the string breaks",
+   "spec": [
+    "M8.4",
+    "M8.5",
+    "M8.2"
+   ],
+   "chapter": "SM2.7",
+   "sections": [
+    "7.1",
+    "7.5"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 2,
+   "marks": 6,
+   "time": 7,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "equilibrium",
+    "inclined plane",
+    "smooth",
+    "tension",
+    "resolving"
+   ],
+   "n": 132
+  },
+  {
+   "id": "sm2.7.three-forces-unknown-force-and-angle",
+   "family": "sm2.7.statics",
+   "title": "Three forces in equilibrium: find the size and direction of the third",
+   "spec": [
+    "M8.4",
+    "M8.5"
+   ],
+   "chapter": "SM2.7",
+   "sections": [
+    "7.1"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 7,
+   "time": 8,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "equilibrium",
+    "resolving",
+    "resultant",
+    "simultaneous equations"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.7.rope-at-angle-on-rough-floor",
+   "family": "sm2.7.statics",
+   "title": "Box pulled by a rope at an angle along a rough floor: reaction, friction and acceleration",
+   "spec": [
+    "M8.6",
+    "M8.4",
+    "M8.2"
+   ],
+   "chapter": "SM2.7",
+   "sections": [
+    "7.3",
+    "7.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 9,
+   "time": 10,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "friction",
+    "limiting equilibrium",
+    "resolving",
+    "F = ma"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.7.rough-table-pulley-force",
+   "family": "sm2.7.connected",
+   "title": "Rough table and pulley: acceleration, tension and the force on the pulley",
+   "spec": [
+    "M8.4",
+    "M8.6",
+    "M8.5"
+   ],
+   "chapter": "SM2.7",
+   "sections": [
+    "7.6"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 10,
+   "time": 12,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "connected particles",
+    "pulley",
+    "friction",
+    "tension",
+    "resultant"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.7.string-over-peg-limiting",
+   "family": "sm2.7.statics-planes",
+   "title": "String over a smooth peg: limiting equilibrium on a rough plane and the force on the peg",
+   "spec": [
+    "M8.4",
+    "M8.6",
+    "M8.5"
+   ],
+   "chapter": "SM2.7",
+   "sections": [
+    "7.3",
+    "7.6"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 10,
+   "time": 13,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "connected particles",
+    "peg",
+    "limiting equilibrium",
+    "friction",
+    "inclined plane",
+    "resultant"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.7.two-inclined-planes-pulley",
+   "family": "sm2.7.connected",
+   "title": "Two particles on the two faces of a wedge, joined over a pulley: one smooth, one rough",
+   "spec": [
+    "M8.4",
+    "M8.6",
+    "M7.3"
+   ],
+   "chapter": "SM2.7",
+   "sections": [
+    "7.6"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 5,
+   "marks": 11,
+   "time": 14,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "connected particles",
+    "pulley",
+    "inclined plane",
+    "friction",
+    "suvat"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.7.up-rough-plane-and-back-down",
+   "family": "sm2.7.dynamics-planes",
+   "title": "Projected up a rough plane: distance to rest, why it slides back, and its speed on return",
+   "spec": [
+    "M8.6",
+    "M8.2",
+    "M7.3"
+   ],
+   "chapter": "SM2.7",
+   "sections": [
+    "7.5"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 5,
+   "marks": 12,
+   "time": 15,
+   "commands": [
+    "Find",
+    "Explain"
+   ],
+   "tags": [
+    "inclined plane",
+    "friction",
+    "F = ma",
+    "suvat"
+   ],
+   "n": 200
+  },
+  {
    "id": "sm2.8.long-velocity-vector-calculus",
    "family": "sm2.8.exam-style",
    "title": "Exam-style: a velocity vector in t — acceleration, direction, speed and position by integration",
@@ -11444,6 +12926,99 @@
     "variable acceleration",
     "differentiation",
     "integration"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.projectile-velocity-position-vectors",
+   "family": "sm2.8.projectile-vectors",
+   "title": "Projectile with velocity pi + qj: velocity, position vector and highest point",
+   "spec": [
+    "M7.5",
+    "M7.3",
+    "P10.5"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 2,
+   "marks": 7,
+   "time": 8,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "projectiles",
+    "vectors",
+    "position vector",
+    "velocity vector"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.integrate-acceleration-vector",
+   "family": "sm2.8.vector-calculus",
+   "title": "Acceleration vector in t: integrate for the velocity, speed and position vector",
+   "spec": [
+    "M7.4",
+    "P8.2"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.5"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 10,
+   "time": 12,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "vectors",
+    "variable acceleration",
+    "integration",
+    "velocity vector",
+    "position vector"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.projectile-vectors-from-a-cliff",
+   "family": "sm2.8.projectile-vectors",
+   "title": "Projected from a cliff with velocity pi + qj: time of flight, distance and speed at the sea",
+   "spec": [
+    "M7.5",
+    "M7.3",
+    "P10.5"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 9,
+   "time": 11,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "projectiles",
+    "vectors",
+    "quadratic",
+    "speed"
    ],
    "n": 200
   },
@@ -11505,6 +13080,289 @@
     "vectors",
     "differentiation",
     "variable acceleration"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.constant-velocity-position-vectors",
+   "family": "sm2.8.vectors-in-kinematics",
+   "title": "A ship with constant velocity: speed, bearing, position vector and when it is due north or east",
+   "spec": [
+    "P10.5",
+    "P10.4",
+    "M7.1"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.1"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 2,
+   "marks": 8,
+   "time": 9,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "vectors",
+    "position vector",
+    "velocity vector",
+    "bearings",
+    "constant velocity"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.projectile-through-a-point",
+   "family": "sm2.8.projectile-vectors",
+   "title": "Projectile passing through a given point: find the velocity, speed and angle of projection",
+   "spec": [
+    "M7.5",
+    "P10.5"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 8,
+   "time": 9,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "projectiles",
+    "vectors",
+    "position vector",
+    "angle of projection"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.projectile-direction-of-motion",
+   "family": "sm2.8.projectile-vectors",
+   "title": "When is a projectile moving parallel to i − j, or at right angles to its first direction?",
+   "spec": [
+    "M7.5",
+    "M7.3",
+    "P10.3"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 8,
+   "time": 10,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "projectiles",
+    "vectors",
+    "direction of motion",
+    "perpendicular"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.projectile-path-clears-wall",
+   "family": "sm2.8.projectile-vectors",
+   "title": "Equation of the path of a projectile with velocity pi + qj, and clearing a wall",
+   "spec": [
+    "M7.5",
+    "P3.4"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 9,
+   "time": 11,
+   "commands": [
+    "Show that",
+    "Find"
+   ],
+   "tags": [
+    "projectiles",
+    "vectors",
+    "cartesian equation",
+    "range"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.two-projectiles-collide",
+   "family": "sm2.8.projectile-vectors",
+   "title": "Two particles projected at the same time collide: time, unknown component and position",
+   "spec": [
+    "M7.5",
+    "M7.3",
+    "P10.5"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.2"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 5,
+   "marks": 9,
+   "time": 12,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "projectiles",
+    "vectors",
+    "collision",
+    "position vector"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.variable-acceleration-exponential",
+   "family": "sm2.8.variable-acceleration",
+   "title": "Velocity V(1 − e^(−kt)) in a straight line: acceleration, limiting speed and distance",
+   "spec": [
+    "M7.4",
+    "P7.2",
+    "P8.2"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.3"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 3,
+   "marks": 9,
+   "time": 10,
+   "commands": [
+    "Find",
+    "State"
+   ],
+   "tags": [
+    "variable acceleration",
+    "exponentials",
+    "differentiation",
+    "integration",
+    "modelling"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.trig-position-vector",
+   "family": "sm2.8.vector-calculus",
+   "title": "Position vector with cos and sin: exact velocity, size of the acceleration, direction",
+   "spec": [
+    "M7.4",
+    "P7.2",
+    "P5.9"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.4"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 10,
+   "time": 12,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "vectors",
+    "differentiation",
+    "trigonometric functions",
+    "exact values",
+    "variable acceleration"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.acceleration-parallel-to-a-vector",
+   "family": "sm2.8.vector-calculus",
+   "title": "Find when the acceleration is parallel to a given vector, and its magnitude",
+   "spec": [
+    "M7.4",
+    "P10.3",
+    "P7.2"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.4"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 6,
+   "time": 8,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "vectors",
+    "parallel vectors",
+    "differentiation",
+    "variable acceleration"
+   ],
+   "n": 200
+  },
+  {
+   "id": "sm2.8.variable-force-vector",
+   "family": "sm2.8.vector-calculus",
+   "title": "A variable force on a particle: F = ma with vectors, then integrate for the velocity",
+   "spec": [
+    "M8.2",
+    "M7.4",
+    "P8.2"
+   ],
+   "chapter": "SM2.8",
+   "sections": [
+    "8.5"
+   ],
+   "level": "A2",
+   "paper": [
+    3
+   ],
+   "difficulty": 4,
+   "marks": 9,
+   "time": 11,
+   "commands": [
+    "Find"
+   ],
+   "tags": [
+    "vectors",
+    "F = ma",
+    "integration",
+    "variable acceleration",
+    "speed"
    ],
    "n": 200
   },
@@ -16518,11 +18376,77 @@
    ],
    "n": 1,
    "fixed": true
+  },
+  {
+   "id": "fx.pure.prove-tan-plus-cot",
+   "family": "fx.pure.trig-identities",
+   "title": "Prove tan θ + cot θ ≡ sec θ cosec θ",
+   "spec": [
+    "P5.8",
+    "P5.5",
+    "P5.4"
+   ],
+   "chapter": "P2.6",
+   "sections": [],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 3,
+   "marks": 3,
+   "time": 4,
+   "commands": [
+    "Prove"
+   ],
+   "tags": [
+    "proof",
+    "identities",
+    "sec",
+    "cosec",
+    "cot",
+    "fixed"
+   ],
+   "n": 1,
+   "fixed": true
+  },
+  {
+   "id": "fx.pure.prove-sec-minus-tan-squared",
+   "family": "fx.pure.trig-identities",
+   "title": "Prove (sec θ − tan θ)² ≡ (1 − sin θ)/(1 + sin θ)",
+   "spec": [
+    "P5.8",
+    "P5.5",
+    "P5.4"
+   ],
+   "chapter": "P2.6",
+   "sections": [],
+   "level": "A2",
+   "paper": [
+    1,
+    2
+   ],
+   "difficulty": 4,
+   "marks": 4,
+   "time": 5,
+   "commands": [
+    "Prove"
+   ],
+   "tags": [
+    "proof",
+    "identities",
+    "sec",
+    "tan",
+    "difference of two squares",
+    "fixed"
+   ],
+   "n": 1,
+   "fixed": true
   }
  ],
  "totals": {
-  "templates": 374,
-  "questions": 67669,
-  "fixed": 181
+  "templates": 431,
+  "questions": 78275,
+  "fixed": 183
  }
 }

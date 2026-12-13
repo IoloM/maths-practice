@@ -7,7 +7,7 @@ worked solutions and mark schemes.
 
 **Live:** https://iolomaths.co.uk/ (also still at https://iolom.github.io/maths-practice/, which offers to move each device's progress across and then forwards)
 
-- 374 question types (67,669 verified questions) covering every 9MA0 spec point, plus 181
+- 431 question types (78,275 verified questions) covering every 9MA0 spec point, plus 183
   explain-and-prove questions: proof, interpretation, modelling assumptions, the large data set and
   "find the error" in a student's working. Long multi-part exam-style questions (9–14 marks) on the
   most-examined topics in Pure, Statistics and Mechanics.

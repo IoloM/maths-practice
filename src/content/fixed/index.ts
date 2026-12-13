@@ -6,5 +6,6 @@ import { STATISTICS } from './statistics';
 import { LARGE_DATA_SET } from './large-data-set';
 import { PURE } from './pure';
 import { SHOW_THAT } from './show-that';
+import { CHAPTER_EXTRAS } from './chapter-extras';
 
-export const FIXED: FixedQuestion[] = [...PROOF, ...PURE, ...STATISTICS, ...LARGE_DATA_SET, ...MECHANICS, ...SHOW_THAT];
+export const FIXED: FixedQuestion[] = [...PROOF, ...PURE, ...STATISTICS, ...LARGE_DATA_SET, ...MECHANICS, ...SHOW_THAT, ...CHAPTER_EXTRAS];
