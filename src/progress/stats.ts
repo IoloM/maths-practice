@@ -1,4 +1,5 @@
 /** Dashboard statistics: trends, spec-point mastery, time per mark, frequent errors. Pure functions. */
+import { spentMs } from '../lib/question-clock';
 import type { Attempt } from '../storage/types';
 import { groupBy, mastery, scoreOf } from './mastery';
 
@@ -50,10 +51,10 @@ export function specMastery(attempts: Attempt[]): Map<string, { mastery: number 
 export function minutesPerMark(attempts: Attempt[], key: (a: Attempt) => string): Map<string, { mpm: number; marks: number }> {
   const out = new Map<string, { mpm: number; marks: number }>();
   for (const [k, as] of groupBy(attempts, key)) {
-    const ok = as.filter((a) => a.marks > 0 && a.durationMs > 0 && a.durationMs < a.marks * 10 * 60_000);
+    const ok = as.filter((a) => a.marks > 0 && spentMs(a) > 0 && spentMs(a) < a.marks * 10 * 60_000);
     const marks = ok.reduce((s, a) => s + a.marks, 0);
     if (!marks) continue;
-    out.set(k, { mpm: ok.reduce((s, a) => s + a.durationMs, 0) / 60_000 / marks, marks });
+    out.set(k, { mpm: ok.reduce((s, a) => s + spentMs(a), 0) / 60_000 / marks, marks });
   }
   return out;
 }

@@ -4,6 +4,7 @@
  * saves the result with the version it pulled — if another device saved in between, it pulls,
  * merges and tries again. It also shares a small summary with the study group.
  */
+import { oncePerGo } from '../storage/goes';
 import { getStore } from '../storage';
 import type { Store } from '../storage/types';
 import { notifyProgress, onProgressChange } from '../progress/record';
@@ -121,7 +122,7 @@ const PAPERS_KEY = 'pastPaperResults';
 
 async function localSnapshot(store: Store): Promise<Snapshot> {
   const { attempts, drafts, cards, sets } = (await store.exportAll()).stores;
-  return { attempts, drafts, cards, sets };
+  return { attempts: oncePerGo(attempts), drafts, cards, sets };
 }
 
 async function apply(store: Store, remote: Snapshot): Promise<boolean> {

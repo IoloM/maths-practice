@@ -1,3 +1,4 @@
+import { spentMs } from '../lib/question-clock';
 import { useEffect, useState } from 'react';
 import { getInstance, ENTRY_BY_ID, InvalidSeedError } from '../content/bank';
 import type { Instance } from '../engine/templates/types';
@@ -57,7 +58,7 @@ export function QuestionPage({ id, seed }: { id: string; seed: number }) {
                       {a.parts.some((p) => p.hints > 0) ? ' · hints used' : ''}
                     </span>
                   </span>
-                  <span className="muted small">{formatDuration(a.durationMs)}</span>
+                  <span className="muted small">{formatDuration(spentMs(a))}</span>
                   <span className="score-pill">
                     {scoreOf(a)}/{a.marks}
                   </span>

@@ -7,7 +7,9 @@ import { markPart } from '../engine/marking/mark';
 import { getStore } from '../storage';
 import type { Attempt, Mode, Working } from '../storage/types';
 import { useSettings } from '../lib/settings';
-import { partAttemptFrom, selfScore, useActiveTime } from '../lib/attempt';
+import { partAttemptFrom, selfScore } from '../lib/attempt';
+import { useQuestionClock } from '../lib/question-clock';
+import { TimeTaken, mmss } from './TimeTaken';
 import { allowedTicks } from '../lib/self-mark';
 import { recordAttempt, updateAttempt } from '../progress/record';
 import { href, shareUrl } from '../router';
@@ -54,12 +56,6 @@ interface Props {
   nextLabel?: string;
 }
 
-/** m:ss for the question timer. */
-const mmss = (ms: number) => {
-  const t = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-};
-
 /** Typing in a field (or the maths keyboard): keyboard shortcuts stay out of the way. */
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLElement && !!t.closest('input:not([type="radio"]):not([type="checkbox"]):not([type="button"]):not([type="submit"]), textarea, select, [contenteditable="true"], math-field');
@@ -95,7 +91,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
   const [attemptId, setAttemptId] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const startedAt = useRef(Date.now());
-  const activeTime = useActiveTime();
+  const timer = useQuestionClock(key, total);
   const loaded = useRef(false);
   const paperRef = useRef<HTMLElement>(null);
   const [paperH, setPaperH] = useState(400);
@@ -123,9 +119,10 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
 
   // autosave draft
   const done = attemptId !== null;
-  // the clock on the question (practice only; sets have their own): active time, paused when you switch away
+  // the clock on the question (practice only; sets have their own)
   const [, setTick] = useState(0);
-  const tookMs = useRef<number | null>(null);
+  // set once, when you finish: ticking marks afterwards doesn't move either
+  const [took, setTook] = useState<{ ms: number; cut: boolean; at: number } | null>(null);
   useEffect(() => {
     if (done || (setId && !clock)) return;
     const t = setInterval(() => setTick((x) => x + 1), 1000);
@@ -212,14 +209,15 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
       mode,
       setId,
       startedAt: startedAt.current,
-      finishedAt: Date.now(),
-      durationMs: Math.round(activeTime()),
+      finishedAt: took?.at ?? Date.now(),
+      durationMs: Math.round(took?.ms ?? timer.time()),
+      wholeTime: true,
       marks: total,
       parts: ps.map((p, i) => partAttemptFrom(inst.parts[i].label, p.result, p.response ?? null, p.ticks, inst.parts[i].scheme, helpUsed(p), inst.parts[i].answer.type === 'self', !!p.claimed)),
       gaveUp: gu,
       working,
     }),
-    [inst, meta, mode, setId, total, working, activeTime],
+    [inst, meta, mode, setId, total, working, timer, took],
   );
 
   // save once all parts are marked
@@ -227,15 +225,16 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
   useEffect(() => {
     if (!allDone || attemptId !== null || saving.current) return;
     saving.current = true;
-    const a = buildAttempt(parts, gaveUp);
-    tookMs.current = a.durationMs;
+    const end = { ...timer.stop(), at: Date.now() };
+    setTook(end);
+    const a = { ...buildAttempt(parts, gaveUp), finishedAt: end.at, durationMs: Math.round(end.ms) };
     recordAttempt(a, meta.time).then(async (id) => {
       setAttemptId(id);
       const store = await getStore();
       await store.deleteDraft(key);
       onFinished?.({ ...a, id });
     });
-  }, [allDone, attemptId, buildAttempt, parts, gaveUp, key, meta.time, onFinished]);
+  }, [allDone, attemptId, buildAttempt, parts, gaveUp, key, meta.time, onFinished, timer]);
 
   // keep self-marks and working in sync after saving
   useEffect(() => {
@@ -318,9 +317,11 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
         <span className="chip">{total} marks</span>
         {setId && !clock ? (
           <span className="chip">~{meta.time} min</span>
+        ) : took ? (
+          <TimeTaken ms={took.ms} cut={took.cut} aim={meta.time} onChange={(ms) => setTook({ ...took, ms, cut: false })} />
         ) : (
-          <span className={`chip q-timer ${!done && activeTime() > meta.time * 60_000 ? 'over' : ''}`} title="Time on this question (it pauses when you switch away)">
-            <Icon name="clock" /> {done && tookMs.current !== null ? `took ${mmss(tookMs.current)}` : mmss(activeTime())} · aim ~{meta.time} min
+          <span className={`chip q-timer ${timer.time() > meta.time * 60_000 ? 'over' : ''}`} title="Time on this question. It keeps going while you work on paper.">
+            <Icon name="clock" /> {mmss(timer.time())} · aim ~{meta.time} min
           </span>
         )}
         <div className="q-tools">

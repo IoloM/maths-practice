@@ -1,3 +1,4 @@
+import { spentMs } from '../lib/question-clock';
 import { ENTRY_BY_ID } from '../content/bank-meta';
 import { scoreOf } from '../progress/mastery';
 import type { Attempt } from '../storage/types';
@@ -8,8 +9,11 @@ import { Icon } from './Icon';
 export const sessionTotals = (as: Attempt[]) => {
   const got = as.reduce((t, a) => t + scoreOf(a), 0),
     of = as.reduce((t, a) => t + a.marks, 0);
-  return { got, of, pct: of ? Math.round((100 * got) / of) : 0, minutes: Math.max(1, Math.round(as.reduce((t, a) => t + a.durationMs, 0) / 60_000)) };
+  return { got, of, pct: of ? Math.round((100 * got) / of) : 0, minutes: Math.max(1, Math.round(as.reduce((t, a) => t + spentMs(a), 0) / 60_000)) };
 };
+
+/** This session's questions with any marks or times you've changed since finishing them. */
+export const upToDate = (session: Attempt[], attempts: Attempt[]) => session.map((a) => attempts.find((x) => x.id === a.id) ?? a);
 
 /** What you did this session: marks, time, and the questions to look at again. */
 export function SessionSummary({ session, onMore }: { session: Attempt[]; onMore: () => void }) {

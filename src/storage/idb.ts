@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { goKey, oncePerGo } from './goes';
 import type { Attempt, BackupFile, CardRecord, Draft, SetRecord, Setting, Store } from './types';
 
 interface Schema extends DBSchema {
@@ -38,11 +39,11 @@ class IdbStore implements Store {
   async updateAttempt(a: Attempt) {
     await this.db.put('attempts', a);
   }
-  allAttempts() {
-    return this.db.getAllFromIndex('attempts', 'finishedAt');
+  async allAttempts() {
+    return oncePerGo(await this.db.getAllFromIndex('attempts', 'finishedAt'));
   }
-  attemptsFor(templateId: string) {
-    return this.db.getAllFromIndex('attempts', 'templateId', templateId);
+  async attemptsFor(templateId: string) {
+    return oncePerGo(await this.db.getAllFromIndex('attempts', 'templateId', templateId));
   }
   getDraft(key: string) {
     return this.db.get('drafts', key);
@@ -99,10 +100,9 @@ class IdbStore implements Store {
   async importAll(b: BackupFile, mode: 'replace' | 'merge') {
     const tx = this.db.transaction(STORES, 'readwrite');
     if (mode === 'replace') for (const s of STORES) await tx.objectStore(s).clear();
-    const existing = mode === 'merge' ? new Set((await tx.objectStore('attempts').getAll()).map((a) => `${a.templateId}:${a.seed}:${a.finishedAt}`)) : new Set<string>();
+    const existing = mode === 'merge' ? new Set((await tx.objectStore('attempts').getAll()).map(goKey)) : new Set<string>();
     for (const a of b.stores.attempts) {
-      const key = `${a.templateId}:${a.seed}:${a.finishedAt}`;
-      if (existing.has(key)) continue;
+      if (existing.has(goKey(a))) continue;
       const { id: _id, ...rest } = a;
       await tx.objectStore('attempts').add((mode === 'replace' && a.id !== undefined ? a : rest) as Attempt);
     }

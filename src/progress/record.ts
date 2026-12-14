@@ -27,8 +27,9 @@ export async function recordAttempt(a: Attempt, estimatedMin: number): Promise<n
   return id;
 }
 
+/** Save a change you made to a finished attempt (its marks, or the time it took). */
 export async function updateAttempt(a: Attempt): Promise<void> {
   const store = await getStore();
-  await store.updateAttempt(a);
+  await store.updateAttempt({ ...a, updatedAt: Date.now() });
   notifyProgress();
 }

@@ -667,3 +667,17 @@ axe on 13 views in light and dark) — all green.
 - **Work through everything looks at what you've already done** (asked for 14 Dec): a question type you've had
   full marks on anywhere in the app, at any time, is left out and counts as done. One you've only dropped marks
   on still comes up. Starting again sets that aside (`since` in the saved run) and gives you every type.
+
+## Phase 32 — Question times count work on paper ✅ (14 Dec 2026)
+
+- The timer only ran while the page was in front, so a question done on paper with the tab idle looked like a
+  few seconds. `lib/question-clock.ts` counts everything from opening a question to finishing it, and survives
+  the phone throwing the page away. One untouched stretch counts for at most 4 minutes a mark (and at least
+  15 minutes), since nothing can tell paper from dinner. Same clock in Mr Astbury's booklet.
+- Tap "took 12:40" on a finished question to put the time right.
+- Earlier answers have when they were opened and finished, so their times are put right as they're read
+  (`spentMs`), by the same rule. Nothing saved is rewritten. A question whose page was reloaded can't be.
+- Found on the way: ticking marks after finishing also moved the saved time and finish time. The finish time
+  was how two devices' copies were matched, so a question self-marked after it had been saved online came back
+  as a second go. Both are now fixed when you finish, goes are matched by when they were opened, and copies
+  already saved are read as one (`storage/goes.ts`). The last change to a go wins between devices.

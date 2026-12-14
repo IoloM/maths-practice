@@ -1364,6 +1364,27 @@ dialog.sheet::backdrop {
 .q-timer {
   font-variant-numeric: tabular-nums;
 }
+button.q-timer-set {
+  font: inherit;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.q-timer-change {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.q-time-edit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.q-time-edit input {
+  width: 4.5em;
+  min-height: 36px;
+  margin-left: 4px;
+}
 .q-timer.over {
   background: var(--warn-soft);
   color: var(--warn);

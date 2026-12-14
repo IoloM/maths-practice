@@ -1,3 +1,4 @@
+import { spentMs } from '../lib/question-clock';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useProgress } from '../lib/useProgress';
 import { CHAPTERS, CHAPTER_BY_REF } from '../content/chapters';
@@ -216,7 +217,7 @@ export function Progress() {
   const byCh = groupBy(attempts, (a) => a.chapter);
   const marks = attempts.reduce((s, a) => s + a.marks, 0);
   const got = attempts.reduce((s, a) => s + scoreOf(a), 0);
-  const time = attempts.reduce((s, a) => s + a.durationMs, 0);
+  const time = attempts.reduce((s, a) => s + spentMs(a), 0);
   const recent = [...attempts].sort((a, b) => b.finishedAt - a.finishedAt).slice(0, 30);
   const due = cards.filter((c) => isQuestionCard(c) && isDue(c)).length;
   const topics = [...new Set(SPEC.map((s) => s.topic))];
@@ -395,7 +396,7 @@ export function Progress() {
                     {a.mode !== 'practice' && a.mode !== 'shared' ? ` · ${a.mode}` : ''}
                   </span>
                 </span>
-                <span className="muted small">{formatDuration(a.durationMs)}</span>
+                <span className="muted small">{formatDuration(spentMs(a))}</span>
                 <span className="score-pill">
                   {scoreOf(a)}/{a.marks}
                 </span>

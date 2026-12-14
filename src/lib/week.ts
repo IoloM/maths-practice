@@ -1,4 +1,5 @@
 /** This week against last week, for the card on the home page. */
+import { spentMs } from './question-clock';
 import type { Attempt } from '../storage/types';
 import { scoreOf } from '../progress/mastery';
 
@@ -25,7 +26,7 @@ const stats = (as: Attempt[]): WeekStats => ({
   questions: as.length,
   got: as.reduce((t, a) => t + scoreOf(a), 0),
   of: as.reduce((t, a) => t + a.marks, 0),
-  minutes: Math.round(as.reduce((t, a) => t + a.durationMs, 0) / 60_000),
+  minutes: Math.round(as.reduce((t, a) => t + spentMs(a), 0) / 60_000),
 });
 
 export const pctOf = (s: WeekStats) => (s.of ? Math.round((100 * s.got) / s.of) : 0);

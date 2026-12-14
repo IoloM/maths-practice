@@ -3,6 +3,7 @@
  * their own, admins see everyone's): recent questions, how each chapter is going, real past papers
  * and mock/timed sets. Built from their snapshot when they save; small, and no answers or working.
  */
+import { spentMs } from './question-clock';
 import { questionTitle } from './question-link';
 import type { Snapshot } from './sync-merge';
 import type { PaperResults } from './paper-results';
@@ -44,7 +45,7 @@ export function buildActivity(s: Snapshot, papers: PaperResults, now = new Date(
       questions: attempts.length,
       marks: attempts.reduce((t, a) => t + a.marks, 0),
       scored: attempts.reduce((t, a) => t + scoreOf(a), 0),
-      minutes: Math.round(attempts.reduce((t, a) => t + a.durationMs, 0) / 60_000),
+      minutes: Math.round(attempts.reduce((t, a) => t + spentMs(a), 0) / 60_000),
       streak: streak(s.attempts, now),
       week: { questions: week.questions, marks: week.marks, scored: week.scored },
     },
@@ -55,7 +56,7 @@ export function buildActivity(s: Snapshot, papers: PaperResults, now = new Date(
       marks: a.marks,
       at: a.finishedAt,
       mode: a.mode,
-      minutes: Math.round(a.durationMs / 60_000),
+      minutes: Math.round(spentMs(a) / 60_000),
     })),
     chapters: [...byChapter.entries()]
       .map(([chapter, c]) => ({ chapter, title: CHAPTER_BY_REF.get(chapter as never)?.title ?? chapter, questions: c.n, pct: c.m ? Math.round((100 * c.g) / c.m) : 0, last: c.last }))

@@ -7,6 +7,7 @@
  * Saved summaries are kept as written (a history you can copy from again) and synced with your
  * account, so "since your last summary" means the same on every device.
  */
+import { spentMs } from './question-clock';
 import type { Attempt, SetRecord } from '../storage/types';
 import { getStore } from '../storage';
 import { notifyProgress } from '../progress/record';
@@ -57,7 +58,7 @@ export function chapterLabel(ref: string): string {
 }
 
 /** Time actually spent on a question: one left open for hours counts as at most 10 minutes a mark. */
-const practisedMs = (a: Attempt) => Math.max(0, Math.min(a.durationMs, Math.max(1, a.marks) * 10 * MINUTE));
+const practisedMs = (a: Attempt) => Math.max(0, Math.min(spentMs(a), Math.max(1, a.marks) * 10 * MINUTE));
 
 export interface Tally {
   questions: number;

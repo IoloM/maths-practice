@@ -1,4 +1,5 @@
 import type { Attempt, BackupFile, CardRecord, Draft, SetRecord, Store } from './types';
+import { goKey, oncePerGo } from './goes';
 
 /** In-memory store: fallback when IndexedDB is unavailable, and for tests. */
 export class MemoryStore implements Store {
@@ -19,10 +20,10 @@ export class MemoryStore implements Store {
     if (i >= 0) this.attempts[i] = structuredClone(a);
   }
   async allAttempts() {
-    return [...this.attempts].sort((a, b) => a.finishedAt - b.finishedAt).map((a) => structuredClone(a));
+    return oncePerGo([...this.attempts].sort((a, b) => a.finishedAt - b.finishedAt)).map((a) => structuredClone(a));
   }
   async attemptsFor(templateId: string) {
-    return this.attempts.filter((a) => a.templateId === templateId).map((a) => structuredClone(a));
+    return oncePerGo(this.attempts.filter((a) => a.templateId === templateId)).map((a) => structuredClone(a));
   }
   async getDraft(key: string) {
     return this.drafts.get(key);
@@ -87,8 +88,8 @@ export class MemoryStore implements Store {
       this.sets.clear();
       this.settings.clear();
     }
-    const seen = new Set(this.attempts.map((a) => `${a.templateId}:${a.seed}:${a.finishedAt}`));
-    for (const a of b.stores.attempts) if (!seen.has(`${a.templateId}:${a.seed}:${a.finishedAt}`)) await this.addAttempt(a);
+    const seen = new Set(this.attempts.map(goKey));
+    for (const a of b.stores.attempts) if (!seen.has(goKey(a))) await this.addAttempt(a);
     for (const d of b.stores.drafts) this.drafts.set(d.key, d);
     for (const c of b.stores.cards) this.cards.set(c.family, c);
     for (const s of b.stores.sets) this.sets.set(s.id, s);

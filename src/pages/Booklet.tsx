@@ -16,7 +16,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { BOOKLET, BOOKLET_PAGES, BOOKLET_SECTION, SOLUTIONS_PAGES, type BookletQuestion, type BookletSection } from '../content/astbury';
 import { loadBookletFile, removeBookletFile, saveBookletFile, type BookletFile, type StoredFile } from '../lib/booklet-files';
 import { fullyMarked, hasWorking, loadBookletWork, recordBookletMarks, sectionProgress, totalMarks, updateBookletWork, useBookletWork, type BookletWork, type BookletWorks, type Check } from '../lib/booklet';
-import { useActiveTime } from '../lib/attempt';
+import { useQuestionClock } from '../lib/question-clock';
 import { CHAPTER_BY_REF } from '../content/chapters';
 import { openPdf, renderPage } from '../lib/pdf';
 import { canDownloadBooklets, downloadBooklet } from '../lib/booklet-cloud';
@@ -464,7 +464,7 @@ function QuestionPage({ s, q }: { s: BookletSection; q: BookletQuestion }) {
   const save = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pending = useRef<BookletWork | null>(null);
   const cur = useRef<BookletWork | null>(null);
-  const activeTime = useActiveTime();
+  const timer = useQuestionClock(`booklet:${q.id}`, q.marks ?? 1);
   // take the saved record once, then this page owns it (saved as you type, half a second later)
   useEffect(() => {
     if (works && !w) {
@@ -503,7 +503,7 @@ function QuestionPage({ s, q }: { s: BookletSection; q: BookletQuestion }) {
     const now = cur.current!;
     if (!fullyMarked(q, now)) return;
     const total = totalMarks(q, now);
-    void recordBookletMarks(s, q, now, Math.round(activeTime())).then((at) => change({ attemptAt: at, done: now.done ?? Date.now(), check: total === q.marks ? 'right' : total === 0 ? 'wrong' : 'part' }, true));
+    void recordBookletMarks(s, q, now, Math.round(timer.stop().ms)).then((at) => change({ attemptAt: at, done: now.done ?? Date.now(), check: total === q.marks ? 'right' : total === 0 ? 'wrong' : 'part' }, true));
   };
   const prev = s.questions[q.n - 2],
     next = s.questions[q.n];

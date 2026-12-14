@@ -1,13 +1,13 @@
 /**
  * Merging another device's progress into this one (pure, so it can be tested without a browser).
  * There is no deletion log, so the rules only ever add or take the more advanced copy:
- *   attempts — union (same question, seed and finish time = the same attempt; more self-marking
- *              wins, then more marks: a copy re-checked after the checker improved)
+ *   attempts — union, each go at a question once (storage/goes.ts: the copy changed last wins)
  *   drafts   — newest wins, and a draft is dropped once that question has been finished anywhere
  *   cards    — newest review wins
  *   sets     — new < running < finished; a tie keeps this device's copy
  * Device-only settings are not synced.
  */
+import { goKey, mergeGo, oncePerGo } from '../storage/goes';
 import type { Attempt, CardRecord, Draft, SetRecord, Working } from '../storage/types';
 
 export interface Snapshot {
@@ -27,10 +27,9 @@ export interface Changes {
   putSets: SetRecord[];
 }
 
-export const attemptKey = (a: Attempt) => `${a.templateId}:${a.seed}:${a.finishedAt}`;
-const selfMarked = (a: Attempt) => a.parts.filter((p) => p.self).length;
-/** its marks: a copy re-checked after the checker improved (progress/remark.ts) has more */
-const scored = (a: Attempt) => a.parts.reduce((t, p) => t + Math.max(p.auto?.score ?? 0, p.self?.score ?? 0), 0);
+/** An attempt as it's compared and uploaded: no device id, and its fields in a set order. */
+const plain = ({ id: _id, ...a }: Attempt) => Object.fromEntries(Object.entries(a).sort(([x], [y]) => (x < y ? -1 : 1))) as unknown as Attempt;
+const same = (a: Attempt, b: Attempt) => JSON.stringify(plain({ ...a, working: undefined })) === JSON.stringify(plain({ ...b, working: undefined }));
 const SET_RANK: Record<SetRecord['status'], number> = { new: 0, running: 1, finished: 2 };
 /** drafts untouched for this long are not synced */
 export const DRAFT_MAX_AGE = 30 * 86_400_000;
@@ -49,16 +48,18 @@ const stale = (d: Draft, done: Map<string, number>) => (done.get(d.key) ?? -1) >
 
 /** What this device must change to take in `remote`. */
 export function incoming(local: Snapshot, remote: Snapshot, now = Date.now()): Changes {
-  const byKey = new Map(local.attempts.map((a) => [attemptKey(a), a]));
+  const byKey = new Map(oncePerGo(local.attempts).map((a) => [goKey(a), a]));
   const addAttempts: Attempt[] = [];
   const updateAttempts: Attempt[] = [];
-  for (const r of remote.attempts) {
-    const l = byKey.get(attemptKey(r));
+  for (const r of oncePerGo(remote.attempts)) {
+    const l = byKey.get(goKey(r));
     const { id: _id, ...rest } = r;
     if (!l) {
       addAttempts.push(rest as Attempt);
-      byKey.set(attemptKey(r), r);
-    } else if (selfMarked(r) > selfMarked(l) || (selfMarked(r) === selfMarked(l) && scored(r) > scored(l))) updateAttempts.push({ ...rest, id: l.id, working: l.working ?? r.working });
+      continue;
+    }
+    const both = mergeGo(l, r);
+    if (!same(both, l)) updateAttempts.push({ ...both, id: l.id, working: l.working ?? r.working });
   }
   const done = finishedAt([...local.attempts, ...remote.attempts]);
   const localDrafts = new Map(local.drafts.map((d) => [d.key, d]));
@@ -97,9 +98,9 @@ export function outgoing(s: Snapshot, now = Date.now()): Snapshot {
   const by = <T>(k: (x: T) => string) => (a: T, b: T) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0);
   const done = finishedAt(s.attempts);
   return {
-    attempts: s.attempts
-      .map(({ id: _id, ...a }) => ({ ...a, working: slimWorking(a.working) }))
-      .sort(by(attemptKey)),
+    attempts: oncePerGo(s.attempts)
+      .map((a) => plain({ ...a, working: slimWorking(a.working) }))
+      .sort(by(goKey)),
     drafts: s.drafts
       .filter((d) => !stale(d, done) && now - d.updatedAt < DRAFT_MAX_AGE)
       .map((d) => ({ ...d, working: slimWorking(d.working) }))

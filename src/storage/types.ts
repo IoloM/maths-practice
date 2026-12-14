@@ -54,7 +54,12 @@ export interface Attempt {
   setId?: string;
   startedAt: number;
   finishedAt: number;
+  /** time on it; read it with spentMs (lib/question-clock.ts) */
   durationMs: number;
+  /** durationMs includes time working on paper with the page in the background (every answer since 14 Dec 2026) */
+  wholeTime?: boolean;
+  /** last changed by you (marks, time taken) after it was finished */
+  updatedAt?: number;
   marks: number;
   parts: PartAttempt[];
   gaveUp: boolean;

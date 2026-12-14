@@ -4,7 +4,7 @@ import { CHAPTER_BY_REF, BOOK_NAMES } from '../content/chapters';
 import type { Instance } from '../engine/templates/types';
 import { QuestionView } from '../components/QuestionView';
 import { PastPaperRefs } from '../components/PastPaperRefs';
-import { SessionSummary, sessionTotals } from '../components/SessionSummary';
+import { SessionSummary, sessionTotals, upToDate } from '../components/SessionSummary';
 import { Loading, ErrorBox, plural } from '../components/bits';
 import { Icon } from '../components/Icon';
 import { pickNext } from '../lib/session';
@@ -40,7 +40,8 @@ export function WorkThrough() {
   const [shown, setShown] = useState<Shown | null>(null);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [session, setSession] = useState<Attempt[]>([]);
+  const [finishedNow, setSession] = useState<Attempt[]>([]);
+  const session = useMemo(() => upToDate(finishedNow, attempts), [finishedNow, attempts]);
   const [summary, setSummary] = useState(false);
   const [n, setN] = useState(1);
   /** said once, above the next question: you've just finished a chapter, or skipped a question */

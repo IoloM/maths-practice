@@ -11,7 +11,7 @@ import { href } from '../router';
 import { PastPaperRefs } from '../components/PastPaperRefs';
 import { PAST_QUESTIONS } from '../content/past-papers';
 import { useSettings } from '../lib/settings';
-import { SessionSummary, sessionTotals } from '../components/SessionSummary';
+import { SessionSummary, sessionTotals, upToDate } from '../components/SessionSummary';
 import type { Attempt, Mode } from '../storage/types';
 
 const PPQ_FAMILIES = [...new Set(PAST_QUESTIONS.flatMap((q) => q.families))];
@@ -40,7 +40,8 @@ export function Practice({ query }: { query: URLSearchParams }) {
   const [error, setError] = useState<string | null>(null);
   const [n, setN] = useState(1);
   // this visit's finished questions, for the running total and the summary
-  const [session, setSession] = useState<Attempt[]>([]);
+  const [finishedNow, setSession] = useState<Attempt[]>([]);
+  const session = useMemo(() => upToDate(finishedNow, attempts), [finishedNow, attempts]);
   const [summary, setSummary] = useState(false);
   useEffect(() => {
     setSession([]);
