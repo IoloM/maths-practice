@@ -661,6 +661,9 @@ axe on 13 views in light and dark) — all green.
 - **Work through everything**: time left in the chapter, a line when a chapter is finished, undo for a
   skip, full marks per chapter, and at the end one more go at each type without full marks.
 - A unit stays on the same line as its number, and a letter with its full stop.
+- The end of a page now scrolls clear of the phone menu (an older fault: the rule that left room for it was
+  overridden by a later one), and "Ready to work offline" goes by itself after 5 seconds so it can't sit over a
+  button. `tests/styles.test.ts` fails if a phone style is ever overridden like that again.
 - **Work through everything looks at what you've already done** (asked for 14 Dec): a question type you've had
   full marks on anywhere in the app, at any time, is left out and counts as done. One you've only dropped marks
   on still comes up. Starting again sets that aside (`since` in the saved run) and gives you every type.

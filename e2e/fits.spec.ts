@@ -31,3 +31,17 @@ for (const width of [320, 375])
       expect(await tooWide(page), path).toEqual([]);
     }
   });
+
+test('the end of a page scrolls clear of the menu, and the offline note goes by itself', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('phone-'), 'the menu is along the bottom on phones only');
+  await page.goto('./#/reference');
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.getByText('Ready to work offline.')).toHaveCount(0, { timeout: 15_000 });
+  const gap = await page.evaluate(async () => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((r) => setTimeout(r, 300));
+    const last = document.querySelector('main')!.lastElementChild!.getBoundingClientRect().bottom;
+    return document.querySelector('.tabbar')!.getBoundingClientRect().top - last;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+});

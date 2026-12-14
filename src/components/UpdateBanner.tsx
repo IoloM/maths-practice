@@ -33,6 +33,12 @@ export function UpdateBanner() {
     window.addEventListener('hashchange', onRoute);
     return () => window.removeEventListener('hashchange', onRoute);
   }, [needRefresh, updateServiceWorker]);
+  // nothing to decide, so it goes by itself rather than sit over the page
+  useEffect(() => {
+    if (!offlineReady) return;
+    const t = setTimeout(() => setOfflineReady(false), 5000);
+    return () => clearTimeout(t);
+  }, [offlineReady, setOfflineReady]);
   if (needRefresh)
     return (
       <div className="banner" role="status">

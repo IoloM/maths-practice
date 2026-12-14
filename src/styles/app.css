@@ -295,14 +295,23 @@ p {
     width: 22px;
     height: 22px;
   }
-  main.app-main {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
-  }
 }
 main.app-main {
   max-width: 1240px;
   margin: 0 auto;
   padding: 20px 16px 48px;
+}
+/* room to scroll the end of the page clear of a note, and on a phone of the menu */
+body:has(.banner) main.app-main {
+  padding-bottom: 150px;
+}
+@media (max-width: 720px) {
+  main.app-main {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  body:has(.banner) main.app-main {
+    padding-bottom: calc(220px + env(safe-area-inset-bottom));
+  }
 }
 .banner {
   /* floats over the page so it never shifts the layout when it appears after load */
