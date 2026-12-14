@@ -163,7 +163,7 @@ function Work({ a, results, members, meId, onChange }: { a: Assignment; results:
             const r = results.find((x) => x.userId === m.id);
             return (
               <li key={m.id} className="row-wrap" style={{ padding: '4px 0' }}>
-                <span style={{ flex: 1 }}>{m.name}</span>
+                <span className="grow">{m.name}</span>
                 <span className={r ? '' : 'muted'}>{r ? `${r.got}/${r.of} (${Math.round((100 * r.got) / r.of)}%)` : 'not yet'}</span>
               </li>
             );

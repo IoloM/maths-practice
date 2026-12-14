@@ -88,14 +88,14 @@ export function Topics() {
                   {n ? (
                     <a className="list-link" href={href('/practice', { s: s.ref })}>
                       <b style={{ minWidth: 56 }}>{s.ref}</b>
-                      <span style={{ flex: 1 }}>{s.title}</span>
+                      <span className="grow">{s.title}</span>
                       <span className="chip">{n}</span>
                       <RagBadge mastery={mastery(bySpec.get(s.ref) ?? [])} />
                     </a>
                   ) : (
                     <div className="list-link muted">
                       <b style={{ minWidth: 56 }}>{s.ref}</b>
-                      <span style={{ flex: 1 }}>{s.title}</span>
+                      <span className="grow">{s.title}</span>
                       <span className="chip">soon</span>
                     </div>
                   )}

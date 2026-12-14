@@ -154,7 +154,7 @@ export function Settings() {
           </label>
         </fieldset>
         <label className="row">
-          <span style={{ flex: 1 }}>Daily goal (questions a day)</span>
+          <span className="grow">Daily goal (questions a day)</span>
           <input type="number" inputMode="numeric" min={1} max={50} value={settings.dailyGoal} onChange={(e) => update({ dailyGoal: Math.max(1, Math.min(50, Math.round(Number(e.target.value) || 1))) })} style={{ width: '5em' }} />
         </label>
         <p className="muted small">Add your exam dates (from your school's exam timetable) for a countdown on the home page.</p>
@@ -163,7 +163,7 @@ export function Settings() {
           const days = v ? daysUntil(v) : null;
           return (
             <label className="row" key={p.id}>
-              <span style={{ flex: 1 }}>{p.label}</span>
+              <span className="grow">{p.label}</span>
               <input type="date" value={v} onChange={(e) => update({ examDates: { ...settings.examDates, [p.id]: e.target.value || undefined } })} />
               <span className="muted small" style={{ minWidth: '6.5em' }}>
                 {days === null ? '' : days > 0 ? `${days} days to go` : days === 0 ? 'today' : 'done'}

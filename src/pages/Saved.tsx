@@ -41,7 +41,7 @@ export function Saved() {
               return (
                 <li key={`${q.templateId}:${q.seed}`} className="learn-row">
                   <a className="list-link" href={href(`/q/${q.templateId}/${q.seed}`)}>
-                    <span style={{ flex: 1 }}>
+                    <span className="grow">
                       <b>{meta.title}</b>
                       <span className="small muted">
                         {' '}

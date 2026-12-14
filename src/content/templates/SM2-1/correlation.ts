@@ -14,16 +14,18 @@ interface Pair {
   y: string;
   pos: boolean;
   who: string;
+  /** what's sampled */
+  of: string;
 }
 const PAIRS: Pair[] = [
-  { x: 'the daily mean temperature', y: 'the number of ice creams sold', pos: true, who: 'A café owner' },
-  { x: 'the number of hours spent revising', y: 'the test mark', pos: true, who: 'A teacher' },
-  { x: 'the age of a car', y: 'its value', pos: false, who: 'A car dealer' },
-  { x: 'the engine size of a car', y: 'its fuel economy in miles per gallon', pos: false, who: 'A motoring journalist' },
-  { x: 'the daily total sunshine', y: 'the daily maximum temperature', pos: true, who: 'A meteorologist' },
-  { x: 'the altitude of a town', y: 'its mean January temperature', pos: false, who: 'A geographer' },
-  { x: 'the length of a fish', y: 'its mass', pos: true, who: 'A biologist' },
-  { x: 'the daily mean cloud cover', y: 'the daily total sunshine', pos: false, who: 'A student using the large data set' },
+  { x: 'the daily mean temperature', y: 'the number of ice creams sold', pos: true, who: 'A café owner', of: 'days' },
+  { x: 'the number of hours spent revising', y: 'the test mark', pos: true, who: 'A teacher', of: 'students' },
+  { x: 'the age of a car', y: 'its value', pos: false, who: 'A car dealer', of: 'cars' },
+  { x: 'the engine size of a car', y: 'its fuel economy in miles per gallon', pos: false, who: 'A motoring journalist', of: 'cars' },
+  { x: 'the daily total sunshine', y: 'the daily maximum temperature', pos: true, who: 'A meteorologist', of: 'days' },
+  { x: 'the altitude of a town', y: 'its mean January temperature', pos: false, who: 'A geographer', of: 'towns' },
+  { x: 'the length of a fish', y: 'its mass', pos: true, who: 'A biologist', of: 'fish' },
+  { x: 'the daily mean cloud cover', y: 'the daily total sunshine', pos: false, who: 'A student using the large data set', of: 'days' },
 ];
 
 /** Null density of r for sample size n (independent check of critical values). */
@@ -79,7 +81,7 @@ function pmccTest(id: string, tail: 'one' | 'two'): Template {
       const h1Tex = h1 === '!=' ? '\\neq' : h1;
       const wrongCv = pmccCritical(n, tail === 'one' ? alpha / 2 : alpha);
       return {
-        stem: md`${pr.who} records ${pr.x} and ${pr.y} for a random sample of $${n}$ days or items. The product moment correlation coefficient is $r = ${fmtNum(rv)}$.`,
+        stem: md`${pr.who} records ${pr.x} and ${pr.y} for a random sample of $${n}$ ${pr.of}. The product moment correlation coefficient is $r = ${fmtNum(rv)}$.`,
         parts: [
           part({
             marks: 4,

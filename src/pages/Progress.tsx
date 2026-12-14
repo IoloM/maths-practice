@@ -134,7 +134,7 @@ function RealPapers({ results }: { results: PaperResults }) {
             {papers.map(({ id, s, p }) => (
               <li key={id}>
                 <a className="list-link" href={href('/past-papers', { p: id })}>
-                  <span style={{ flex: 1 }}>
+                  <span className="grow">
                     {p!.series} · {PAPER_TITLES[p!.paper]}
                   </span>
                   {s.complete ? (
@@ -162,7 +162,7 @@ function RealPapers({ results }: { results: PaperResults }) {
                 {losses.map((l) => (
                   <li key={l.family}>
                     <a className="list-link" href={href('/practice', { t: (FAMILY_IDS.get(l.family) ?? []).join(',') })}>
-                      <span style={{ flex: 1 }}>{FAMILY_TITLE.get(l.family) ?? l.family}</span>
+                      <span className="grow">{FAMILY_TITLE.get(l.family) ?? l.family}</span>
                       <span className="chip">
                         lost {Math.round(l.lost)} of {Math.round(l.of)} marks
                       </span>
@@ -288,7 +288,7 @@ export function Progress() {
                 <span className="chip">
                   {c.book} ch {c.n}
                 </span>
-                <span style={{ flex: 1 }}>{c.title}</span>
+                <span className="grow">{c.title}</span>
                 <span className="muted small">{byCh.get(c.ref)!.length} attempts</span>
                 <RagBadge mastery={mastery(byCh.get(c.ref)!)} />
               </a>
@@ -339,7 +339,7 @@ export function Progress() {
           {errors.map((e) => (
             <li key={`${e.templateId}|${e.errorId}`}>
               <a className="list-link" href={href('/practice', { t: e.templateId })}>
-                <span style={{ flex: 1 }}>
+                <span className="grow">
                   {humanise(e.errorId)}
                   <span className="muted small"> · {ENTRY_BY_ID.get(e.templateId)?.title ?? e.templateId}</span>
                 </span>
@@ -361,7 +361,7 @@ export function Progress() {
             return (
               <li key={s.id}>
                 <a className="list-link" href={href(`/set/${s.id}`)}>
-                  <span style={{ flex: 1 }}>
+                  <span className="grow">
                     {s.title}
                     <span className="muted small"> · {new Date(s.finishedAt ?? s.createdAt).toLocaleDateString()}</span>
                   </span>
@@ -387,7 +387,7 @@ export function Progress() {
           {recent.map((a) => (
             <li key={a.id}>
               <a className="list-link" href={questionHref(a.templateId, a.seed)}>
-                <span style={{ flex: 1 }}>
+                <span className="grow">
                   {questionTitle(a.templateId)}
                   <span className="muted small">
                     {' '}

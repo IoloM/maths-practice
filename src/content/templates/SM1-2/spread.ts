@@ -17,14 +17,16 @@ interface DataCtx {
   centre: [number, number];
   spread: [number, number];
   dp: number;
+  /** what's sampled */
+  of: string;
 }
 const DATA: DataCtx[] = [
-  { what: 'the daily total rainfall, in mm, at a weather station', sym: 'r', unit: 'mm', centre: [1, 6], spread: [0.8, 3], dp: 1 },
-  { what: 'the daily maximum gust, in knots, at Leuchars', sym: 'g', unit: 'knots', centre: [18, 35], spread: [4, 9], dp: 0 },
-  { what: 'the daily mean temperature, in °C, at Camborne', sym: 't', unit: '°C', centre: [12, 18], spread: [1.2, 3.5], dp: 1 },
-  { what: 'the time, in minutes, students spend on homework', sym: 'h', unit: 'minutes', centre: [40, 90], spread: [8, 25], dp: 0 },
-  { what: 'the mass, in kg, of a sample of suitcases', sym: 'm', unit: 'kg', centre: [14, 22], spread: [2, 5], dp: 1 },
-  { what: 'the length, in cm, of a sample of leaves', sym: 'l', unit: 'cm', centre: [5, 12], spread: [0.6, 2.5], dp: 1 },
+  { what: 'the daily total rainfall, in mm, at a weather station', sym: 'r', unit: 'mm', centre: [1, 6], spread: [0.8, 3], dp: 1, of: 'days' },
+  { what: 'the daily maximum gust, in knots, at Leuchars', sym: 'g', unit: 'knots', centre: [18, 35], spread: [4, 9], dp: 0, of: 'days' },
+  { what: 'the daily mean temperature, in °C, at Camborne', sym: 't', unit: '°C', centre: [12, 18], spread: [1.2, 3.5], dp: 1, of: 'days' },
+  { what: 'the time, in minutes, a student spends on homework', sym: 'h', unit: 'minutes', centre: [40, 90], spread: [8, 25], dp: 0, of: 'students' },
+  { what: 'the mass, in kg, of a suitcase', sym: 'm', unit: 'kg', centre: [14, 22], spread: [2, 5], dp: 1, of: 'suitcases' },
+  { what: 'the length, in cm, of a leaf', sym: 'l', unit: 'cm', centre: [5, 12], spread: [0.6, 2.5], dp: 1, of: 'leaves' },
 ];
 
 function sample(r: Rng, n: number) {
@@ -62,7 +64,7 @@ const summary = defineTemplate({
     const M = S3(mean, { unit: c.unit === '°C' ? '^{\\circ}\\text{C}' : `\\text{${c.unit}}` });
     const SD = S3(sd, { alts: [sdSample] });
     return {
-      stem: md`The random variable $${c.sym}$ represents ${c.what}. For a sample of $${n}$ days or items: $\sum ${c.sym} = ${fmtNum(Sx)}$ and $\sum ${powTex(c.sym, 2)} = ${fmtNum(Sxx)}$.`,
+      stem: md`The random variable $${c.sym}$ represents ${c.what}. For a sample of $${n}$ ${c.of}: $\sum ${c.sym} = ${fmtNum(Sx)}$ and $\sum ${powTex(c.sym, 2)} = ${fmtNum(Sxx)}$.`,
       parts: [
         part({ label: 'a', marks: 1, prompt: md`Find the mean of $${c.sym}$.`, answer: M, scheme: [B1(md`$\bar{${c.sym}} = ${fmtSF(mean, 4)}$`)], hints: ['Mean = Σx ÷ n.', md`$\bar{${c.sym}} = \dfrac{${fmtNum(Sx)}}{${n}}$`, 'Give your answer to 3 significant figures.'], solution: [md`$\bar{${c.sym}} = \dfrac{${fmtNum(Sx)}}{${n}} = ${answerTex(M)}$`] }),
         part({

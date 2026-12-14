@@ -22,10 +22,11 @@ export function circleSvg(a: number, b: number, rad: number, extra: { x: number;
   return plot({
     x: [Math.min(a - rad, 0) - 1.5, Math.max(a + rad, 0) + 1.5],
     y: [Math.min(b - rad, 0) - 1.5, Math.max(b + rad, 0) + 1.5],
+    equal: true,
     w: 300,
     h: 300,
     curves: [{ para: { x: (t) => a + rad * Math.cos(t), y: (t) => b + rad * Math.sin(t), t: [0, 2 * Math.PI] }, label: 'C', labelAt: 0.6 }],
-    points: [{ x: a, y: b, label: 'C', dot: true, dy: 14 }, ...extra],
+    points: [{ x: a, y: b, dot: true }, ...extra],
   });
 }
 

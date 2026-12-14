@@ -5,6 +5,7 @@ import { answerTex, canonicalResponse, markPart, schemeTotal } from '../marking/
 import type { FtValue } from '../marking/types';
 import type { Instance, Template } from './types';
 import { arithmeticIssues, checkSchemeReading, negativePowerIssues } from './arithmetic';
+import { notationIssues, tidyInstance } from './notation';
 
 /** All $…$ and $$…$$ segments in a Markdown-lite string. */
 export function mathSegments(src: string): string[] {
@@ -36,7 +37,7 @@ const norm = (s: string) => s.replace(/\s+/g, '').replace(/\\left|\\right/g, '')
 
 export function generateInstance(t: Template, seed: number): Instance {
   const g = withRetries(`${t.id}:${seed}`, (r) => t.generate(r));
-  return { templateId: t.id, seed, ...g };
+  return { templateId: t.id, seed, ...tidyInstance(g) };
 }
 
 export function validateInstance(t: Template, inst: Instance, opts: { katex?: boolean } = {}): string[] {
@@ -112,6 +113,7 @@ export function validateInstance(t: Template, inst: Instance, opts: { katex?: bo
         for (const i of arithmeticIssues(seg)) if (i.kind !== 'shown') p(`a sum ${i.message} in "${s.slice(0, 80)}"`);
         for (const m of negativePowerIssues(seg)) p(`${m} in "${s.slice(0, 80)}"`);
       }
+    for (const seg of mathSegments(s)) for (const m of notationIssues(seg)) p(m);
   }
   // a mark scheme step that, read with the next line, looks like a false sum (M1 P(A∩B) = 0.8 × 0.1, A1 0.82)
   if (!/error/.test(t.id)) for (const part of inst.parts) for (const m of checkSchemeReading(part.scheme)) p(`part (${part.label || '-'}) mark scheme: ${m}`);

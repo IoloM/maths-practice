@@ -344,6 +344,9 @@ const partsLn = defineTemplate({
     const U = r.pick(['e', '2', '3', '4'] as const);
     const kc = r.pick([1, 2, 3, 4, 6]);
     const n1 = n + 1;
+    // the integral of x^n: just x when n = 0
+    const vTex = n === 0 ? 'x' : `\\frac{x^{${n1}}}{${n1}}`;
+    const restTex = n === 0 ? 'x' : `\\frac{x^{${n1}}}{${n1 * n1}}`;
     const xPow = n === 0 ? '' : n === 1 ? 'x' : `x^{${n}}`;
     const fTex = `${kc === 1 ? '' : kc}${xPow}\\ln x`;
     let valTex: string;
@@ -365,15 +368,15 @@ const partsLn = defineTemplate({
           answer: A,
           scheme: [
             M1(md`Parts with $u = \ln x$, $\frac{\mathrm{d}v}{\mathrm{d}x} = ${xPow || '1'}$`),
-            A1(md`$\frac{x^{${n1}}}{${n1}}\ln x - \int \frac{x^{${n1}}}{${n1}} \cdot \frac{1}{x}\,\mathrm{d}x$`),
+            A1(md`$${vTex}\ln x - \int ${vTex} \cdot \frac{1}{x}\,\mathrm{d}x$`),
             dM1('Integrates the second term'),
-            A1(md`$\left[\frac{x^{${n1}}}{${n1}}\ln x - \frac{x^{${n1}}}{${n1 * n1}}\right]$`),
+            A1(md`$\left[${vTex}\ln x - ${restTex}\right]$`),
             dM1('Substitutes the limits'),
             A1(md`$${answerTex(A)}$`),
           ],
-          hints: ['Choose u = ln x — you can differentiate ln x easily but not integrate it.', md`Then $\frac{\mathrm{d}v}{\mathrm{d}x} = ${xPow || '1'}$, so $v = \frac{x^{${n1}}}{${n1}}$.`, md`$\int v\frac{\mathrm{d}u}{\mathrm{d}x}\,\mathrm{d}x = \int \frac{x^{${n}}}{${n1}}\,\mathrm{d}x$.`],
+          hints: ['Choose u = ln x — you can differentiate ln x easily but not integrate it.', md`Then $\frac{\mathrm{d}v}{\mathrm{d}x} = ${xPow || '1'}$, so $v = ${vTex}$.`, md`$\int v\frac{\mathrm{d}u}{\mathrm{d}x}\,\mathrm{d}x = \int ${n === 0 ? '1' : `\\frac{${xPow}}{${n1}}`}\,\mathrm{d}x$.`],
           errors: [err('decimal', ans.num(evaluate(ex(valTex)), { sf: 3 }), 'Give the exact value.', 5)],
-          solution: [md`$\displaystyle\int ${fTex}${dx} = \frac{x^{${n1}}}{${n1}}\ln x - \frac{x^{${n1}}}{${n1 * n1}}$`, md`Evaluating from $1$ to $${upTex}$ (note $\ln 1 = 0$${U === 'e' ? ', $\\ln \\mathrm{e} = 1$' : ''}): $${answerTex(A)}$`],
+          solution: [md`$\displaystyle\int ${fTex}${dx} = ${vTex}\ln x - ${restTex}$`, md`Evaluating from $1$ to $${upTex}$ (note $\ln 1 = 0$${U === 'e' ? ', $\\ln \\mathrm{e} = 1$' : ''}): $${answerTex(A)}$`],
         }),
       ],
       params: { fTex, b: U === 'e' ? Math.E : Number(U) },

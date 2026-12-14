@@ -7,7 +7,7 @@ import type { ExactSpec, ListSpec, NumericSpec } from '../../../engine/marking/t
 import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, table } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
-import { boxPlotSvg, histogramSvg } from '../shared/statsDiagrams';
+import { boxPlotSvg, histogramScale, histogramSvg } from '../shared/statsDiagrams';
 
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 const S3 = (v: number) => ans.num(v, { sf: 3 });
@@ -96,6 +96,17 @@ const fdTemplate = defineTemplate({
   },
 });
 
+/** The same histogram with every bar ending on a line of its graph paper, so its height can be read exactly. */
+function readable(h: ReturnType<typeof makeHist>) {
+  const scale = histogramScale(h.fd);
+  const onLine = (f: number, w: number) => Math.abs(f / w / scale.minor - Math.round(f / w / scale.minor)) < 1e-6;
+  const fs = h.fs.map((f, i) => {
+    for (let d = 0; d <= f + 1000; d++) for (const g of [f - d, f + d]) if (g >= 1 && onLine(g, h.widths[i])) return g;
+    return f;
+  });
+  return { ...h, fs, fd: fs.map((f, i) => f / h.widths[i]), scale };
+}
+
 const readHist = defineTemplate({
   id: 'sm1.3.histogram-read',
   family: 'sm1.3.histograms',
@@ -111,7 +122,7 @@ const readHist = defineTemplate({
   commands: ['Find'],
   tags: ['histogram', 'area = frequency', 'diagram'],
   generate(r) {
-    const h = makeHist(r);
+    const h = readable(makeHist(r));
     r.require(h.fs.every((f) => f >= 1) && new Set(h.widths).size > 1);
     const i = r.int(0, h.fs.length - 1);
     const total = sum(h.fs);
@@ -119,7 +130,7 @@ const readHist = defineTemplate({
     const Tt = ans.exact(num(total));
     return {
       stem: md`The histogram shows ${h.c.what}.`,
-      diagram: { svg: histogramSvg(h.bounds, h.fd, { xLabel: h.c.unit }), alt: `Histogram with classes ${h.bounds.map(fmtNum).join(', ')} and frequency densities ${h.fd.map((x) => fmtNum(x)).join(', ')}.` },
+      diagram: { svg: histogramSvg(h.bounds, h.fd, { xLabel: h.c.unit, scale: h.scale }), alt: `Histogram with classes ${h.bounds.map(fmtNum).join(', ')} and frequency densities ${h.fd.map((x) => fmtNum(x)).join(', ')}.` },
       parts: [
         part({ label: 'a', marks: 2, prompt: md`Find the number of values in the class $${fmtNum(h.bounds[i])} \leqslant ${h.v} < ${fmtNum(h.bounds[i + 1])}$.`, answer: Fi, scheme: [M1('Frequency = frequency density × class width'), A1(md`$${h.fs[i]}$`)], hints: ['In a histogram, area represents frequency.', 'Frequency = frequency density × class width.', md`Read the height of the bar and multiply by $${h.widths[i]}$.`], errors: [err('height-only', ans.num(h.fd[i], { sf: 3 }), 'That is the frequency density (the bar height). Multiply by the class width.')], solution: [md`Frequency $= ${fmtNum(h.fd[i])} \times ${h.widths[i]} = ${answerTex(Fi)}$`] }),
         part({ label: 'b', marks: 2, prompt: 'Find the total number of values represented by the histogram.', answer: Tt, scheme: [M1('Adds area of all bars'), A1(md`$${total}$`)], hints: ['Find the frequency for every bar.', 'Each frequency is FD × width.', 'Add them up.'], errors: [err('sum-heights', ans.num(sum(h.fd), { sf: 3 }), 'Add the areas (frequencies), not the heights.')], solution: [md`Frequencies: $${h.fs.join(', ')}$; total $= ${answerTex(Tt)}$`] }),
@@ -371,7 +382,7 @@ const boxCompare = defineTemplate({
       ['Group A', 'Group B'],
       ['Year 12', 'Year 13'],
     ]);
-    const what = names[0] === 'Camborne' ? 'daily mean temperature (°C × 2)' : 'test score';
+    const what = names[0] === 'Camborne' ? 'Daily maximum gust (knots)' : 'Test scores';
     const IQ = ans.exact(num(A[3] - A[1]));
     const higherMed = A[2] > B[2] ? names[0] : names[1];
     const moreSpread = A[3] - A[1] > B[3] - B[1] ? names[0] : names[1];
@@ -381,7 +392,7 @@ const boxCompare = defineTemplate({
     const lo = Math.min(A[0], B[0]) - 3,
       hi = Math.max(A[4], B[4]) + 3;
     return {
-      stem: md`The box plots summarise the ${what} for ${names[0]} and ${names[1]}.`,
+      stem: md`The box plots summarise the ${what.charAt(0).toLowerCase() + what.slice(1)} for ${names[0]} and ${names[1]}.`,
       diagram: { svg: boxPlotSvg([{ label: names[0], five: A }, { label: names[1], five: B }], [lo, hi], what), alt: `Box plots: ${names[0]} min ${A[0]}, Q1 ${A[1]}, median ${A[2]}, Q3 ${A[3]}, max ${A[4]}; ${names[1]} min ${B[0]}, Q1 ${B[1]}, median ${B[2]}, Q3 ${B[3]}, max ${B[4]}.` },
       parts: [
         part({ label: 'a', marks: 2, prompt: md`Find the interquartile range for ${names[0]}.`, answer: IQ, scheme: [M1('Q₃ − Q₁ read from the diagram'), A1(md`$${A[3] - A[1]}$`)], hints: ['The box spans from Q₁ to Q₃.', 'IQR = Q₃ − Q₁.', md`$${A[3]} - ${A[1]}$`], errors: [err('range', ans.exact(num(A[4] - A[0])), 'That is the range. The IQR is the width of the box.')], solution: [md`IQR $= ${A[3]} - ${A[1]} = ${answerTex(IQ)}$`] }),

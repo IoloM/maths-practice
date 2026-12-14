@@ -280,7 +280,7 @@ const combined = defineTemplate({
     const set = right ? [iv(num(c), num(q), false, false)] : [iv(num(p), num(c), false, false)];
     const I = ans.interval(set, 'x', { setNotation: true });
     const a = r.pick([2, 3]);
-    const lin = right ? `${a}x - ${a * c} > 0` : `${a * c} - ${a}x > 0`;
+    const lin = right ? `${sumTex([[a, 'x'], [-a * c, '']])} > 0` : c === 0 ? `-${a}x > 0` : `${a * c} - ${a}x > 0`;
     const qTex = sumTex([[1, 'x^{2}'], [-(p + q), 'x'], [p * q, '']]);
     return {
       parts: [

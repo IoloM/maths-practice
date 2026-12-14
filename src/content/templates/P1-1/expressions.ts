@@ -239,7 +239,7 @@ const simplifySurds = defineTemplate({
           prompt: md`Simplify $${tex}$, giving your answer in the form $k\sqrt{${c}}$.`,
           answer: A,
           scheme: [M1(md`Writes each surd as a multiple of $\sqrt{${c}}$`), A1(md`$${answerTex(A)}$`)],
-          hints: [md`Look for square factors: each number is a square times $${c}$.`, md`$\sqrt{ab} = \sqrt{a}\sqrt{b}$`, md`$\sqrt{${parts[0]}} = ${ks[0]}\sqrt{${c}}$`],
+          hints: [md`Look for square factors: each number is a square times $${c}$.`, md`$\sqrt{ab} = \sqrt{a}\sqrt{b}$`, ks[0] === 1 ? md`$\sqrt{${parts[0]}}$ is already in its simplest form. Simplify the next one.` : md`$\sqrt{${parts[0]}} = ${ks[0]}\sqrt{${c}}$`],
           solution: [md`$${parts.map((_p, i) => `${i === 0 ? '' : signs[i] < 0 ? ' - ' : ' + '}${ks[i] === 1 ? '' : ks[i]}\\sqrt{${c}}`).join('')} = ${answerTex(A)}$`],
         }),
       ],

@@ -49,7 +49,7 @@ export function QuestionPage({ id, seed }: { id: string; seed: number }) {
             {history.slice(0, 20).map((a) => (
               <li key={a.id}>
                 <a className="list-link" href={href(`/q/${a.templateId}/${a.seed}`)}>
-                  <span style={{ flex: 1 }}>
+                  <span className="grow">
                     {new Date(a.finishedAt).toLocaleString()}
                     <span className="muted small">
                       {' '}

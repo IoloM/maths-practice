@@ -191,7 +191,7 @@ function Path({ chapter }: { chapter: string }) {
         {entries.slice(0, 8).map((e) => (
           <li key={e.id}>
             <a className="list-link" href={href('/practice', { t: e.id })}>
-              <span style={{ flex: 1 }}>{e.title}</span>
+              <span className="grow">{e.title}</span>
               <Difficulty d={e.difficulty} />
               <RagBadge mastery={mastery(byT.get(e.id) ?? [])} />
             </a>
@@ -219,7 +219,7 @@ function Path({ chapter }: { chapter: string }) {
                   <span className="chip">
                     {pp?.PAST_PAPER_BY_ID.get(q.paper)?.series} {pp?.PAPER_TITLES[pp.PAST_PAPER_BY_ID.get(q.paper)?.paper ?? '1'].split(':')[0]}
                   </span>
-                  <span style={{ flex: 1 }}>
+                  <span className="grow">
                     Q{q.q}: {q.topic}
                   </span>
                   <span className="chip">{q.marks} marks</span>
@@ -463,7 +463,7 @@ function TopicList({ chapters, empty }: { chapters: string[]; empty: string }) {
         return (
           <li key={c} className="learn-row">
             <a className="list-link" href={href(`/learn/${c}`)}>
-              <span style={{ flex: 1 }}>
+              <span className="grow">
                 <b>{ch?.title ?? c}</b>
                 <span className="small muted">
                   {' '}
@@ -501,7 +501,7 @@ function Checkins({ marks }: { marks: TopicMarks }) {
       <ul className="list">
         {due.map((c) => (
           <li key={c} className="learn-row">
-            <span style={{ flex: 1 }}>
+            <span className="grow">
               <b>{title(c)}</b> <span className="small muted">· check-in {(marks[c].checks?.length ?? 0) + 1} of {CHECK_GAPS.length}, due now</span>
             </span>
             <a className="btn btn-small btn-primary" href={href(`/checkin/${c}`)}>
@@ -511,7 +511,7 @@ function Checkins({ marks }: { marks: TopicMarks }) {
         ))}
         {later.map(([c, t]) => (
           <li key={c} className="learn-row">
-            <span style={{ flex: 1 }}>
+            <span className="grow">
               {title(c)} <span className="small muted">· check-in {(marks[c].checks?.length ?? 0) + 1} of {CHECK_GAPS.length} on {when(t!)}</span>
             </span>
           </li>
@@ -596,7 +596,7 @@ export function Learn() {
             {suggest.map(({ c, m }) => (
               <li key={c} className="learn-row">
                 <a className="list-link" href={href(`/learn/${c}`)}>
-                  <span style={{ flex: 1 }}>{CHAPTER_BY_REF.get(c as never)?.title ?? c}</span>
+                  <span className="grow">{CHAPTER_BY_REF.get(c as never)?.title ?? c}</span>
                   <span className="small muted">{Math.round(100 * m)}%</span>
                 </a>
                 <button className="btn btn-small" onClick={() => void setFlag(c, 'help')}>
@@ -617,7 +617,7 @@ export function Learn() {
               <li key={c.ref}>
                 <a className="list-link" href={href(`/learn/${c.ref}`)}>
                   <span className="chip">{c.n}</span>
-                  <span style={{ flex: 1 }}>{c.title}</span>
+                  <span className="grow">{c.title}</span>
                   <FlagChip flag={marks[c.ref]?.flag} />
                   <span className="small muted">{watchedCount(c.ref, marks[c.ref]) ? `${watchedCount(c.ref, marks[c.ref])}/${videoCount(c.ref)} watched` : `${videoCount(c.ref)} videos`}</span>
                 </a>

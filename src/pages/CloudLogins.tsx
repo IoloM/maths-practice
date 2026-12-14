@@ -490,7 +490,7 @@ function AddMany({ taken, onAdded, onClose }: { taken: string[]; onAdded: () => 
           <ul className="list small">
             {made.map((m) => (
               <li key={m.username} className="row-wrap work-line">
-                <span style={{ flex: 1 }}>
+                <span className="grow">
                   <b>{m.name}</b> · {m.username}
                 </span>
                 <button className="btn btn-small" onClick={() => void sendText(slipText(m.name, m.username), 'Maths Practice login')}>
@@ -1011,7 +1011,7 @@ function WorkPanel({ name, work }: { name: string; work?: ActivitySummary }) {
           <ul className="list small">
             {weak.map((c) => (
               <li key={c.chapter} className="row-wrap work-line">
-                <span style={{ flex: 1 }}>{c.title}</span>
+                <span className="grow">{c.title}</span>
                 <span className="chip">{c.pct}%</span>
                 <span className="muted">{c.questions} questions</span>
               </li>
@@ -1025,7 +1025,7 @@ function WorkPanel({ name, work }: { name: string; work?: ActivitySummary }) {
           <ul className="list small">
             {work.recent.slice(0, 12).map((r, i) => (
               <li key={i} className="row-wrap work-line">
-                <span style={{ flex: 1 }}>{r.title}</span>
+                <span className="grow">{r.title}</span>
                 <span className={`chip ${r.scored === r.marks ? 'chip-accent' : ''}`}>
                   {r.scored}/{r.marks}
                 </span>
@@ -1041,7 +1041,7 @@ function WorkPanel({ name, work }: { name: string; work?: ActivitySummary }) {
           <ul className="list small">
             {work.papers.map((p) => (
               <li key={p.id} className="row-wrap work-line">
-                <span style={{ flex: 1 }}>{paperName(p.id)}</span>
+                <span className="grow">{paperName(p.id)}</span>
                 <span className="chip">{p.complete ? `${p.got}/${p.max}` : `${p.got}/${p.of} so far`}</span>
                 <span className="muted">{p.done ?? ago(p.at)}</span>
               </li>
@@ -1055,7 +1055,7 @@ function WorkPanel({ name, work }: { name: string; work?: ActivitySummary }) {
           <ul className="list small">
             {work.sets.map((x, i) => (
               <li key={i} className="row-wrap work-line">
-                <span style={{ flex: 1 }}>{x.title}</span>
+                <span className="grow">{x.title}</span>
                 <span className="chip">
                   {x.got}/{x.of} ({pct(x.got, x.of)})
                 </span>
@@ -1084,7 +1084,7 @@ function ActivityFeed({ members, work }: { members: Member[]; work: Map<string, 
           {items.map((r, i) => (
             <li key={i} className="row-wrap work-line">
               <b style={{ minWidth: '6em' }}>{r.name}</b>
-              <span style={{ flex: 1 }}>{r.title}</span>
+              <span className="grow">{r.title}</span>
               <span className={`chip ${r.scored === r.marks ? 'chip-accent' : ''}`}>
                 {r.scored}/{r.marks}
               </span>

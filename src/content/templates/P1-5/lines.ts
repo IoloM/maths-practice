@@ -2,10 +2,9 @@
 import { Q, surdSimplify } from '../../../engine/core/rational';
 import { evaluate, num, sym } from '../../../engine/core/expr';
 import { expect, expectClose } from '../../../engine/core/numeric';
-import { fmtNum } from '../../../engine/core/format';
 import { answerTex } from '../../../engine/marking/mark';
 import type { CoordSpec, EquationSpec, ExactSpec, NumericSpec } from '../../../engine/marking/types';
-import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
+import { A1, B1, M1, dM1, ans, defineTemplate, err, exactTex, md, part } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
 
@@ -146,7 +145,7 @@ const triangleArea = defineTemplate({
       stem: md`The line $l_1$ has equation $y = ${sumTex([[Q.from(m1), 'x'], [c1, '']])}$ and the line $l_2$ has equation $y = ${sumTex([[Q.from(m2), 'x'], [c2, '']])}$.`,
       parts: [
         part({ label: 'a', marks: 3, prompt: md`Find the coordinates of the point $P$ where $l_1$ and $l_2$ intersect.`, answer: P, scheme: [M1('Equates the two expressions for y'), A1(md`$x = ${px}$`), A1(md`$${answerTex(P)}$`)], hints: ['At the intersection both equations hold.', 'Set the right-hand sides equal and solve for x.', 'Substitute back to find y.'], solution: [md`$${sumTex([[Q.from(m1), 'x'], [c1, '']])} = ${sumTex([[Q.from(m2), 'x'], [c2, '']])} \Rightarrow x = ${px}$, $y = ${py}$`, md`$P = ${answerTex(P)}$`] }),
-        part({ label: 'b', marks: 3, prompt: md`The lines meet the $x$-axis at $A$ and $B$. Find the area of triangle $APB$.`, answer: Ar, scheme: [M1('Finds where each line meets y = 0'), A1(md`$A(${fmtNum(A)}, 0)$, $B(${fmtNum(B)}, 0)$`), A1(md`Area $= ${answerTex(Ar)}$`)], hints: ['Set y = 0 in each equation.', 'The base is the distance AB; the height is the y-coordinate of P.', 'Area = ½ × base × height.'], solution: [md`$A = (${fmtNum(A)}, 0)$, $B = (${fmtNum(B)}, 0)$; base $= ${fmtNum(base)}$, height $= ${py}$`, md`Area $= \frac{1}{2} \times ${fmtNum(base)} \times ${py} = ${answerTex(Ar)}$`] }),
+        part({ label: 'b', marks: 3, prompt: md`The lines meet the $x$-axis at $A$ and $B$. Find the area of triangle $APB$.`, answer: Ar, scheme: [M1('Finds where each line meets y = 0'), A1(md`$A(${exactTex(A)}, 0)$, $B(${exactTex(B)}, 0)$`), A1(md`Area $= ${answerTex(Ar)}$`)], hints: ['Set y = 0 in each equation.', 'The base is the distance AB; the height is the y-coordinate of P.', 'Area = ½ × base × height.'], solution: [md`$A = (${exactTex(A)}, 0)$, $B = (${exactTex(B)}, 0)$; base $= ${exactTex(base)}$, height $= ${py}$`, md`Area $= \frac{1}{2} \times ${exactTex(base)} \times ${py} = ${answerTex(Ar)}$`] }),
       ],
       params: { m1, m2, px, py },
     };

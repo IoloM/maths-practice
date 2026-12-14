@@ -264,9 +264,6 @@ p {
   display: none;
 }
 @media (max-width: 720px) {
-  .banner {
-    bottom: calc(68px + env(safe-area-inset-bottom));
-  }
   .tabbar {
     display: flex;
     position: fixed;
@@ -330,6 +327,12 @@ main.app-main {
   margin: 0;
   flex: 1 1 240px;
 }
+/* clear of the menu along the bottom */
+@media (max-width: 720px) {
+  .banner {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}
 
 /* ---------- controls ---------- */
 .btn {
@@ -349,8 +352,16 @@ main.app-main {
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  white-space: nowrap;
   touch-action: manipulation;
+  /* as wide as its words, and never wider than its box: then the words wrap */
+  flex-shrink: 0;
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.3;
+}
+td .btn,
+th .btn {
+  white-space: nowrap;
 }
 .btn:hover {
   background: var(--surface-2);
@@ -441,6 +452,8 @@ textarea {
 }
 select {
   padding-right: 28px;
+  min-width: 0;
+  max-width: 100%;
 }
 textarea {
   width: 100%;
@@ -581,8 +594,16 @@ a.tile:hover {
   flex-wrap: wrap;
   align-items: center;
 }
+label.row {
+  min-width: 0;
+  max-width: 100%;
+}
 .spacer {
   flex: 1;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
 }
 .page-head {
   display: flex;
@@ -614,6 +635,7 @@ a.tile:hover {
   gap: 6px;
   font-weight: 600;
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 .rag::before {
   content: '';
@@ -666,6 +688,41 @@ a.tile:hover {
   align-items: center;
   margin-bottom: 10px;
 }
+.q-meta .chip {
+  white-space: normal;
+  max-width: 100%;
+  border-radius: 14px;
+}
+.q-tools {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.q-tools .btn[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* on a phone the question comes first: its tools are one row, all but the booklet as icons */
+@media (max-width: 600px) {
+  .q-tools {
+    flex-basis: 100%;
+    margin: 0 -4px;
+    justify-content: space-between;
+  }
+  .q-tools .btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .q-tools .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .paper {
   background: var(--paper);
   border: 1px solid var(--border);
@@ -696,6 +753,9 @@ a.tile:hover {
 }
 .stem-body > :last-child {
   margin-bottom: 0;
+}
+.nobr {
+  white-space: nowrap;
 }
 .paper p {
   margin: 0 0 0.6em;
@@ -742,6 +802,14 @@ a.tile:hover {
 .dg-dash {
   stroke-dasharray: 5 4;
 }
+.dg-grid {
+  stroke: currentColor;
+  stroke-width: 0.6;
+  opacity: 0.16;
+}
+.dg-grid.dg-major {
+  opacity: 0.42;
+}
 .dg-shade {
   fill: var(--shade);
   stroke: none;
@@ -774,6 +842,9 @@ a.tile:hover {
   gap: 10px;
   align-items: baseline;
 }
+.q-part-head .q-num {
+  margin-right: 0;
+}
 .q-part-label {
   font-weight: 700;
   min-width: 1.8em;
@@ -802,6 +873,11 @@ a.tile:hover {
 }
 .katex {
   font-size: 1.05em;
+}
+@media (max-width: 340px) {
+  .katex {
+    font-size: 0.95em;
+  }
 }
 /* tables in questions and notes: a ruled grid, its labels shaded; on a phone a wide one turns upright
    (lib/fit-tables.ts) or scrolls sideways with its far edge faded */
@@ -900,14 +976,6 @@ a.tile:hover {
   border-radius: var(--radius);
   padding: 10px;
 }
-@media (max-width: 720px) {
-  .answer.sticky {
-    position: sticky;
-    bottom: calc(64px + env(safe-area-inset-bottom));
-    z-index: 5;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
-  }
-}
 .answer-row {
   display: flex;
   gap: 8px;
@@ -948,6 +1016,14 @@ math-field:focus-within {
 math-field::part(menu-toggle) {
   display: none;
 }
+/* MathLive makes its keyboard button 60px on a touch screen, and the empty box grows to fit it */
+math-field::part(virtual-keyboard-toggle) {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
 .text-answer {
   flex: 1 1 auto;
   min-width: 0;
@@ -959,7 +1035,8 @@ math-field::part(menu-toggle) {
   gap: 4px;
   font-family: var(--serif);
   font-size: 1.3rem;
-  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .coord > * {
   flex: 1 1 90px;
@@ -982,8 +1059,10 @@ math-field::part(menu-toggle) {
 .hyp-grid {
   display: grid;
   gap: 8px;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
+  flex: 1 1 100%;
+  min-width: 0;
 }
 .hyp-grid .hyp-line {
   display: flex;
@@ -991,11 +1070,31 @@ math-field::part(menu-toggle) {
   align-items: center;
   flex-wrap: wrap;
 }
+.hyp-line .text-answer {
+  flex: 1 1 80px;
+  width: 80px;
+}
+@media (max-width: 600px) {
+  .hyp-grid > .hyp-wide {
+    grid-column: 1 / -1;
+  }
+  .hyp-grid > span.hyp-wide {
+    margin-top: 4px;
+    font-weight: 600;
+  }
+}
 .choice-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
   flex: 1;
+  min-width: 0;
+}
+/* an option that's one long piece of maths scrolls inside its box on a narrow phone */
+.option-text {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .choice-list label.check {
   border: 1px solid var(--border);
@@ -1056,11 +1155,20 @@ math-field::part(menu-toggle) {
 }
 .scheme-line {
   display: grid;
-  grid-template-columns: auto 58px 1fr;
+  grid-template-columns: auto 58px minmax(0, 1fr);
   gap: 8px;
   align-items: start;
   padding: 6px 0;
   border-top: 1px solid var(--border);
+}
+@media (max-width: 600px) {
+  .scheme-line {
+    grid-template-columns: auto 42px minmax(0, 1fr);
+  }
+}
+.scheme-line > :last-child {
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .scheme-line:first-child {
   border-top: none;
@@ -1459,6 +1567,12 @@ kbd {
   min-height: var(--tap);
   color: var(--text);
   text-decoration: none;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+/* where there's no room beside a title for its labels, they go under it */
+.list-link > .grow {
+  min-width: min(100%, 11rem);
 }
 .list-link:hover {
   background: var(--surface-2);
@@ -1498,6 +1612,9 @@ kbd {
   color: var(--text);
   border: 2px solid var(--accent);
   width: max-content;
+}
+.badge-toast > svg {
+  flex: none;
 }
 .error-box {
   background: var(--bad-soft);
@@ -3319,8 +3436,19 @@ svg.qr {
 .run-card-text .goal-bar {
   margin: 6px 0;
 }
+@media (max-width: 600px) {
+  .run-progress {
+    margin-top: -14px;
+  }
+}
 .run-progress .goal-bar {
   margin: 0 0 6px;
+}
+.run-here {
+  display: block;
+}
+.run-note .icon {
+  vertical-align: -0.2em;
 }
 .run-type {
   margin: 0;

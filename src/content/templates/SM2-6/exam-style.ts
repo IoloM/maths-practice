@@ -57,6 +57,7 @@ const cliff = defineTemplate({
         { x: range, y: 0, label: 'S', dot: true, dy: 14 },
       ],
       axes: { x: 'sea level', y: '' },
+      origin: false,
     });
     return {
       stem: md`A ball is projected from a point $O$ at the top of a vertical cliff, $${H}$ m above the sea, with speed $${u}$ m s$^{-1}$ ${angleWords}. It moves freely under gravity and hits the sea at the point $S$. The ball is modelled as a particle.`,

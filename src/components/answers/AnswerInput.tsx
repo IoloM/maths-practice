@@ -237,22 +237,22 @@ export function AnswerInput({ spec, value, onChange, onSubmit, disabled, partLab
           </div>
           {spec.stat && (
             <>
-              <MathText src={spec.stat.label} inline />
-              <div className="hyp-line">
+              <MathText className="hyp-wide" src={spec.stat.label} inline />
+              <div className="hyp-line hyp-wide">
                 <NumberBox value={R.stat ?? ''} onChange={(v) => set('stat', v)} onSubmit={onSubmit} aria={spec.stat.label.replace(/\$/g, '')} disabled={disabled} />
               </div>
             </>
           )}
-          <span>Decision</span>
-          <div className="hyp-line">
+          <span className="hyp-wide">Decision</span>
+          <div className="hyp-line hyp-wide">
             <select aria-label="Decision" value={R.decision ?? ''} onChange={(e) => set('decision', e.target.value)} disabled={disabled}>
               <option value="">Choose…</option>
               <option value="reject">Reject H₀ (significant)</option>
               <option value="accept">Do not reject H₀ (not significant)</option>
             </select>
           </div>
-          <span>Conclusion</span>
-          <fieldset className="choice-list" style={{ border: 'none', margin: 0, padding: 0 }}>
+          <span className="hyp-wide">Conclusion</span>
+          <fieldset className="choice-list hyp-wide" style={{ border: 'none', margin: 0, padding: 0 }}>
             <legend className="sr-only">Conclusion in context</legend>
             {choiceOrder(spec.conclusions).map((i) => ({ c: spec.conclusions[i], i })).map(({ c, i }) => (
               <label className="check" key={i}>
@@ -273,7 +273,7 @@ export function AnswerInput({ spec, value, onChange, onSubmit, disabled, partLab
 function OptionText({ src }: { src: string }) {
   return (
     <>
-      <span aria-hidden="true">
+      <span aria-hidden="true" className="option-text">
         <MathText src={src} inline />
       </span>
       <span className="sr-only">{speakText(src)}</span>

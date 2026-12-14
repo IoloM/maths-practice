@@ -41,7 +41,7 @@ export function SessionSummary({ session, onMore }: { session: Attempt[]; onMore
             {again.map((a) => (
               <li key={`${a.templateId}:${a.seed}`}>
                 <a className="list-link" href={href(`/q/${a.templateId}/${a.seed}`)}>
-                  <span style={{ flex: 1 }}>{ENTRY_BY_ID.get(a.templateId)?.title ?? a.templateId}</span>
+                  <span className="grow">{ENTRY_BY_ID.get(a.templateId)?.title ?? a.templateId}</span>
                   <span className="chip">
                     {scoreOf(a)}/{a.marks}
                   </span>

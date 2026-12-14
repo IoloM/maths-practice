@@ -70,7 +70,7 @@ const areaQuadratic = defineTemplate({
           prompt: md`Find the $x$-coordinates of the points where $C$ meets the $x$-axis.`,
           answer: L,
           scheme: [M1(md`Sets $y = 0$ and solves the quadratic (e.g. factorises)`), A1(md`$${answerTex(L)}$`)],
-          hints: ['The curve meets the x-axis where y = 0.', md`Set $${fTex} = 0$ and factorise (take out a common factor first if you can).`, md`$${fTex} = ${k === 1 ? '-' : `-${k}`}\left(x ${r1 < 0 ? '+' : '-'} ${Math.abs(r1)}\right)\left(x - ${r2}\right)$`.replace('\\left(x - 0\\right)', 'x').replace('\\left(x + 0\\right)', 'x')],
+          hints: ['The curve meets the x-axis where y = 0.', md`Set $${fTex} = 0$ and factorise (take out a common factor first if you can).`, md`$${fTex} = ${k === 1 ? '-' : `-${k}`}\left(x ${r1 < 0 ? '+' : '-'} ${Math.abs(r1)}\right)\left(x ${r2 < 0 ? '+' : '-'} ${Math.abs(r2)}\right)$`.replace('\\left(x - 0\\right)', 'x').replace('\\left(x + 0\\right)', 'x')],
           solution: [md`Set $y = 0$: $${fTex} = 0$.`, md`Factorising gives roots at $${answerTex(L)}$.`],
         }),
         part({

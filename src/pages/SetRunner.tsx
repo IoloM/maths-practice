@@ -16,7 +16,7 @@ import { useSettings } from '../lib/settings';
 import { QuestionView } from '../components/QuestionView';
 import { AnswerInput } from '../components/answers/AnswerInput';
 import { MathText } from '../components/MathText';
-import { QuestionStem } from '../components/QuestionStem';
+import { LoneNumber, QuestionStem } from '../components/QuestionStem';
 import { CopySummary } from '../components/CopySummary';
 import { Icon } from '../components/Icon';
 import { ErrorBox, Loading } from '../components/bits';
@@ -124,7 +124,7 @@ function DailyRunner({ set, insts, metas }: { set: SetRecord; insts: Instance[];
               return (
                 <li key={i}>
                   <a className="list-link" href={href(`/q/${inst.templateId}/${inst.seed}`)}>
-                    <span style={{ flex: 1 }}>{metas[i].title}</span>
+                    <span className="grow">{metas[i].title}</span>
                     {a && (
                       <span className="score-pill">
                         {scoreOf(a)}/{a.marks}
@@ -329,16 +329,17 @@ function ExamView({ set, insts, metas, onSave }: { set: SetRecord; insts: Instan
         <div key={i} className="stack">
           {sectionAt.has(i) && <h2 className="exam-section">{sectionAt.get(i)}</h2>}
           <article className="paper" aria-label={`Question ${i + 1}`}>
-            <QuestionStem n={i + 1} stem={inst.stem} />
+            <QuestionStem n={i + 1} stem={inst.stem} diagram={inst.diagram} />
             {inst.diagram && (
               <figure className="diagram">
                 <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />
                 <figcaption>Figure {i + 1}</figcaption>
               </figure>
             )}
-            {inst.parts.map((p) => (
+            {inst.parts.map((p, k) => (
               <section className="q-part" key={p.label || 'only'} aria-label={p.label ? `Question ${i + 1} part ${p.label}` : `Question ${i + 1}`}>
                 <div className="q-part-head">
+                  <LoneNumber n={i + 1} stem={inst.stem} diagram={inst.diagram} part={k} />
                   {p.label && <span className="q-part-label">({p.label})</span>}
                   <MathText className="q-part-prompt" src={p.prompt} />
                   <span className="q-marks" aria-label={`${p.marks} marks`}>
@@ -398,7 +399,7 @@ function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: numb
   };
   return (
     <article className="paper" aria-label={`Review question ${n}`}>
-      <QuestionStem n={n} stem={inst.stem} />
+      <QuestionStem n={n} stem={inst.stem} diagram={inst.diagram} />
       {inst.diagram && (
         <figure className="diagram">
           <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />
@@ -411,6 +412,7 @@ function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: numb
         return (
           <section className="q-part" key={p.label || k}>
             <div className="q-part-head">
+              <LoneNumber n={n} stem={inst.stem} diagram={inst.diagram} part={k} />
               {p.label && <span className="q-part-label">({p.label})</span>}
               <MathText className="q-part-prompt" src={p.prompt} />
               <span className="q-marks">({p.marks})</span>

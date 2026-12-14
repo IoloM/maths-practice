@@ -10,7 +10,7 @@ import type { SetRecord } from '../storage/types';
 import { choiceOrder } from '../lib/choiceOrder';
 import { diagramHtml } from '../components/diagram';
 import { MathText } from '../components/MathText';
-import { QuestionStem } from '../components/QuestionStem';
+import { LoneNumber, QuestionStem } from '../components/QuestionStem';
 import { ErrorBox, Loading } from '../components/bits';
 import { Icon } from '../components/Icon';
 import { href } from '../router';
@@ -119,7 +119,7 @@ export function PrintSet({ id }: { id: string }) {
         </header>
         {insts.map((inst, i) => (
           <section className="print-question" key={i}>
-            <QuestionStem n={i + 1} stem={inst.stem} />
+            <QuestionStem n={i + 1} stem={inst.stem} diagram={inst.diagram} />
             {inst.diagram && (
               <figure className="diagram">
                 <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />
@@ -129,6 +129,7 @@ export function PrintSet({ id }: { id: string }) {
             {inst.parts.map((p, k) => (
               <div className="print-part" key={p.label || k}>
                 <div className="q-part-head">
+                  <LoneNumber n={i + 1} stem={inst.stem} diagram={inst.diagram} part={k} />
                   {p.label && <span className="q-part-label">({p.label})</span>}
                   <MathText className="q-part-prompt" src={p.prompt} />
                   <span className="q-marks">({p.marks})</span>

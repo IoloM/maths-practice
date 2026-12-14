@@ -105,7 +105,7 @@ export function Review() {
               return (
                 <li key={c.family}>
                   <a className="list-link" href={href('/practice', { t: byFamily.get(c.family)!.map((x) => x.id).join(',') })}>
-                    <span style={{ flex: 1 }}>{e.title}</span>
+                    <span className="grow">{e.title}</span>
                     <span className="muted small">{CHAPTER_BY_REF.get(e.chapter)?.title}</span>
                   </a>
                 </li>

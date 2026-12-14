@@ -219,7 +219,7 @@ const crOne = defineTemplate({
         part({
           label: 'c',
           marks: 2,
-          prompt: md`In the sample, $${obs}$ ${ctx.items} ${ctx.are}. Comment on this result.`,
+          prompt: obs === 1 ? md`The value of $X$ in the sample is $1$. Comment on this result.` : md`In the sample, $${obs}$ ${ctx.items} ${ctx.are}. Comment on this result.`,
           answer: C,
           scheme: [M1('Compares the observed value with the critical region'), A1(md`Correct conclusion: ${inCR ? 'reject' : 'do not reject'} $\mathrm{H_0}$`)],
           hints: ['Is the observed value inside your critical region?', 'Values in the critical region lead to rejecting H₀.', md`The critical region is $${crTex}$.`],

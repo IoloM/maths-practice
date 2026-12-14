@@ -7,7 +7,7 @@ export function SaveButton({ templateId, seed, className = 'btn btn-small btn-gh
   const on = !!saved && !!saved[savedKey(templateId, seed)] && !saved[savedKey(templateId, seed)].removed;
   return (
     <button className={`${className} save-btn ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => void setSaved(templateId, seed, !on)} title={on ? 'Saved — press to take it off your list' : 'Save this question to come back to'}>
-      <Icon name="star" /> {on ? 'Saved' : 'Save for later'}
+      <Icon name="star" /> <span className="btn-label">{on ? 'Saved' : 'Save for later'}</span>
     </button>
   );
 }

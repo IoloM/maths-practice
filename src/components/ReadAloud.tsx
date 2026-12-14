@@ -21,7 +21,7 @@ export function ReadAloud({ text, className = 'btn btn-small btn-ghost', label =
         }
       }}
     >
-      <Icon name={on ? 'stop' : 'speaker'} /> {on ? 'Stop reading' : label}
+      <Icon name={on ? 'stop' : 'speaker'} /> <span className="btn-label">{on ? 'Stop reading' : label}</span>
     </button>
   );
 }

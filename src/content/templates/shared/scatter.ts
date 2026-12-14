@@ -35,12 +35,12 @@ export function scatterSvg(pts: readonly Pt[], o: { x: string; y: string; rings?
     Y = (y: number) => n(H - B - ((y - y0) / (y1 - y0)) * (H - T - B));
   const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="dg" role="img">`];
   out.push(`<line class="dg-axis" x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}"/><line class="dg-axis" x1="${L}" y1="${H - B}" x2="${L}" y2="${T}"/>`);
-  for (let v = x0; v <= x1 + xs / 1e6; v += xs) out.push(`<line class="dg-axis" x1="${X(v)}" y1="${H - B}" x2="${X(v)}" y2="${H - B + 4}"/><text class="dg-label dg-small" x="${X(v)}" y="${H - B + 17}" text-anchor="middle">${tidy(v)}</text>`);
-  for (let v = y0; v <= y1 + ys / 1e6; v += ys) out.push(`<line class="dg-axis" x1="${L - 4}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}"/><text class="dg-label dg-small" x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${tidy(v)}</text>`);
+  for (let v = x0; v <= x1 + xs / 1e6; v += xs) out.push(`<line class="dg-axis" x1="${X(v)}" y1="${H - B}" x2="${X(v)}" y2="${H - B + 4}"/><text class="dg-label dg-small dg-fixed" x="${X(v)}" y="${H - B + 17}" text-anchor="middle">${tidy(v)}</text>`);
+  for (let v = y0; v <= y1 + ys / 1e6; v += ys) out.push(`<line class="dg-axis" x1="${L - 4}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}"/><text class="dg-label dg-small dg-fixed" x="${L - 7}" y="${Y(v) + 4}" text-anchor="end">${tidy(v)}</text>`);
   for (const p of pts) out.push(`<circle class="dg-point" cx="${X(p[0])}" cy="${Y(p[1])}" r="3.6"/>`);
   for (const i of o.rings ?? []) out.push(`<circle class="dg-axis" fill="none" cx="${X(pts[i][0])}" cy="${Y(pts[i][1])}" r="8"/>`);
-  out.push(`<text class="dg-label dg-small" x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">${esc(o.x)}</text>`);
-  out.push(`<text class="dg-label dg-small" x="14" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + H - B) / 2})">${esc(o.y)}</text></svg>`);
+  out.push(`<text class="dg-label dg-small dg-fixed" x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">${esc(o.x)}</text>`);
+  out.push(`<text class="dg-label dg-small dg-fixed" x="14" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + H - B) / 2})">${esc(o.y)}</text></svg>`);
   return out.join('');
 }
 

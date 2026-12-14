@@ -48,7 +48,7 @@ export function Confidence() {
           <ul className="list">
             {over.map(({ c, a }) => (
               <li key={c.ref} className="learn-row">
-                <span style={{ flex: 1 }}>
+                <span className="grow">
                   <b>{c.title}</b> <span className="small muted">· you’re getting {a.pct}% of the marks</span>
                 </span>
                 <a className="btn btn-small" href={href('/practice', { c: c.ref })}>

@@ -213,15 +213,18 @@ function RunCard({ attempts, course }: { attempts: Attempt[]; course: Course }) 
               <span style={{ width: `${(100 * view.done) / view.total}%` }} />
             </div>
             <span className="muted small">
-              {view.done} of {view.total} question types done{at ? ` · next: ${at.section || at.chapter}` : ''}
+              {view.done} of {view.total} question types done{at ? ` · next: ${at.section || at.chapter}` : view.skipped.length ? ` · ${view.skipped.length} skipped` : ` · full marks on ${view.full}`}
             </span>
           </>
         ) : (
-          <span className="muted small">Every chapter in order, one of each question type. Miss a mark and you get one more like it, then move on.</span>
+          <span className="muted small">
+            Every chapter in order, one of each question type. Miss a mark and you get one more like it, then move on.
+            {view.had > 0 && ` You’ve already had full marks on ${view.had} of the ${view.total}, so ${view.had === 1 ? 'that one is' : 'those are'} left out.`}
+          </span>
         )}
       </div>
       <a className="btn btn-primary" href={href('/all')}>
-        <Icon name="play" /> {run ? 'Carry on' : 'Start'}
+        <Icon name="play" /> {!run ? 'Start' : view.next || view.skipped.length ? 'Carry on' : 'See how you did'}
       </a>
     </section>
   );
@@ -428,7 +431,7 @@ export function Home() {
           {PRIORITY.map((p) => (
             <li key={p.label}>
               <a className="list-link" href={href(`/chapter/${p.chapter}`)}>
-                <span style={{ flex: 1 }}>{p.label}</span>
+                <span className="grow">{p.label}</span>
                 <RagBadge mastery={mastery(byCh.get(p.chapter) ?? [])} />
               </a>
             </li>

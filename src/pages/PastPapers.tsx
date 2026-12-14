@@ -276,7 +276,7 @@ export function PastPapers({ open, mark = false }: { open?: string; mark?: boole
           {common.map(([f, n]) => (
             <li key={f}>
               <a className="list-link" href={href('/practice', { t: (byFamily.get(f) ?? []).map((e) => e.id).join(',') })}>
-                <span style={{ flex: 1 }}>{familyTitle(f)}</span>
+                <span className="grow">{familyTitle(f)}</span>
                 <span className="chip chip-accent">{n} questions</span>
               </a>
             </li>
@@ -379,7 +379,7 @@ export function PastPapers({ open, mark = false }: { open?: string; mark?: boole
                         <li key={q.q}>
                           <a className="list-link" href={href('/practice', { t: templatesFor(q).map((e) => e.id).join(',') })}>
                             <span className="chip">Q{q.q}</span>
-                            <span style={{ flex: 1 }}>
+                            <span className="grow">
                               {q.topic}
                               <span className="muted small"> · practise: {q.families.map(familyTitle).join('; ')}</span>
                             </span>

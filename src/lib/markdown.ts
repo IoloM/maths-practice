@@ -23,6 +23,9 @@ export function renderTex(tex: string, display = false): string {
   return html;
 }
 
+/** roughly how many characters a piece of LaTeX shows */
+const shown = (tex: string) => tex.replace(/\\(?:sin|cos|tan|cot|sec|ln|log|operatorname)(?![a-z])/g, 'xxx').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}^_\\\s]/g, '').length;
+
 function inline(src: string): string {
   // split on $…$ (not \$)
   const out: string[] = [];
@@ -31,10 +34,24 @@ function inline(src: string): string {
   let m: RegExpExecArray | null;
   const s = src.replace(/\\\$/g, '\u0000');
   while ((m = re.exec(s))) {
-    out.push(text(s.slice(last, m.index)));
-    if (m[1] !== undefined) out.push(`<span class="math-display">${renderTex(m[1].replace(/\u0000/g, '\\$'), true)}</span>`);
-    else out.push(renderTex(m[2].replace(/\u0000/g, '\\$'), false));
+    const before = s.slice(last, m.index);
     last = re.lastIndex;
+    if (m[1] !== undefined) {
+      out.push(text(before), `<span class="math-display">${renderTex(m[1].replace(/\u0000/g, '\\$'), true)}</span>`);
+      continue;
+    }
+    const maths = renderTex(m[2].replace(/\u0000/g, '\\$'), false);
+    // a browser may start a new line on either side of maths: never between "m s" and its power,
+    // between a number and its unit, or between a letter and its full stop. (Long maths is left free to wrap.)
+    const unit = /^\^/.test(m[2]) ? (/(?:\b(?:k?m|cm|mm|N|kg|rad|knots?) )?[^\s*$]{1,12}$/.exec(before)?.[0] ?? '') : '';
+    const stop = /^(?: (?:m|s|N|g|kg|cm|mm|km|J|W|kW|°C)(?![\w$]| s\$))?[.,;:?!)]*(?=\s|$)/.exec(s.slice(last))?.[0] ?? '';
+    if ((!unit && !stop) || shown(m[2]) > 16) {
+      out.push(text(before), maths);
+      continue;
+    }
+    out.push(text(before.slice(0, before.length - unit.length)), `<span class="nobr">${text(unit)}${maths}${text(stop)}</span>`);
+    last += stop.length;
+    re.lastIndex = last;
   }
   out.push(text(s.slice(last)));
   return out.join('');

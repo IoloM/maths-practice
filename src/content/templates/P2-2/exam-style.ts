@@ -86,7 +86,7 @@ const expLog = defineTemplate({
           prompt: md`Find $\mathrm{fg}(x)$, giving your answer in its simplest form.`,
           answer: FG,
           scheme: [M1(md`$\mathrm{f}(\ln(${xPlus(s)})) = e^{${p === 1 ? '' : p}\ln(${xPlus(s)})} ${q > 0 ? '+' : '-'} ${Math.abs(q)}$`), A1(md`$${fgTex}$`)],
-          hints: [md`$\mathrm{fg}(x) = \mathrm{f}(\mathrm{g}(x))$: put $\mathrm{g}(x)$ into $\mathrm{f}$.`, md`$${p === 1 ? '' : p}\ln(${xPlus(s)}) = \ln\left((${xPlus(s)})^{${p}}\right)$`, md`$e^{\ln u} = u$`],
+          hints: [md`$\mathrm{fg}(x) = \mathrm{f}(\mathrm{g}(x))$: put $\mathrm{g}(x)$ into $\mathrm{f}$.`, p === 1 ? 'e to the power ln undoes itself.' : md`$${p}\ln(${xPlus(s)}) = \ln\left((${xPlus(s)})^{${p}}\right)$`, md`$e^{\ln u} = u$`],
           errors: [err('gf-instead', ans.expr(ex(`\\ln(${sumTex([[1, `e^{${pe}}`], [q + s, '']])})`), ['x'], { domain: { x: [0.2, 3] } }), md`That is $\mathrm{gf}(x)$. $\mathrm{fg}(x)$ means apply $\mathrm{g}$ first, then $\mathrm{f}$.`, 0)],
           solution: [md`$\mathrm{fg}(x) = e^{${p === 1 ? '' : p}\ln(${xPlus(s)})} ${q > 0 ? '+' : '-'} ${Math.abs(q)}$`, md`$${answerTex(FG)}$`],
         }),

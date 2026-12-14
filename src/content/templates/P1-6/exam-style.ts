@@ -81,6 +81,7 @@ const circleTangent = defineTemplate({
     const svg = plot({
       x: [xs[0], xs[1]],
       y: [Math.min(b - rad, 0, Ty.value, Py) - 1.2, Math.max(b + rad, 0, Ty.value, Py) + 1.2],
+      equal: true,
       w: 300,
       h: 300,
       curves: [
@@ -88,19 +89,19 @@ const circleTangent = defineTemplate({
         { f: tanY, from: Math.min(0, Px) - 0.8, to: Math.max(0, Px) + 0.8, cls: 'dg-line' },
       ],
       points: [
-        { x: a, y: b, label: 'C', dot: true, dy: 14 },
+        { x: a, y: b, label: 'A', dot: true, dy: 14 },
         { x: Px, y: Py, label: 'P', dot: true },
         { x: 0, y: Ty.value, label: 'T', dot: true },
       ],
     });
     return {
       stem: md`The circle $C$ has equation $${eqTex}$. The point $P(${Px}, ${Py})$ lies on $C$.`,
-      diagram: { svg, alt: 'A circle with centre C, a point P on the circle, and the tangent at P drawn as a straight line meeting the y-axis at T.' },
+      diagram: { svg, alt: 'The circle C with centre A, a point P on the circle, and the tangent at P drawn as a straight line meeting the y-axis at T.' },
       parts: [
         part({
           label: 'a',
           marks: 2,
-          prompt: md`Find the coordinates of the centre of $C$.`,
+          prompt: md`The centre of $C$ is the point $A$. Find the coordinates of $A$.`,
           answer: CEN,
           scheme: [M1(md`Completes the square: $${shifted('x', a)}^{2} + ${shifted('y', b)}^{2} = \dots$`), A1(md`$${answerTex(CEN)}$`)],
           hints: ['Complete the square in x and in y.', md`$${sumTex([[1, 'x^{2}'], [D, 'x']])} = ${shifted('x', a)}^{2} - ${a * a}$`, md`The centre of $(x - a)^{2} + (y - b)^{2} = r^{2}$ is $(a, b)$.`],
@@ -122,10 +123,10 @@ const circleTangent = defineTemplate({
           marks: 4,
           prompt: md`Find an equation of the tangent to $C$ at $P$, giving your answer in the form $ax + by + c = 0$, where $a$, $b$ and $c$ are integers.`,
           answer: TAN,
-          scheme: [M1(md`Gradient of $CP$: $\dfrac{${q}}{${p}} = ${Q.of(q, p).toLatex()}$`), M1(md`Perpendicular gradient $${Q.of(-p, q).toLatex()}$`), dM1(md`$${sumTex([[1, 'y'], [-Py, '']])} = ${Q.of(-p, q).toLatex()}${shifted('x', Px)}$`), A1(md`$${answerTex(TAN)}$`)],
-          hints: ['A tangent is perpendicular to the radius at the point of contact.', md`Gradient of the radius $CP$ is $${Q.of(q, p).toLatex()}$.`, 'Use y − y₁ = m(x − x₁), then multiply out to clear fractions.'],
+          scheme: [M1(md`Gradient of $AP$: $\dfrac{${q}}{${p}} = ${Q.of(q, p).toLatex()}$`), M1(md`Perpendicular gradient $${Q.of(-p, q).toLatex()}$`), dM1(md`$${sumTex([[1, 'y'], [-Py, '']])} = ${Q.of(-p, q).toLatex()}${shifted('x', Px)}$`), A1(md`$${answerTex(TAN)}$`)],
+          hints: ['A tangent is perpendicular to the radius at the point of contact.', md`Gradient of the radius $AP$ is $${Q.of(q, p).toLatex()}$.`, 'Use y − y₁ = m(x − x₁), then multiply out to clear fractions.'],
           errors: [err('radius-gradient', ans.eq(ex(sumTex([[q, 'x'], [-p, 'y'], [p * Py - q * Px, '']])), num(0), ['x', 'y']), 'That line has the gradient of the radius. The tangent is perpendicular to it.', 1)],
-          solution: [md`$m_{CP} = ${Q.of(q, p).toLatex()}$, so the tangent has gradient $${Q.of(-p, q).toLatex()}$`, md`$${sumTex([[1, 'y'], [-Py, '']])} = ${Q.of(-p, q).toLatex()}${shifted('x', Px)} \Rightarrow ${answerTex(TAN)}$`],
+          solution: [md`$m_{AP} = ${Q.of(q, p).toLatex()}$, so the tangent has gradient $${Q.of(-p, q).toLatex()}$`, md`$${sumTex([[1, 'y'], [-Py, '']])} = ${Q.of(-p, q).toLatex()}${shifted('x', Px)} \Rightarrow ${answerTex(TAN)}$`],
         }),
         part({
           label: 'd',
@@ -139,10 +140,10 @@ const circleTangent = defineTemplate({
         part({
           label: 'e',
           marks: 2,
-          prompt: md`Find the area of triangle $CPT$.`,
+          prompt: md`Find the area of triangle $APT$.`,
           answer: AR,
-          scheme: [M1(md`Uses $\tfrac{1}{2} \times CP \times PT$ (angle $CPT = 90^{\circ}$) or another complete method`), A1(md`$${answerTex(AR)}$`)],
-          hints: [md`Angle $CPT$ is a right angle (radius and tangent).`, md`$CP = ${rootTex(r2)}$; find $PT$ from the coordinates.`, md`Area $= \tfrac{1}{2} \times CP \times PT$`],
+          scheme: [M1(md`Uses $\tfrac{1}{2} \times AP \times PT$ (angle $APT = 90^{\circ}$) or another complete method`), A1(md`$${answerTex(AR)}$`)],
+          hints: [md`Angle $APT$ is a right angle (radius and tangent).`, md`$AP = ${rootTex(r2)}$; find $PT$ from the coordinates.`, md`Area $= \tfrac{1}{2} \times AP \times PT$`],
           solution: [md`$PT = \sqrt{(${Px})^{2} + \left(${Q.of(Py).sub(Ty).toLatex()}\right)^{2}}$; area $= \tfrac{1}{2} \times ${rootTex(r2)} \times PT = ${answerTex(AR)}$`],
         }),
       ],

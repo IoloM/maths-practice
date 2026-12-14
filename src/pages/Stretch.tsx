@@ -18,7 +18,7 @@ function Row({ t, attempts }: { t: BankEntry; attempts: Attempt[] }) {
   return (
     <li>
       <a className="list-link" href={href('/practice', { t: t.id, from: 'stretch' })}>
-        <span style={{ flex: 1 }}>
+        <span className="grow">
           <b>{t.title.replace(/^(A\* stretch|Exam-style): (.)/, (_, _p, c: string) => c.toUpperCase())}</b>
           <span className="small muted">
             {' '}

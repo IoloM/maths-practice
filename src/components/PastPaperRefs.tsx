@@ -36,7 +36,7 @@ export function PastPaperRefs({ family }: { family: string }) {
           return (
             <li key={`${q.paper}-${q.q}`}>
               <a className="list-link" href={href('/past-papers', { p: q.paper })}>
-                <span style={{ flex: 1 }}>
+                <span className="grow">
                   {p.series} · {pp.PAPER_TITLES[p.paper].split(':')[0]} · Q{q.q}
                   <span className="muted small"> · {q.topic}</span>
                 </span>

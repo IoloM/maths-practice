@@ -13,7 +13,7 @@ import { recordAttempt, updateAttempt } from '../progress/record';
 import { href, shareUrl } from '../router';
 import { CHAPTER_BY_REF } from '../content/chapters';
 import { MathText } from './MathText';
-import { QuestionStem } from './QuestionStem';
+import { LoneNumber, QuestionStem } from './QuestionStem';
 import { AnswerInput, hasResponse } from './answers/AnswerInput';
 import { WorkingArea, emptyWorking } from '../working/WorkingArea';
 import { Icon } from './Icon';
@@ -323,16 +323,17 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
             <Icon name="clock" /> {done && tookMs.current !== null ? `took ${mmss(tookMs.current)}` : mmss(activeTime())} · aim ~{meta.time} min
           </span>
         )}
-        <span className="spacer" />
-        <button className="btn btn-small btn-ghost" onClick={() => setAnnotating((a) => !a)} aria-pressed={annotating} title="Write on the question">
-          <Icon name="annotate" /> {annotating ? 'Stop annotating' : 'Annotate'}
-        </button>
-        <SaveButton templateId={inst.templateId} seed={inst.seed} />
-        <ReadAloud text={() => questionSpeech(inst, number)} />
-        <BookletButton />
-        <button className="btn btn-small btn-ghost" onClick={share} title="Share this question">
-          <Icon name="share" /> Share
-        </button>
+        <div className="q-tools">
+          <button className="btn btn-small btn-ghost" onClick={() => setAnnotating((a) => !a)} aria-pressed={annotating} title="Write on the question">
+            <Icon name="annotate" /> <span className="btn-label">{annotating ? 'Stop annotating' : 'Annotate'}</span>
+          </button>
+          <SaveButton templateId={inst.templateId} seed={inst.seed} />
+          <ReadAloud text={() => questionSpeech(inst, number)} />
+          <button className="btn btn-small btn-ghost" onClick={share} title="Share this question">
+            <Icon name="share" /> <span className="btn-label">Share</span>
+          </button>
+          <BookletButton />
+        </div>
       </div>
       <div className={`q-layout ${workingCol ? 'with-working' : ''}`}>
         <div className="q-col">
@@ -363,7 +364,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                 </Suspense>
               </div>
             )}
-            <QuestionStem n={number} stem={inst.stem} />
+            <QuestionStem n={number} stem={inst.stem} diagram={inst.diagram} />
             {inst.diagram && (
               <figure className="diagram">
                 <div role="img" aria-label={inst.diagram.alt} dangerouslySetInnerHTML={{ __html: diagramHtml(inst.diagram.svg) }} />
@@ -380,6 +381,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
               return (
                 <section className="q-part" key={p.label || i} aria-label={p.label ? `Part ${p.label}` : 'Question'}>
                   <div className="q-part-head">
+                    <LoneNumber n={number} stem={inst.stem} diagram={inst.diagram} part={i} />
                     {!singleLabel && <span className="q-part-label">({p.label})</span>}
                     <MathText className="q-part-prompt" src={p.prompt} />
                     <span className="q-marks" aria-label={`${p.marks} marks`}>
@@ -387,7 +389,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                     </span>
                   </div>
                   {p.answer.type !== 'self' ? (
-                    <div className={`answer ${!locked ? 'sticky' : ''}`}>
+                    <div className="answer">
                       <div className="answer-row">
                         <AnswerInput spec={p.answer} value={st.response} onChange={(response) => setPart(i, { response, result: st.result?.verdict === 'invalid' || st.result?.verdict === 'unanswered' ? undefined : st.result })} onSubmit={() => !locked && check(i)} disabled={locked} partLabel={p.label} />
                         {!locked && (

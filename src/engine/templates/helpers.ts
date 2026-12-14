@@ -1,7 +1,7 @@
 /** Authoring helpers so templates stay short and consistent. */
 import { type Expr, tidy, toLatex } from '../core/expr';
 import { Q } from '../core/rational';
-import { texNum } from '../core/format';
+import { fmtNum, texNum } from '../core/format';
 import type {
   Accuracy,
   AnswerSpec,
@@ -35,6 +35,9 @@ export const powTex = (n: number | string, k: number | string = 2) => {
   const s = String(n).trim();
   return s.startsWith('-') ? `(${s})^{${k}}` : `${s}^{${k}}`;
 };
+
+/** A number in full: as a decimal if it ends, otherwise as a fraction (8/3, never 2.6666666667). */
+export const exactTex = (x: number) => (/\.\d{7,}/.test(fmtNum(x)) ? Q.from(x).toLatex() : fmtNum(x));
 
 /**
  * A table in a question. Each row is [label, ...values], the labels running down the first column

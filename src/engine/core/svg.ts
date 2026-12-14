@@ -50,6 +50,8 @@ export interface PlotSpec {
   yTicks?: { v: number; label: string }[];
   axes?: { x?: string; y?: string };
   origin?: boolean;
+  /** the same scale on both axes (more of one is shown), so a circle is round */
+  equal?: boolean;
 }
 
 const f2 = (n: number) => (Math.round(n * 10) / 10).toString();
@@ -68,8 +70,15 @@ export function plot(p: PlotSpec): string {
   const W = p.w ?? 360,
     H = p.h ?? 260,
     pad = 26;
-  const [x0, x1] = p.x,
+  let [x0, x1] = p.x,
     [y0, y1] = p.y;
+  if (p.equal) {
+    const across = (W - 2 * pad) / (x1 - x0),
+      up = (H - 2 * pad) / (y1 - y0);
+    const more = across > up ? ((x1 - x0) * (across / up - 1)) / 2 : ((y1 - y0) * (up / across - 1)) / 2;
+    if (across > up) [x0, x1] = [x0 - more, x1 + more];
+    else [y0, y1] = [y0 - more, y1 + more];
+  }
   const X = (x: number) => pad + ((x - x0) / (x1 - x0)) * (W - 2 * pad);
   const Y = (y: number) => H - pad - ((y - y0) / (y1 - y0)) * (H - 2 * pad);
   const inY = (y: number) => y >= y0 - (y1 - y0) * 0.02 && y <= y1 + (y1 - y0) * 0.02;
@@ -105,13 +114,17 @@ export function plot(p: PlotSpec): string {
   out.push(`<text class="dg-label dg-var" x="${f2(X(ax) + 6)}" y="${f2(Y(y1) - 4)}">${esc(p.axes?.y ?? 'y')}</text>`);
   if (p.origin !== false && x0 <= 0 && x1 >= 0 && y0 <= 0 && y1 >= 0)
     out.push(`<text class="dg-label" x="${f2(X(0) - 12)}" y="${f2(Y(0) + 14)}">O</text>`);
-  for (const t of p.xTicks ?? []) {
+  const wide = (t: { label: string }) => t.label.length * 6.5 + 6;
+  const tx = spread((p.xTicks ?? []).map((t) => ({ at: X(t.v), size: wide(t) })));
+  const ty = spread((p.yTicks ?? []).map((t) => ({ at: Y(t.v), size: 13 })));
+  for (const [i, t] of (p.xTicks ?? []).entries()) {
+    const through = (p.vlines ?? []).some((v) => Math.abs(X(v.x) - X(t.v)) < 1 && Math.min(v.from ?? y0, v.to ?? y1) < ay - 1e-9);
     out.push(`<line class="dg-tick" x1="${f2(X(t.v))}" y1="${f2(Y(ay) - 3)}" x2="${f2(X(t.v))}" y2="${f2(Y(ay) + 3)}"/>`);
-    out.push(`<text class="dg-label dg-small" x="${f2(X(t.v))}" y="${f2(Y(ay) + 15)}" text-anchor="middle">${esc(uni(t.label))}</text>`);
+    out.push(`<text class="dg-label dg-small dg-fixed" x="${f2(tx[i] + (through ? 4 : 0))}" y="${f2(Y(ay) + 15)}" text-anchor="${through ? 'start' : 'middle'}">${esc(uni(t.label))}</text>`);
   }
-  for (const t of p.yTicks ?? []) {
+  for (const [i, t] of (p.yTicks ?? []).entries()) {
     out.push(`<line class="dg-tick" x1="${f2(X(ax) - 3)}" y1="${f2(Y(t.v))}" x2="${f2(X(ax) + 3)}" y2="${f2(Y(t.v))}"/>`);
-    out.push(`<text class="dg-label dg-small" x="${f2(X(ax) - 6)}" y="${f2(Y(t.v) + 4)}" text-anchor="end">${esc(uni(t.label))}</text>`);
+    out.push(`<text class="dg-label dg-small dg-fixed" x="${f2(X(ax) - 6)}" y="${f2(ty[i] + 4)}" text-anchor="end">${esc(uni(t.label))}</text>`);
   }
   for (const v of p.vlines ?? []) {
     const a = v.from ?? y0,
@@ -169,6 +182,23 @@ export function plot(p: PlotSpec): string {
   }
   out.push('</svg>');
   return out.join('');
+}
+
+/** Places along an axis, moved apart as little as possible so that no two things of these sizes touch. */
+function spread(marks: { at: number; size: number }[]): number[] {
+  const order = marks.map((_, i) => i).sort((a, b) => marks[a].at - marks[b].at);
+  const at = marks.map((m) => m.at);
+  for (let round = 0; round < 6; round++)
+    for (let k = 1; k < order.length; k++) {
+      const a = order[k - 1],
+        b = order[k];
+      const short = (marks[a].size + marks[b].size) / 2 - (at[b] - at[a]);
+      if (short > 0.1) {
+        at[a] -= short / 2;
+        at[b] += short / 2;
+      }
+    }
+  return at;
 }
 
 function clampY(y: number, y0: number, y1: number): number {

@@ -35,7 +35,7 @@ function PaperRow({ p }: { p: PaperSpec }) {
   return (
     <li>
       <div className="list-link">
-        <span style={{ flex: 1 }}>
+        <span className="grow">
           {p.title}
           <span className="muted small">
             {' '}
@@ -119,7 +119,7 @@ export function Exams() {
         <ul className="list">
           <li>
             <a className="list-link" href={href('/speed')}>
-              <span style={{ flex: 1 }}>
+              <span className="grow">
                 <b>Speed round</b> <span className="small muted">· 10 quick questions in 5 minutes, marked as you go</span>
               </span>
               <Icon name="next" />
@@ -127,7 +127,7 @@ export function Exams() {
           </li>
           <li>
             <a className="list-link" href={href('/stretch')}>
-              <span style={{ flex: 1 }}>
+              <span className="grow">
                 <b>A* stretch problems</b> <span className="small muted">· harder questions that mix several topics</span>
               </span>
               <Icon name="next" />
@@ -214,7 +214,7 @@ export function Exams() {
                 <li key={s.id}>
                   <a className="list-link" href={href(`/set/${s.id}`)}>
                     <span className="chip">{s.kind}</span>
-                    <span style={{ flex: 1 }}>
+                    <span className="grow">
                       {s.title}
                       <span className="muted small"> · {new Date(s.createdAt).toLocaleDateString()}</span>
                     </span>

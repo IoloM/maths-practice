@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newRun, resumeSeed, runOrder, runSetId, typeState, viewRun, whereIs, type Run } from '../src/lib/run-through';
+import { aboutTime, newRun, resumeSeed, runOrder, runSetId, startOver, typeState, viewRun, whereIs, type Run } from '../src/lib/run-through';
 import { currentRun } from '../src/lib/run-record';
 import { mergeNewest } from '../src/lib/sync';
 import { ENTRY_BY_ID } from '../src/content/bank-meta';
@@ -57,9 +57,30 @@ describe('work through everything', () => {
     expect(typeState([go(run, order[0].id, 'full', { gaveUp: true })])).toBe('again');
   });
 
-  it('only questions answered in this run count', () => {
-    const v = viewRun(run, [go(run, order[0].id, 'full', { setId: undefined }), go(newRun(2), order[0].id, 'full')], 'alevel');
-    expect(v.next?.id).toBe(order[0].id);
+  it('leaves out a type you already had full marks on, wherever that was', () => {
+    const had = [go(run, order[0].id, 'full', { setId: undefined }), go(run, order[1].id, 'full', { setId: 'paper-7' })];
+    const v = viewRun(run, had, 'alevel');
+    expect([v.next?.id, v.done, v.full, v.had]).toEqual([order[2].id, 2, 2, 2]);
+    // the best go counts, whether the mistakes came before it or after
+    const less = (id: string) => go(run, id, 'less', { setId: undefined });
+    expect(viewRun(run, [less(order[0].id), ...had, less(order[0].id)], 'alevel').next?.id).toBe(order[2].id);
+    // and one you get right somewhere else while you're part way through
+    const part = [go(run, order[0].id, 'less'), go(run, order[0].id, 'full', { setId: undefined })];
+    expect([viewRun(run, part, 'alevel').next?.id, viewRun(run, part, 'alevel').had]).toEqual([order[1].id, 1]);
+  });
+
+  it('still gives you a type you dropped marks on before, or gave up on, with both goes to come', () => {
+    const v = viewRun(run, [go(run, order[0].id, 'less', { setId: undefined }), go(run, order[0].id, 'full', { setId: undefined, gaveUp: true })], 'alevel');
+    expect([v.next?.id, v.again, v.done, v.had]).toEqual([order[0].id, false, 0, 0]);
+  });
+
+  it('starting again gives you every type, and then counts what you do from there', () => {
+    const before = [go(run, order[0].id, 'full'), go(run, order[1].id, 'full', { setId: undefined })];
+    const over = startOver(run, clock + 1);
+    expect(over.round).toBe(2);
+    expect([viewRun(over, before, 'alevel').next?.id, viewRun(over, before, 'alevel').done]).toEqual([order[0].id, 0]);
+    const after = [...before, go(over, order[0].id, 'full'), go(over, order[1].id, 'full', { setId: undefined })];
+    expect([viewRun(over, after, 'alevel').next?.id, viewRun(over, after, 'alevel').had]).toEqual([order[2].id, 1]);
   });
 
   it('skipping moves on, and the skipped ones are still there at the end', () => {
@@ -69,6 +90,27 @@ describe('work through everything', () => {
     const end = viewRun({ ...run, skipped: [order[0].id] }, rest, 'alevel');
     expect([end.next, end.done, end.skipped]).toEqual([null, order.length - 1, [order[0].id]]);
     expect(viewRun(run, rest, 'alevel').next?.id).toBe(order[0].id);
+  });
+
+  it('at the end, one more go at each type without full marks, as many times as you ask', () => {
+    const all = order.flatMap((t, i) => (i === 3 || i === 8 ? [go(run, t.id, 'less'), go(run, t.id, 'less')] : [go(run, t.id, 'full')]));
+    const end = viewRun(run, all, 'alevel');
+    expect([end.next, end.done, end.missed]).toEqual([null, order.length, [order[3].id, order[8].id]]);
+    const back = { ...run, extra: 1 };
+    const v = viewRun(back, all, 'alevel');
+    expect([v.next?.id, v.again, v.goes.length, v.done]).toEqual([order[3].id, true, 2, order.length]);
+    const v2 = viewRun(back, [...all, go(run, order[3].id, 'full')], 'alevel');
+    expect([v2.next?.id, v2.missed]).toEqual([order[8].id, [order[8].id]]);
+    const still = [...all, go(run, order[3].id, 'full'), go(run, order[8].id, 'less')];
+    expect(viewRun(back, still, 'alevel').next).toBeNull();
+    expect(viewRun({ ...back, extra: 2 }, still, 'alevel').next?.id).toBe(order[8].id);
+  });
+
+  it('says how long is left in a chapter, and what was skipped in it', () => {
+    const c = viewRun({ ...run, skipped: [order[1].id] }, [go(run, order[0].id, 'full')], 'alevel').chapters[0];
+    const rest = order.filter((t) => t.chapter === 'P1.1').slice(1);
+    expect(c).toEqual({ ref: 'P1.1', total: rest.length + 1, done: 1, full: 1, skipped: 1, left: rest.reduce((s, t) => s + t.time, 0) });
+    expect([2, 33, 58, 70, 95, 130].map(aboutTime)).toEqual(['about 5 min', 'about 35 min', 'about 60 min', 'about 1 hour', 'about 1½ hours', 'about 2 hours']);
   });
 
   it('carries on from a chosen chapter, then comes back for what was missed before it', () => {
@@ -89,7 +131,7 @@ describe('work through everything', () => {
 
   it('two devices: both starting is the same run, and starting again beats carrying on', () => {
     expect(runSetId(newRun())).toBe(runSetId(newRun()));
-    const mac = { '1': { ...newRun(), updatedAt: 5 }, '2': { ...newRun(2), updatedAt: 6 } };
+    const mac = { '1': { ...newRun(), updatedAt: 5 }, '2': { ...startOver(newRun()), updatedAt: 6 } };
     const phone = { '1': { ...newRun(), updatedAt: 99 } };
     expect(currentRun(mergeNewest(mac, phone))?.round).toBe(2);
     expect(currentRun(mergeNewest(phone, mac))?.round).toBe(2);

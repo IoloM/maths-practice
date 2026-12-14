@@ -132,7 +132,7 @@ export function SitPaper({ paperId }: { paperId: string }) {
       {left < 0 && <p className="card warn-text">Time’s up. Finish now to keep it like the real exam, or carry on and see how much longer you need.</p>}
       <section className="card stack">
         <div className="row-wrap">
-          <span style={{ flex: 1 }}>
+          <span className="grow">
             Working on <b>question {sitting.current}</b> ({qs[idx]?.marks} marks, aim for {Math.round((qs[idx]?.marks ?? 0) * perMark)} min)
           </span>
           {next && (

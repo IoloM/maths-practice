@@ -108,7 +108,7 @@ function FilePicker({ kind, loaded, onChange }: { kind: BookletFile; loaded: boo
   return (
     <div className="stack" style={{ gap: 6 }}>
       <label className="row" style={{ alignItems: 'center' }}>
-        <span style={{ flex: 1 }}>
+        <span className="grow">
           {loaded ? <Icon name="check" /> : null} <b>{kind === 'questions' ? 'Question booklet' : 'Worked solutions'}</b>
           <span className="muted small"> · {loaded ? `loaded (${infoCache[kind]?.name ?? 'on this device'})` : kind === 'questions' ? 'needed' : 'optional, to check your answers'}</span>
         </span>
@@ -287,7 +287,7 @@ function ChapterRow({ s, works }: { s: BookletSection; works: BookletWorks }) {
     <li>
       <a className="list-link" href={href(`/booklet/${s.id}`)}>
         <span className="chip">{s.ref}</span>
-        <span style={{ flex: 1 }}>
+        <span className="grow">
           {s.title}
           {p.complete && p.finishedAt && <span className="small muted"> · finished {day(p.finishedAt)}</span>}
         </span>
@@ -430,7 +430,7 @@ function SectionPage({ s }: { s: BookletSection }) {
             <li key={q.id}>
               <a className="list-link" href={href(`/booklet/${s.id}/${q.n}`)}>
                 <span className="chip">Q{q.n}</span>
-                <span style={{ flex: 1 }}>
+                <span className="grow">
                   {q.source}
                   {q.marks ? <span className="muted small"> · {q.marks} marks</span> : null}
                 </span>
@@ -789,7 +789,7 @@ function Record({ query }: { query: URLSearchParams }) {
                         setChosen(n);
                       }}
                     />
-                    <span style={{ flex: 1 }}>
+                    <span className="grow">
                       {s.ref} {s.title}
                     </span>
                     <span className="small muted">

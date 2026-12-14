@@ -76,7 +76,7 @@ export function ChapterPage({ chapter: chRef }: { chapter: string }) {
               {list.map((e) => (
                 <li key={e.id}>
                   <a className="list-link" href={href('/practice', { t: e.id })}>
-                    <span style={{ flex: 1 }}>{e.title}</span>
+                    <span className="grow">{e.title}</span>
                     <Difficulty d={e.difficulty} />
                     <span className="chip">{e.marks} marks</span>
                     {(ppq.get(e.family) ?? 0) > 0 && (

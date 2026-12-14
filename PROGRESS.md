@@ -639,3 +639,28 @@ axe on 13 views in light and dark) — all green.
   `lib/run-through.ts`), so it can't drift between devices. A small synced record (`lib/run-record.ts`)
   keeps the question on screen, the skips and the chosen chapter. Starting again begins a new round.
 - Tests: `tests/run-through.test.ts`, `e2e/run-through.spec.ts`, and the page is in the accessibility checks.
+
+## Phase 31 — Quality pass over everything ✅ (14 Dec 2026)
+
+- **Phones**: every page and all 614 questions were opened at 375px and 320px wide and measured. Off
+  the side of the screen were the "show the model answer" button (74 questions), coordinate boxes (46),
+  long chapter names (14) and the hypothesis-test form (10); nothing is now. Question tools are one row of icons, the
+  empty answer box is shorter, the mark-scheme column is narrower, "Ready to work offline" no longer
+  covers the menu. `e2e/fits.spec.ts` keeps it that way.
+- **Diagrams**: `engine/core/labels.ts` runs on every diagram as it is drawn. It slides a label off a
+  line or another label and widens the picture if one would be cut off. Over 8,400 diagrams, about half
+  had a label touching something; now 4 do. Axis numbers that would touch are spread apart.
+  Histograms and box plots have graph-paper lines. Circles are always round.
+- **Notation**: `engine/templates/notation.ts` runs on every question: 1x → x, + −3t → − 3t, + 0x
+  dropped, e¹ → e, a minus sign rather than a hyphen. Every changed line was worked out before and after
+  (2,605 of them) and none changed value. `validateInstance` now reports what it can't tidy.
+- **Existing questions changed** (the answers are still checked the same way): "Reading frequencies from a
+  histogram" has bars that end on a gridline; "Comparing distributions with box plots" uses gusts in
+  knots instead of "°C × 2"; the exam-style circle question calls the centre A, as C was both the
+  circle and its centre; long decimals in solutions are fractions; a few words and hints.
+- **Work through everything**: time left in the chapter, a line when a chapter is finished, undo for a
+  skip, full marks per chapter, and at the end one more go at each type without full marks.
+- A unit stays on the same line as its number, and a letter with its full stop.
+- **Work through everything looks at what you've already done** (asked for 14 Dec): a question type you've had
+  full marks on anywhere in the app, at any time, is left out and counts as done. One you've only dropped marks
+  on still comes up. Starting again sets that aside (`since` in the saved run) and gives you every type.
