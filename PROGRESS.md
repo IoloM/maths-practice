@@ -681,3 +681,18 @@ axe on 13 views in light and dark) — all green.
   was how two devices' copies were matched, so a question self-marked after it had been saved online came back
   as a second go. Both are now fixed when you finish, goes are matched by when they were opened, and copies
   already saved are read as one (`storage/goes.ts`). The last change to a go wins between devices.
+
+## Phase 33 — Work through everything is a quick check ✅ (15 Dec 2026)
+
+- It asked one of all 431 question types, plus a second go after a dropped mark, so it felt like the same
+  skill over and over. Now it asks one question for each skill and finds out what you don't know; practising
+  is separate. This replaces the second go and the go-back at the end (Phases 30 and 31).
+- `content/skills.ts` groups the question types that test the same skill: 431 types, 202 skills, under half
+  the time. The first type in a group is the one asked. Long exam-style and A* stretch questions are never
+  asked, but full marks on one counts. A type in no group is its own skill. New question types: add them to a
+  group if they test a skill that's already there.
+- A skill is known after full marks, anywhere in the app, on any of its types at least as hard as the one
+  asked. An easier one isn't enough.
+- Less than full marks in the check puts the skill on **What to practise**: on the page, at the end, and
+  linked from Home. Practise opens just that skill's questions, and full marks takes it off the list.
+- A check already under way carries over: its answers are read by skill instead of by type.

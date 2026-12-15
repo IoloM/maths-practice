@@ -7,8 +7,9 @@ worked solutions and mark schemes.
 
 **Live:** https://iolomaths.co.uk/ (also still at https://iolom.github.io/maths-practice/, which offers to move each device's progress across and then forwards)
 
-- Work through everything: one button that gives you one of each question type you haven't had full marks on yet, chapter by chapter; drop
-  a mark and you get one more like it, then move on. It remembers where you are on every device.
+- Work through everything: a quick check that you know it all. One question for each skill (202 of them),
+  chapter by chapter, leaving out any you've already had full marks on. Drop a mark and the skill goes on a
+  "What to practise" list, which you practise separately. It remembers where you are on every device.
 - 431 question types (78,275 verified questions) covering every 9MA0 spec point, plus 183
   explain-and-prove questions: proof, interpretation, modelling assumptions, the large data set and
   "find the error" in a student's working. Long multi-part exam-style questions (9–14 marks) on the

@@ -21,7 +21,7 @@ import { isOpen, mistakesFrom, useMistakeNotes } from '../lib/mistakes';
 import { flagged, useTopicMarks } from '../lib/topics';
 import { savedList, useSaved } from '../lib/saved';
 import { useSpeed } from '../lib/speed-records';
-import { newRun, viewRun, whereIs } from '../lib/run-through';
+import { aboutTime, newRun, viewRun, whereIs } from '../lib/run-through';
 import { useRun } from '../lib/useRun';
 import type { Course } from '../lib/course';
 import { pctOf, weekSummary } from '../lib/week';
@@ -198,28 +198,34 @@ function GroupTile({ todo, admin }: { todo: number | null; admin: boolean }) {
   );
 }
 
-/** One button: every question type in textbook order, carrying on from where you stopped. */
+/** One button: a quick check of every skill in textbook order, carrying on from where you stopped. */
 function RunCard({ attempts, course }: { attempts: Attempt[]; course: Course }) {
   const run = useRun();
   const view = useMemo(() => viewRun(run ?? newRun(), attempts, course), [run, attempts, course]);
-  const at = view.next ? whereIs(view.next) : null;
+  const at = view.next ? whereIs(view.next.check) : null;
   return (
     <section className="card run-card" aria-labelledby="run-h">
       <div className="run-card-text">
         <h2 id="run-h">Work through everything</h2>
         {run && view.done > 0 ? (
           <>
-            <div className="goal-bar" role="progressbar" aria-label="Question types finished" aria-valuemin={0} aria-valuemax={view.total} aria-valuenow={view.done}>
+            <div className="goal-bar" role="progressbar" aria-label="Skills checked" aria-valuemin={0} aria-valuemax={view.total} aria-valuenow={view.done}>
               <span style={{ width: `${(100 * view.done) / view.total}%` }} />
             </div>
             <span className="muted small">
-              {view.done} of {view.total} question types done{at ? ` · next: ${at.section || at.chapter}` : view.skipped.length ? ` · ${view.skipped.length} skipped` : ` · full marks on ${view.full}`}
+              {view.done} of {view.total} skills checked · {view.known} known
+              {at ? ` · next: ${at.section || at.chapter}` : view.skipped.length ? ` · ${view.skipped.length} skipped` : ''}
             </span>
+            {view.gaps.length > 0 && (
+              <a className="small run-here" href={href('/all', { list: 1 })}>
+                {view.gaps.length} to practise
+              </a>
+            )}
           </>
         ) : (
           <span className="muted small">
-            Every chapter in order, one of each question type. Miss a mark and you get one more like it, then move on.
-            {view.had > 0 && ` You’ve already had full marks on ${view.had} of the ${view.total}, so ${view.had === 1 ? 'that one is' : 'those are'} left out.`}
+            A quick check that you know it all: one question for each skill, every chapter in order. Drop a mark and it goes on a list to practise.
+            {view.had > 0 && ` You’ve already had full marks on ${view.had} of the ${view.total}, so ${view.had === 1 ? 'that one is' : 'those are'} left out.`} It should take {aboutTime(view.left)}, and you can stop and carry on whenever you like.
           </span>
         )}
       </div>

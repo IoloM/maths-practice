@@ -9,10 +9,17 @@ import { CHAPTER_BY_REF } from '../content/chapters';
 import { SPEC_BY_REF } from '../content/spec';
 import { href } from '../router';
 import { PastPaperRefs } from '../components/PastPaperRefs';
+import { Icon } from '../components/Icon';
 import { PAST_QUESTIONS } from '../content/past-papers';
 import { useSettings } from '../lib/settings';
 import { SessionSummary, sessionTotals, upToDate } from '../components/SessionSummary';
+import { fullMarks, knows, newRun, skillsFor } from '../lib/run-through';
+import { loadRun, useRun } from '../lib/useRun';
+import { getStore } from '../storage';
 import type { Attempt, Mode } from '../storage/types';
+
+/** self-marks are saved half a second after the last tick (QuestionView): wait for them before deciding what's left */
+const SETTLE_MS = 650;
 
 const PPQ_FAMILIES = [...new Set(PAST_QUESTIONS.flatMap((q) => q.families))];
 
@@ -51,10 +58,38 @@ export function Practice({ query }: { query: URLSearchParams }) {
   const attemptsRef = useRef(attempts);
   attemptsRef.current = attempts;
 
+  // practising the list from Work through everything: a skill drops out once you've had full marks on it
+  const run = useRun();
+  const gaps = useMemo(() => {
+    if (query.get('from') !== 'gaps') return null;
+    const ids = new Set(query.get('t')?.split(','));
+    return skillsFor(settings.course).filter((s) => s.types.some((t) => ids.has(t.id)));
+  }, [query, settings.course]);
+  const [cleared, setCleared] = useState(false);
+  const keepGoing = useRef(false);
+  useEffect(() => {
+    setCleared(false);
+    keepGoing.current = false;
+  }, [gaps]);
+  const full = useMemo(() => (gaps ? fullMarks(run ?? newRun(), attempts) : null), [gaps, run, attempts]);
+  const here = gaps && inst ? gaps.find((s) => s.types.some((t) => t.id === inst.templateId)) : undefined;
+
   const next = useCallback(async () => {
     setError(null);
     try {
-      const pick = await pickNext(cfg, attemptsRef.current, recent.current);
+      let from = cfg;
+      if (gaps && !keepGoing.current) {
+        const full = fullMarks((await loadRun()) ?? newRun(), await (await getStore()).allAttempts());
+        const left = gaps.filter((s) => !knows(s, full));
+        if (!left.length) {
+          setInst(null);
+          setCleared(true);
+          return;
+        }
+        const ids = new Set(left.flatMap((s) => s.types.map((t) => t.id)));
+        from = { ...cfg, templates: cfg.templates?.filter((id) => ids.has(id)) };
+      }
+      const pick = await pickNext(from, attemptsRef.current, recent.current);
       if (!pick) {
         setError('No questions match this selection yet.');
         return;
@@ -66,13 +101,13 @@ export function Practice({ query }: { query: URLSearchParams }) {
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [cfg]);
+  }, [cfg, gaps]);
 
   useEffect(() => {
-    if (!loading && !inst) void next();
-  }, [loading, inst, next]);
+    if (!loading && !inst && !cleared) void next();
+  }, [loading, inst, next, cleared]);
 
-  const title = query.get('from') === 'mistakes' ? 'Putting mistakes right' : query.get('from') === 'saved' ? 'Questions like the ones you saved' : query.get('from') === 'stretch' && (cfg.templates?.length ?? 0) > 1 ? 'A* stretch problems' : cfg.templates?.length === 1 ? ENTRY_BY_ID.get(cfg.templates[0])?.title : cfg.chapters?.length === 1 ? CHAPTER_BY_REF.get(cfg.chapters[0] as never)?.title : cfg.specs?.length === 1 ? `${cfg.specs[0]} ${SPEC_BY_REF.get(cfg.specs[0] as never)?.title ?? ''}` : cfg.families ? 'Topics that have come up on past papers' : cfg.minMarks ? 'Long exam-style questions' : cfg.streams?.length === 1 ? `Mixed practice — ${cfg.streams[0]}` : 'Mixed practice';
+  const title = gaps?.length ? (gaps.length === 1 ? gaps[0].name : 'What to practise') : query.get('from') === 'mistakes' ? 'Putting mistakes right' : query.get('from') === 'saved' ? 'Questions like the ones you saved' : query.get('from') === 'stretch' && (cfg.templates?.length ?? 0) > 1 ? 'A* stretch problems' : cfg.templates?.length === 1 ? ENTRY_BY_ID.get(cfg.templates[0])?.title : cfg.chapters?.length === 1 ? CHAPTER_BY_REF.get(cfg.chapters[0] as never)?.title : cfg.specs?.length === 1 ? `${cfg.specs[0]} ${SPEC_BY_REF.get(cfg.specs[0] as never)?.title ?? ''}` : cfg.families ? 'Topics that have come up on past papers' : cfg.minMarks ? 'Long exam-style questions' : cfg.streams?.length === 1 ? `Mixed practice — ${cfg.streams[0]}` : 'Mixed practice';
   const pool = candidates(cfg).length;
 
   return (
@@ -80,7 +115,7 @@ export function Practice({ query }: { query: URLSearchParams }) {
       <div className="page-head">
         <div>
           <p className="small muted" style={{ margin: 0 }}>
-            {cfg.chapters?.length === 1 ? <a href={href(`/chapter/${cfg.chapters[0]}`)}>← Chapter</a> : <a href={href('/topics')}>← Topics</a>} · {plural(pool, 'question type')}
+            {gaps ? <a href={href('/all', { list: 1 })}>← Work through everything</a> : cfg.chapters?.length === 1 ? <a href={href(`/chapter/${cfg.chapters[0]}`)}>← Chapter</a> : <a href={href('/topics')}>← Topics</a>} · {plural(pool, 'question type')}
           </p>
           <h1>{title}</h1>
         </div>
@@ -97,7 +132,26 @@ export function Practice({ query }: { query: URLSearchParams }) {
         </div>
       )}
       {summary && <SessionSummary session={session} onMore={() => setSummary(false)} />}
-      {!inst && !error && <Loading label="Preparing a question…" />}
+      {cleared && !summary && (
+        <section className="card stack" aria-labelledby="cleared-h">
+          <h2 id="cleared-h">{gaps?.length === 1 ? `${gaps[0].name} is off your list` : 'That’s all of these off your list'}</h2>
+          <div className="btn-row">
+            <a className="btn btn-primary" href={href('/all', { list: 1 })}>
+              Back to Work through everything
+            </a>
+            <button
+              className="btn"
+              onClick={() => {
+                keepGoing.current = true;
+                setCleared(false);
+              }}
+            >
+              Keep practising
+            </button>
+          </div>
+        </section>
+      )}
+      {!inst && !error && !cleared && <Loading label="Preparing a question…" />}
       {!summary && inst && ENTRY_BY_ID.get(inst.templateId) && (
         <QuestionView
           key={`${inst.templateId}:${inst.seed}`}
@@ -106,11 +160,19 @@ export function Practice({ query }: { query: URLSearchParams }) {
           number={n}
           mode={mode}
           onFinished={(a) => setSession((xs) => [...xs, a])}
-          onNext={() => {
+          onNext={async () => {
+            if (gaps) await new Promise((ok) => setTimeout(ok, SETTLE_MS));
             setN((x) => x + 1);
             void next();
           }}
         />
+      )}
+      {!summary && here && full && !keepGoing.current && knows(here, full) && (
+        <div className="session-bar run-note" role="status">
+          <span>
+            <Icon name="check" /> Full marks: <b>{here.name}</b> is off your list.
+          </span>
+        </div>
       )}
       {!summary && inst && ENTRY_BY_ID.get(inst.templateId) && <PastPaperRefs family={ENTRY_BY_ID.get(inst.templateId)!.family} />}
     </div>

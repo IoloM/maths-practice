@@ -99,7 +99,7 @@ function Page({ path, parts, query }: ReturnType<typeof useRoute>) {
     case 'move':
       return <Move />;
     case 'all':
-      return <WorkThrough />;
+      return <WorkThrough query={query} />;
     case 'speed':
       return <Speed key={query.toString()} query={query} />;
     case 'report':

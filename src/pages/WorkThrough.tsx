@@ -8,7 +8,7 @@ import { SessionSummary, sessionTotals, upToDate } from '../components/SessionSu
 import { Loading, ErrorBox, plural } from '../components/bits';
 import { Icon } from '../components/Icon';
 import { pickNext } from '../lib/session';
-import { aboutTime, isFull, newRun, resumeSeed, runSetId, startOver, viewRun, whereIs, type Run, type RunChapter, type RunView } from '../lib/run-through';
+import { aboutTime, fullMarks, isFull, knows, newRun, practiceQuery, resumeSeed, runSetId, skillsFor, startOver, viewRun, whereIs, type Gap, type Run, type RunChapter, type RunView, type Skill } from '../lib/run-through';
 import { loadRun, saveRun, useRun } from '../lib/useRun';
 import { useProgress } from '../lib/useProgress';
 import { useSettings } from '../lib/settings';
@@ -23,14 +23,37 @@ const SETTLE_MS = 650;
 interface Shown {
   inst: Instance;
   setId: string;
-  /** the last go at this type, when this isn't the first */
-  before: Attempt | null;
-  /** which go at this type it is */
-  go: number;
+  skill: Skill;
 }
 
-/** Every question type you haven't had full marks on, in textbook order: one of each, and one more when you drop a mark. */
-export function WorkThrough() {
+/** What to practise: each skill the check found, what you got, and a button to practise it. */
+function GapList({ gaps }: { gaps: Gap[] }) {
+  return (
+    <ul className="list">
+      {gaps.map(({ skill, last }) => {
+        const at = whereIs(skill.check);
+        const title = ENTRY_BY_ID.get(last.templateId)?.title;
+        return (
+          <li key={skill.id} className="run-chapter">
+            <span className="run-chapter-name">
+              {skill.name}
+              <span className="muted small run-here">
+                {at.section || at.chapter} · {scoreOf(last)}/{last.marks}
+                {title && title !== skill.name ? ` on “${title}”` : ''}
+              </span>
+            </span>
+            <a className="btn btn-small run-chapter-end" href={href('/practice', practiceQuery([skill]))} aria-label={`Practise ${skill.name}`}>
+              Practise
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A quick check that you know it all: one question for each skill, and a list of what to practise. */
+export function WorkThrough({ query }: { query: URLSearchParams }) {
   const { settings } = useSettings();
   const course = settings.course;
   const { attempts } = useProgress();
@@ -44,9 +67,9 @@ export function WorkThrough() {
   const session = useMemo(() => upToDate(finishedNow, attempts), [finishedNow, attempts]);
   const [summary, setSummary] = useState(false);
   const [n, setN] = useState(1);
-  /** said once, above the next question: you've just finished a chapter, or skipped a question */
+  /** said once, above the next question: you've just finished a chapter, or skipped a skill */
   const [ended, setEnded] = useState<RunChapter | null>(null);
-  const [skipped, setSkipped] = useState<{ templateId: string; seed: number } | null>(null);
+  const [skipped, setSkipped] = useState<{ skill: Skill; seed: number } | null>(null);
   const busy = useRef(false);
 
   /** Work out what's next from what's saved, and put it on screen. `change` edits the run first. */
@@ -73,12 +96,12 @@ export function WorkThrough() {
         let inst = kept === null ? null : await getInstance(id, kept).catch(() => null);
         if (!inst) {
           const pick = await pickNext({ templates: [id], dmin: 1, dmax: 5 }, all, []);
-          if (!pick) throw new Error('No question of this type is ready. Skip it and carry on.');
+          if (!pick) throw new Error('No question for this skill is ready. Skip it and carry on.');
           inst = await getInstance(id, pick.seed);
         }
         await saveRun({ ...r, now: { templateId: id, seed: inst.seed } });
         setFinished(false);
-        setShown({ inst, setId: runSetId(r), before: v.goes[v.goes.length - 1] ?? null, go: v.goes.length + 1 });
+        setShown({ inst, setId: runSetId(r), skill: v.next });
         window.scrollTo({ top: 0 });
         return v;
       } catch (e) {
@@ -97,34 +120,53 @@ export function WorkThrough() {
 
   // this question's attempt, with any marks you've given yourself since
   const mine = shown && attempts.find((a) => a.setId === shown.setId && a.templateId === shown.inst.templateId && a.seed === shown.inst.seed);
-  const oneMore = !!mine && !isFull(mine) && !shown?.before;
+  const full = useMemo(() => fullMarks(run, attempts), [run, attempts]);
+  const missed = !!mine && !isFull(mine) && !!shown && !knows(shown.skill, full);
 
   const next = async () => {
     if (!shown) return;
-    const { templateId: id, seed } = shown.inst;
-    const chapter = ENTRY_BY_ID.get(id)?.chapter;
+    const { skill } = shown;
+    const { seed } = shown.inst;
+    const { id } = skill;
+    const chapter = skill.check.chapter;
     if (mine && !isFull(mine)) await new Promise((r) => setTimeout(r, SETTLE_MS));
     setN((x) => x + 1);
     const v = await advance(mine ? undefined : (r) => ({ ...r, skipped: [...r.skipped.filter((s) => s !== id), id] }));
-    if (!mine) return setSkipped({ templateId: id, seed });
+    if (!mine) return setSkipped({ skill, seed });
     const c = v?.chapters.find((x) => x.ref === chapter);
-    if (c && c.done === c.total && v?.next && !v.again && v.next.chapter !== chapter) setEnded(c);
+    if (c && c.done === c.total && v?.next && v.next.check.chapter !== chapter) setEnded(c);
   };
-  const unskip = (q: { templateId: string; seed: number }) => void advance((r) => ({ ...r, from: ENTRY_BY_ID.get(q.templateId)?.chapter ?? r.from, skipped: r.skipped.filter((s) => s !== q.templateId), now: q }));
+  const unskip = (q: { skill: Skill; seed: number }) =>
+    void advance((r) => ({ ...r, from: q.skill.check.chapter, skipped: r.skipped.filter((s) => s !== q.skill.id), now: { templateId: q.skill.id, seed: q.seed } }));
 
   const goTo = (ref: string) => {
     setSummary(false);
-    void advance((r) => ({ ...r, from: ref, skipped: r.skipped.filter((id) => ENTRY_BY_ID.get(id)?.chapter !== ref) }));
+    const inChapter = new Set(skillsFor(course).filter((s) => s.check.chapter === ref).map((s) => s.id));
+    void advance((r) => ({ ...r, from: ref, skipped: r.skipped.filter((id) => !inChapter.has(id)) }));
   };
   const restart = () => {
-    if (!window.confirm('Start again from the first chapter? You’ll get every question type this time, including the ones you’ve had full marks on. Your marks and progress are kept.')) return;
+    if (!window.confirm('Start again from the first chapter? It’ll check every skill this time, including the ones you’ve had full marks on. Your marks and progress are kept.')) return;
     void advance((r) => startOver(r));
   };
 
-  const meta = shown ? ENTRY_BY_ID.get(shown.inst.templateId) : undefined;
+  const meta = shown?.skill.check;
   const at = meta ? whereIs(meta) : null;
   const totals = sessionTotals(session);
   const here = view.chapters.find((c) => c.ref === meta?.chapter);
+  // sent here for the list: it comes before the question
+  const listFirst = !!query.get('list');
+  const gapCard = !finished && view.gaps.length > 0 && (
+    <details className="card run-chapters" open={listFirst || undefined}>
+      <summary>What to practise ({view.gaps.length})</summary>
+      <p className="small muted">You didn’t get full marks on these. Do some more of any of them: full marks on a question takes it off the list.</p>
+      <GapList gaps={view.gaps} />
+      {view.gaps.length > 1 && (
+        <a className="btn btn-small" href={href('/practice', practiceQuery(view.gaps.map((g) => g.skill)))}>
+          <Icon name="play" /> Practise all {view.gaps.length}
+        </a>
+      )}
+    </details>
+  );
   return (
     <div className="stack">
       <div className="page-head">
@@ -136,26 +178,27 @@ export function WorkThrough() {
         </div>
       </div>
       <div className="run-progress">
-        <div className="goal-bar" role="progressbar" aria-label="Question types finished" aria-valuemin={0} aria-valuemax={view.total} aria-valuenow={view.done}>
+        <div className="goal-bar" role="progressbar" aria-label="Skills checked" aria-valuemin={0} aria-valuemax={view.total} aria-valuenow={view.done}>
           <span style={{ width: `${(100 * view.done) / view.total}%` }} />
         </div>
         <span className="small">
           <b>
             {view.done} of {view.total}
           </b>{' '}
-          question types done · {view.full} with full marks{view.skipped.length ? ` · ${view.skipped.length}\u00a0skipped` : ''}
+          skills checked · {view.known} known · {view.gaps.length} to practise{view.skipped.length ? ` · ${view.skipped.length}\u00a0skipped` : ''}
         </span>
         {view.had > 0 && (
           <span className="small muted run-here">
-            {view.had === 1 ? '1 is left out because you’d' : `${view.had} are left out because you’d`} already got full marks on {view.had === 1 ? 'it' : 'them'}.
+            {view.had === 1 ? '1 is left out because you’d already got full marks on it.' : `${view.had} are left out because you’d already got full marks on them.`}
           </span>
         )}
         {here && here.done < here.total && (
           <span className="small muted run-here">
-            This chapter: {here.done} of {here.total} · {aboutTime(here.left)} left
+            This chapter: {here.done} of {here.total} · {aboutTime(here.left)} left · the whole check: {aboutTime(view.left)} left
           </span>
         )}
       </div>
+      {listFirst && gapCard}
       {error && <ErrorBox>{error}</ErrorBox>}
       {session.length > 0 && !summary && (
         <div className="session-bar small" role="status">
@@ -171,23 +214,21 @@ export function WorkThrough() {
       {!shown && !finished && !error && <Loading label="Finding your next question…" />}
       {finished && !summary && (
         <section className="card stack" aria-labelledby="run-done-h">
-          <h2 id="run-done-h">{view.skipped.length ? 'That’s every question type except the ones you skipped' : 'That’s every question type'}</h2>
+          <h2 id="run-done-h">{view.skipped.length ? 'That’s every skill except the ones you skipped' : 'That’s every skill checked'}</h2>
           <p style={{ margin: 0 }}>
-            Full marks on {view.full} of {view.total}.{view.missed.length > 0 ? ' You can have one more go at each of the rest.' : ''}
+            You know {view.known} of {view.total}. {view.gaps.length ? `Here ${view.gaps.length === 1 ? 'is the one' : `are the ${view.gaps.length}`} to practise: full marks on a question takes it off the list.` : view.skipped.length ? '' : 'Nothing left to practise.'}
           </p>
+          {view.gaps.length > 0 && <GapList gaps={view.gaps} />}
           <div className="btn-row">
             {view.skipped.length > 0 && (
               <button className="btn btn-primary" onClick={() => void advance((r) => ({ ...r, skipped: [] }))}>
                 <Icon name="play" /> {view.skipped.length === 1 ? 'Do the skipped one' : `Do the ${view.skipped.length} skipped ones`}
               </button>
             )}
-            {view.missed.length > 0 && (
-              <button
-                className={`btn ${view.skipped.length ? '' : 'btn-primary'}`}
-                onClick={() => void advance((r) => ({ ...r, extra: (r.extra ?? 0) + 1, skipped: r.skipped.filter((id) => !view.missed.includes(id)) }))}
-              >
-                <Icon name="play" /> {view.missed.length === 1 ? 'Go back to the one without full marks' : `Go back to the ${view.missed.length} without full marks`}
-              </button>
+            {view.gaps.length > 1 && (
+              <a className={`btn ${view.skipped.length ? '' : 'btn-primary'}`} href={href('/practice', practiceQuery(view.gaps.map((g) => g.skill)))}>
+                <Icon name="play" /> Practise all {view.gaps.length}
+              </a>
             )}
             <button className="btn" onClick={restart}>
               <Icon name="refresh" /> Start again
@@ -199,36 +240,23 @@ export function WorkThrough() {
         <div className="session-bar run-note" role="status">
           <span>
             <Icon name="check" /> <b>{CHAPTER_BY_REF.get(ended.ref as never)?.title} done.</b>{' '}
-            {ended.full === ended.total ? `Full marks on all ${ended.total}.` : `Full marks on ${ended.full} of ${ended.total}.`}
+            {ended.gaps ? `You know ${ended.known} of ${ended.total}; ${ended.gaps} to practise.` : `You know all ${ended.total}.`}
           </span>
         </div>
       )}
       {!summary && skipped && (
         <div className="session-bar run-note" role="status">
           <span>
-            Skipped <b>{ENTRY_BY_ID.get(skipped.templateId)?.title}</b>. It comes back at the end.
+            Skipped <b>{skipped.skill.name}</b>. It comes back at the end.
           </span>
           <button className="btn btn-small" onClick={() => unskip(skipped)}>
             Bring it back now
           </button>
         </div>
       )}
-      {!summary && shown?.before && (
-        <div className="session-bar run-note" role="status">
-          {shown.go === 2 ? (
-            <span>
-              <b>Second go.</b> You got {scoreOf(shown.before)}/{shown.before.marks} on the first, so here’s another of the same type. After this one you move on.
-            </span>
-          ) : (
-            <span>
-              <b>One more go.</b> You got {scoreOf(shown.before)}/{shown.before.marks} last time.
-            </span>
-          )}
-        </div>
-      )}
       {!summary && shown && meta && (
         <div className="stack" data-question={`${shown.inst.templateId}:${shown.inst.seed}`}>
-          <h2 className="run-type">{meta.title}</h2>
+          <h2 className="run-type">{shown.skill.name}</h2>
           <QuestionView
             key={`${shown.inst.templateId}:${shown.inst.seed}`}
             inst={shown.inst}
@@ -239,14 +267,25 @@ export function WorkThrough() {
             clock
             onFinished={(a) => setSession((xs) => [...xs, a])}
             onNext={() => void next()}
-            nextLabel={oneMore ? 'Try another like this' : 'Next question type'}
+            nextLabel="Next skill"
           />
+          {missed && (
+            <div className="session-bar run-note" role="status">
+              <span>
+                Without full marks, <b>{shown.skill.name}</b> goes on your list to practise.
+              </span>
+              <a className="btn btn-small" href={href('/practice', practiceQuery([shown.skill]))}>
+                Practise it now
+              </a>
+            </div>
+          )}
           <PastPaperRefs family={meta.family} />
         </div>
       )}
+      {!listFirst && gapCard}
       <details className="card run-chapters">
         <summary>All chapters</summary>
-        <p className="small muted">Pick a chapter to carry on from there. Anything you haven’t done before it comes round again at the end.</p>
+        <p className="small muted">Pick a chapter to carry on from there. Anything you haven’t checked before it comes round again at the end.</p>
         <ul className="list">
           {view.chapters.map((c) => {
             const ch = CHAPTER_BY_REF.get(c.ref as never)!;
@@ -257,7 +296,8 @@ export function WorkThrough() {
                   {ch.title}{' '}
                   <span className="muted small">
                     {BOOK_NAMES[ch.book]}
-                    {c.done > 0 ? ` · full marks on ${c.full}` : ''}
+                    {c.known > 0 ? ` · ${c.known} known` : ''}
+                    {c.gaps > 0 ? ` · ${c.gaps} to practise` : ''}
                     {c.skipped > 0 ? ` · ${c.skipped} skipped` : ''}
                   </span>
                 </span>
