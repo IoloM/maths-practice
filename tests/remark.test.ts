@@ -39,6 +39,18 @@ describe('re-checking past answers', () => {
     expect(await remarkPastAnswers()).toBe(0);
   });
 
+  it('gives {x < 3} U {x > 8} its marks, and leaves a wrong set alone', async () => {
+    const store = await getStore();
+    await store.putSetting('remarked:set-notation', false);
+    // seed 2: f(x) decreasing for x < 3 or x > 8
+    const set = (response: string, finishedAt: number): Attempt => ({ ...attempt([], finishedAt), templateId: 'p1.12.increasing-decreasing', seed: 2, parts: [{ label: '', response, auto: { score: 0, max: 5, verdict: 'invalid' }, self: null, hints: 0 }] });
+    await store.addAttempt(set('\\left\\lbrace x<3\\right\\rbrace U\\left\\lbrace x>8\\right\\rbrace', 8000));
+    await store.addAttempt(set('\\left\\lbrace x<4\\right\\rbrace U\\left\\lbrace x>8\\right\\rbrace', 9000));
+    expect(await remarkPastAnswers()).toBe(1);
+    const scores = (await store.allAttempts()).filter((a) => a.finishedAt >= 8000).map((a) => [a.finishedAt, a.parts[0].auto?.score]);
+    expect(scores).toEqual([[8000, 5], [9000, 0]]);
+  });
+
   it('the re-checked copy wins when devices merge', () => {
     const empty: Snapshot = { attempts: [], drafts: [], cards: [], sets: [] };
     const old = { ...attempt(['1+root(6)/3', '1-root(6)/3'], 5000), id: 7 };

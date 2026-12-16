@@ -4,21 +4,30 @@
  * looks at the answers the improvement could change, and only ever raises a mark.
  *
  * 7 Dec 2026: "root" is read as a square root, so 1 ± root(6)/3 for 3x² − 6x + 1 = 0 is right.
+ * 16 Dec 2026: sets of values are read however they're written, so {x < 3} U {x > 8} is right.
  */
 import { getStore } from '../storage';
 import { notifyProgress } from './record';
-import type { Attempt } from '../storage/types';
-import type { FtValue } from '../engine/marking/types';
+import type { AnswerSpec, FtValue } from '../engine/marking/types';
 
-const DONE_KEY = 'remarked:root-as-sqrt';
-const usedRoot = (r: unknown) => r !== null && r !== undefined && /root/i.test(JSON.stringify(r));
-/** an answer that used "root" and wasn't given full marks */
-const mightChange = (a: Attempt) => a.parts.some((p) => p.auto && p.auto.score < p.auto.max && usedRoot(p.response));
+interface Improvement {
+  key: string;
+  /** could this answer be read better now? */
+  touches: (response: unknown) => boolean;
+  type?: AnswerSpec['type'];
+}
+const IMPROVEMENTS: Improvement[] = [
+  { key: 'remarked:root-as-sqrt', touches: (r) => r !== null && r !== undefined && /root/i.test(JSON.stringify(r)) },
+  { key: 'remarked:set-notation', touches: (r) => typeof r === 'string' && /[<>≤≥≠∈∪{(\[]|\\(le|ge|lt|gt|ne|in|cup|lbrace|lbrack)/.test(r), type: 'interval' },
+];
 
 export async function remarkPastAnswers(): Promise<number> {
   const store = await getStore();
-  if (await store.getSetting<boolean>(DONE_KEY, false)) return 0;
-  const todo = (await store.allAttempts()).filter(mightChange);
+  const due: Improvement[] = [];
+  for (const i of IMPROVEMENTS) if (!(await store.getSetting<boolean>(i.key, false))) due.push(i);
+  if (!due.length) return 0;
+  const touched = (r: unknown, type?: AnswerSpec['type']) => due.some((i) => (!type || !i.type || i.type === type) && i.touches(r));
+  const todo = (await store.allAttempts()).filter((a) => a.parts.some((p) => p.auto && p.auto.score < p.auto.max && touched(p.response)));
   let changed = 0;
   if (todo.length) {
     const [{ loadTemplate }, { generateInstance }, { markPart }] = await Promise.all([import('../content/bank'), import('../engine/templates/validate'), import('../engine/marking/mark')]);
@@ -33,7 +42,7 @@ export async function remarkPastAnswers(): Promise<number> {
           if (!part || part.label !== p.label || p.response === null) return p;
           const r = markPart(part, p.response, prev);
           prev[part.label] = r.value ? { ...r.value, correct: r.verdict === 'correct' && !r.ft } : { correct: r.verdict === 'correct' };
-          if (!p.auto || r.score <= p.auto.score || !usedRoot(p.response)) return p;
+          if (!p.auto || r.score <= p.auto.score || !touched(p.response, part.answer.type)) return p;
           better = true;
           return { ...p, auto: { ...p.auto, score: r.score, verdict: r.verdict, ft: r.ft, errorId: r.errorId } };
         });
@@ -46,7 +55,7 @@ export async function remarkPastAnswers(): Promise<number> {
       }
     }
   }
-  await store.putSetting(DONE_KEY, true);
+  for (const i of due) await store.putSetting(i.key, true);
   if (changed) notifyProgress();
   return changed;
 }

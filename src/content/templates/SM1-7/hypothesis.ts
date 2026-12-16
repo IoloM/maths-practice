@@ -172,7 +172,7 @@ const crOne = defineTemplate({
     const ctx = pickContext(r);
     const h1 = side === 'upper' ? '>' : '<';
     const set = side === 'upper' ? [iv(num(c), INF, true, false)] : [iv(neg(INF), num(c), false, true)];
-    const CR: IntervalSpec = ans.interval(set, 'X', { integer: true });
+    const CR: IntervalSpec = ans.interval(set, 'X', { integer: true, max: n });
     const SL = ans.num(actual, { dp: 4 });
     const obs = side === 'upper' ? r.int(Math.max(0, c - 3), Math.min(n, c + 2)) : r.int(Math.max(0, c - 2), c + 3);
     const inCR = side === 'upper' ? obs >= c : obs <= c;
@@ -199,7 +199,7 @@ const crOne = defineTemplate({
             md`$${side === 'upper' ? pX('>=', edge[0]) : pX('<=', edge[1])} = ${d4(side === 'upper' ? edgeP[0] : edgeP[1])}$, which is more than $${pTex(alpha)}$.`,
           ],
           errors: [
-            err('one-too-far', ans.interval(side === 'upper' ? [iv(num(c - 1), INF, true, false)] : [iv(neg(INF), num(c + 1), false, true)], 'X', { integer: true }), md`The probability of that region exceeds $${pTex(alpha)}$ — move the boundary one value further into the tail.`, 1),
+            err('one-too-far', ans.interval(side === 'upper' ? [iv(num(c - 1), INF, true, false)] : [iv(neg(INF), num(c + 1), false, true)], 'X', { integer: true, max: n }), md`The probability of that region exceeds $${pTex(alpha)}$ — move the boundary one value further into the tail.`, 1),
           ],
           solution: [
             md`Under $\mathrm{H_0}$, $X \sim \mathrm{B}(${n}, ${pTex(p)})$.`,
@@ -266,7 +266,7 @@ const crTwo = defineTemplate({
     const pl = binomCdf(n, p, lo),
       pu = 1 - binomCdf(n, p, hi - 1);
     const ctx = pickContext(r);
-    const CR = ans.interval([iv(neg(INF), num(lo), false, true), iv(num(hi), INF, true, false)], 'X', { integer: true });
+    const CR = ans.interval([iv(neg(INF), num(lo), false, true), iv(num(hi), INF, true, false)], 'X', { integer: true, max: n });
     const SL = ans.num(pl + pu, { dp: 4 });
     const crTex = answerTex(CR);
     return {

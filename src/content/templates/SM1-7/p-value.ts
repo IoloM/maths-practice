@@ -64,8 +64,8 @@ const pValueAcceptance = defineTemplate({
     const no = md`Do not reject $\mathrm{H_0}$: there is insufficient evidence at the $${pct(alpha)}$ level that the proportion of ${ctx.noun} has ${dir}.`;
     const proof = md`${reject ? 'Reject' : 'Do not reject'} $\mathrm{H_0}$: this proves that the proportion of ${ctx.noun} has ${reject ? dir : 'not changed'}.`;
     const C: ChoiceSpec = ans.choice([yes, no, proof], reject ? 0 : 1);
-    const AR: IntervalSpec = ans.interval(side === 'upper' ? [iv(neg(INF), num(c - 1), false, true)] : [iv(num(c + 1), INF, true, false)], 'X', { integer: true });
-    const CRwrong = ans.interval(side === 'upper' ? [iv(num(c), INF, true, false)] : [iv(neg(INF), num(c), false, true)], 'X', { integer: true });
+    const AR: IntervalSpec = ans.interval(side === 'upper' ? [iv(neg(INF), num(c - 1), false, true)] : [iv(num(c + 1), INF, true, false)], 'X', { integer: true, max: n });
+    const CRwrong = ans.interval(side === 'upper' ? [iv(num(c), INF, true, false)] : [iv(neg(INF), num(c), false, true)], 'X', { integer: true, max: n });
     const edge = side === 'upper' ? [1 - binomCdf(n, p, c - 2), 1 - binomCdf(n, p, c - 1)] : [binomCdf(n, p, c + 1), binomCdf(n, p, c)];
     const statOp = side === 'upper' ? '>=' : '<=';
     return {

@@ -696,3 +696,21 @@ axe on 13 views in light and dark) — all green.
 - Less than full marks in the check puts the skill on **What to practise**: on the page, at the end, and
   linked from Home. Practise opens just that skill's questions, and full marks takes it off the list.
 - A check already under way carries over: its answers are read by skill instead of by type.
+
+## Phase 34 — Sets and unions are read however they're written ✅ (16 Dec 2026)
+
+- `{x < 3} U {x > 8}` was refused with "Unexpected {". Now every answer that is a set of values takes
+  inequalities, intervals or set notation: `{x : x < 3}`, `{x | x < 3}`, `{x ∈ ℝ : …}`, `{x < 3}`, a typed U for
+  ∪, "union", R for ℝ, (−∞, 3) ∪ (8, ∞), ℝ∖{2}, (x < 3) or (x > 8), and {0, 1, 2} for critical regions.
+  `parseSet` in `marking/parse.ts`; other answer types are read as before.
+- "x ∈ ℝ, x < 3" and "x > 3, x < 8" mean "and". They were read as "or" and marked wrong.
+- Questions that ask for set notation take intervals for full marks. `{x < 3}` gets them too, with a tip to
+  start with "x :" in the exam. Plain inequalities still lose the mark.
+- Critical regions know n (`max` on the answer), so 9 ⩽ X ⩽ 20 is the same as X ⩾ 9.
+- The maths box was part of the trouble (`answers/brackets.ts`): the space bar jumped out of a bracket still
+  being typed, and a } after a fraction or root was added twice. Fixed in every maths box. In set answers a
+  typed U shows as ∪, and <, ∪ or a comma after a fraction comes out of it.
+- A row of buttons under these answers: ⩽ ⩾ or ∪ ∞ {x : }. Both kinds of answer box, at the cursor.
+- Past answers turned down for this are re-marked once on each device (`progress/remark.ts`); marks only go up.
+- `tests/set-notation.test.ts` writes the right answer to every such question in every form, and wrong sets
+  the same ways. `e2e/set-notation.spec.ts` types into the real maths box, which the other tests don't.

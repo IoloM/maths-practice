@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { AnswerSpec, NumericSpec, ExactSpec, Response } from '../../engine/marking/types';
+import type { AnswerSpec, IntervalSpec, NumericSpec, ExactSpec, Response } from '../../engine/marking/types';
 import { MathText, Tex } from '../MathText';
 import { MathField } from './MathField';
 import { choiceOrder } from '../../lib/choiceOrder';
@@ -15,6 +15,9 @@ interface Props {
   /** in a set with many questions, include the question number in labels */
   questionNumber?: number;
 }
+
+/** the letter to put in {x : …}. A range can be written with f(x) or y, and y reads better there */
+const setVariable = (s: IntervalSpec) => (s.aliases?.length ? s.aliases[s.aliases.length - 1] : s.v === 'theta' ? 'θ' : s.v);
 
 const asStr = (r: Response | undefined) => (typeof r === 'string' ? r : '');
 const asArr = (r: Response | undefined, n: number) => {
@@ -76,7 +79,7 @@ export function AnswerInput({ spec, value, onChange, onSubmit, disabled, partLab
     case 'equation':
     case 'interval':
       return (
-        <div className="answer-field">
+        <div className={`answer-field${spec.type === 'interval' ? ' has-keys' : ''}`}>
           {label}
           <MathField
             id={id}
@@ -85,6 +88,7 @@ export function AnswerInput({ spec, value, onChange, onSubmit, disabled, partLab
             onEnter={onSubmit}
             ariaLabel={`Answer for ${where}`}
             disabled={disabled}
+            sets={spec.type === 'interval' ? { v: setVariable(spec) } : undefined}
             placeholder={spec.type === 'interval' ? 'e.g. x < 2 or x > 5' : spec.type === 'equation' ? 'e.g. y = 3x - 2' : undefined}
           />
           {unit}

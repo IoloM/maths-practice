@@ -6,7 +6,7 @@ import { awrt, nearMiss, plainLiteral } from './accuracy';
 import { checkIntegral, close, equationsEquivalent, equivalent } from './equivalence';
 import { equationFormErrors, formErrors } from './forms';
 import { integerSetsEqual, setsEqual, statementToSet, toNumSet, endpoints, normalise, type NumSet } from './intervals';
-import { ParseError, parseExpr, parseStatement, expandPm, type Statement } from './parse';
+import { ParseError, parseExpr, parseSet, parseStatement, expandPm, type Clause, type Statement } from './parse';
 import type {
   AnswerSpec,
   CoordSpec,
@@ -301,32 +301,40 @@ export function applyAliases(s: string, aliases: string[], v: string): string {
   return t;
 }
 
+const shownName = (spec: IntervalSpec) => spec.aliases?.[0] ?? (spec.v === 'theta' ? 'θ' : spec.v);
+/** {x : …}, {…}, x ∈ a set, or an interval; "x ∈ ℝ" on its own says nothing */
+const isSetNotation = (c: Clause): boolean => c.kind === 'set' || c.kind === 'list' || c.kind === 'tuple' || (c.kind === 'in' && c.set.clauses.some((x) => x.kind !== 'reals'));
+/** "x < 3 x > 8" with nothing between, which reads as x < 3x > 8 */
+const runTogether = (c: Clause, v: string): boolean => c.kind === 'rel' && c.terms.slice(1, -1).some((t) => t.k === 'mul' && freeSyms(t).has(v));
+
 export function compareInterval(spec: IntervalSpec, r: Response): Cmp {
   const raw = asString(r);
-  const st = parseOrInvalid(() => parseStatement(spec.aliases?.length ? applyAliases(raw, spec.aliases, spec.v) : raw));
+  const st = parseOrInvalid(() => parseSet(spec.aliases?.length ? applyAliases(raw, spec.aliases, spec.v) : raw, spec.v));
   if (isCmp(st)) return st;
   const S = statementToSet(st, spec.v);
   if (!S) {
-    const name = spec.aliases?.[0] ?? (spec.v === 'theta' ? 'θ' : spec.v);
+    const name = shownName(spec);
     if (spec.aliases?.length && spec.v !== 'x' && statementToSet(st, 'x')) return wrong([`This asks for a set of values of ${name}, not of x.`]);
-    return { status: 'invalid', messages: [`Write your answer as inequalities in ${name}, e.g. ${name} < 2 or ${name} > 5, or in set notation.`] };
+    if (st.clauses.some((c) => runTogether(c, spec.v))) return { status: 'invalid', messages: ['Put the word "or" (or ∪) between your two inequalities.'] };
+    return { status: 'invalid', messages: [`Write your answer as inequalities, e.g. ${name} < 2 or ${name} > 5, or in set notation, e.g. {${name} : ${name} < 2} ∪ {${name} : ${name} > 5}.`] };
   }
   const T = toNumSet(spec.set);
   let equal: boolean;
   if (spec.integer) {
-    const eps = endpoints(T);
-    const lo = Math.floor(Math.min(...eps, 0)) - 3,
-      hi = Math.ceil(Math.max(...eps, 0)) + 3;
-    equal = integerSetsEqual(S, T, lo, hi);
+    const hi = spec.max ?? Math.ceil(Math.max(...endpoints(T), 0)) + 3;
+    equal = integerSetsEqual(S, T, 0, hi);
   } else if (spec.endsEither) {
     const closed = (A: NumSet) => normalise(A.map((i) => ({ ...i, loC: isFinite(i.lo) || i.loC, hiC: isFinite(i.hi) || i.hiC })));
     equal = setsEqual(closed(S), closed(T));
   } else equal = setsEqual(S, T);
   if (equal) {
-    if (spec.setNotation && !st.clauses.some((c) => c.kind === 'set' || c.kind === 'in')) {
+    if (spec.setNotation && !st.clauses.some(isSetNotation)) {
       return acc(['Correct region — but the question asks for set notation, e.g. {x : x < 2} ∪ {x : x > 5}.'], undefined, 1, 'set-notation');
     }
-    return ok();
+    const tips: string[] = [];
+    if (st.clauses.some((c) => c.kind === 'set' && c.v === null)) tips.push(`In the exam start each set with "${shownName(spec)} :", e.g. {${shownName(spec)} : ${shownName(spec)} < 2}.`);
+    if (st.seps.includes(',') && S.length === 1 && isFinite(S[0].lo) && isFinite(S[0].hi) && !spec.integer) tips.push('Clearer with "and", or as one inequality: a comma can be read as "or".');
+    return ok(undefined, tips);
   }
   if (S.length === 0) return wrong(['Your inequalities have no solutions — check whether you need "or" rather than "and".']);
   const se = endpoints(S),

@@ -13,14 +13,21 @@ export class ParseError extends Error {
 }
 
 export type RelOp = '=' | '<' | '>' | '<=' | '>=' | '!=';
-export type Sep = ',' | ';' | 'or' | 'and' | 'cup' | 'cap';
+/** 'minus' takes one set away from another: ℝ \\ {3} */
+export type Sep = ',' | ';' | 'or' | 'and' | 'cup' | 'cap' | 'minus';
 
 export type Clause =
   | { kind: 'expr'; e: Expr }
   | { kind: 'rel'; terms: Expr[]; ops: RelOp[] }
   | { kind: 'tuple'; items: Expr[]; open: '(' | '['; close: ')' | ']' }
   | { kind: 'in'; e: Expr; set: Statement }
-  | { kind: 'set'; v: string; cond: Statement }
+  /** {x : cond} or {x ∈ base : cond}; v is null when the "x :" was left out, as in {x < 3} */
+  | { kind: 'set'; v: string | null; cond: Statement; base?: Statement }
+  /** (x < 3) */
+  | { kind: 'group'; st: Statement }
+  /** {0, 1, 2}, or {9, 10, …, 20} */
+  | { kind: 'list'; items: Clause[] }
+  | { kind: 'dots' }
   | { kind: 'vector'; comps: Expr[] }
   | { kind: 'empty' }
   | { kind: 'reals' };
@@ -56,6 +63,8 @@ type Tok =
   | { t: 'amp' }
   | { t: 'empty' }
   | { t: 'reals' }
+  | { t: 'setminus' }
+  | { t: 'dots' }
   | { t: 'eof' };
 
 const FN_WORDS: Record<string, Fn> = {
@@ -109,6 +118,8 @@ const UNICODE: [RegExp, string][] = [
   [/³/g, '^3'],
   [/⁻¹/g, '^{-1}'],
   [/ℝ/g, '\\mathbb{R}'],
+  [/∖/g, '\\setminus '],
+  [/…/g, '\\ldots '],
 ];
 
 function tokenize(src: string): Tok[] {
@@ -268,9 +279,11 @@ function tok(s: string): Tok[] {
           push({ t: 'pm' });
           continue;
         case 'cup':
+        case 'bigcup':
           push({ t: 'sep', v: 'cup' });
           continue;
         case 'cap':
+        case 'bigcap':
           push({ t: 'sep', v: 'cap' });
           continue;
         case 'lor':
@@ -312,12 +325,35 @@ function tok(s: string): Tok[] {
         case 'circ':
           push({ t: 'deg' });
           continue;
+        case 'setminus':
+        case 'smallsetminus':
+        case 'backslash':
+          push({ t: 'setminus' });
+          continue;
+        case 'ldots':
+        case 'cdots':
+        case 'dots':
+        case 'dotsc':
+          push({ t: 'dots' });
+          continue;
+        case 'R':
+        case 'reals':
+        case 'Reals':
+          push({ t: 'reals' });
+          continue;
         case 'emptyset':
         case 'varnothing':
           push({ t: 'empty' });
           continue;
         case '\\':
           push({ t: 'rowsep' });
+          continue;
+        case 'middle':
+          // MathLive sends the bar in {x | x < 3} as \\middle{\\vert}
+          if (s.startsWith('{\\vert}', i)) {
+            i += 7;
+            push({ t: 'bar' });
+          }
           continue;
         case 'left':
         case 'right':
@@ -400,6 +436,11 @@ function tok(s: string): Tok[] {
     if (c === '{') {
       push({ t: 'open', v: '{' });
       i++;
+      continue;
+    }
+    if (s.startsWith('...', i)) {
+      push({ t: 'dots' });
+      i += 3;
       continue;
     }
     if (/[0-9.]/.test(c)) {
@@ -515,7 +556,11 @@ class Parser {
   private i = 0;
   private absDepth = 0;
   degrees = false;
-  constructor(private readonly toks: Tok[]) {}
+  /** v: reading a set of values of v (parseSet), where braces, U and "x ∈ ℝ :" mean what they do in set notation */
+  constructor(
+    private readonly toks: Tok[],
+    private readonly v: string | null = null,
+  ) {}
 
   peek(o = 0): Tok {
     return this.toks[Math.min(this.i + o, this.toks.length - 1)];
@@ -550,13 +595,64 @@ class Parser {
       }
       if (stopAtClose && t.t === 'close') break;
       if (t.t === 'eof') break;
+      if (this.v !== null) {
+        // x ∈ ℝ : x < 3
+        if (t.t === 'colon' && clauses[clauses.length - 1].kind === 'in') {
+          this.next();
+          seps.push('and');
+          clauses.push(this.clause());
+          continue;
+        }
+        if (this.atSetMinus()) {
+          this.next();
+          seps.push('minus');
+          clauses.push(this.clause());
+          continue;
+        }
+        if (isBrace(t)) throw new ParseError('Put ∪ or the word "or" between the two sets.');
+      }
       throw new ParseError('Could not read the whole answer — check brackets and operators');
     }
     return { clauses, seps, degrees: this.degrees };
   }
 
+  /** ℝ \\ {3}, also typed ℝ/{3} or ℝ − {3} */
+  private atSetMinus(): boolean {
+    return this.peek().t === 'setminus' || ((this.isOp('/') || this.isOp('-')) && isBrace(this.peek(1)));
+  }
+
+  /** (x < 3) with the brackets round the whole inequality */
+  private inBrackets(): boolean {
+    let depth = 0;
+    for (let k = 0; ; k++) {
+      const t = this.peek(k);
+      if (t.t === 'open') depth++;
+      else if (t.t === 'close' && --depth === 0) return false;
+      else if (t.t === 'eof') return false;
+      else if (t.t === 'rel' && depth === 1) return true;
+    }
+  }
+
   clause(): Clause {
+    if (this.v !== null) {
+      // "x : x < 3" without its braces
+      const p = this.peek();
+      if (p.t === 'id' && p.v === this.v && this.peek(1).t === 'colon') this.i += 2;
+    }
     const t = this.peek();
+    if (this.v !== null) {
+      if (isBrace(t)) return this.braceSet();
+      if (t.t === 'open' && t.v === '(' && this.inBrackets()) {
+        this.next();
+        const st = this.statement(true);
+        if (this.next().t !== 'close') throw new ParseError('A bracket is not closed');
+        return { kind: 'group', st };
+      }
+      if (t.t === 'dots') {
+        this.next();
+        return { kind: 'dots' };
+      }
+    }
     if (t.t === 'empty') {
       this.next();
       return { kind: 'empty' };
@@ -574,7 +670,8 @@ class Parser {
       const sb = this.trySetBuilder();
       if (sb) return sb;
     }
-    const first = this.sum();
+    // "x < 3 or > 8": the second one is about x too
+    const first = this.v !== null && t.t === 'rel' ? sym(this.v) : this.sum();
     const p = this.peek();
     if (p.t === 'in') {
       this.next();
@@ -598,6 +695,7 @@ class Parser {
     const seps: Sep[] = [];
     const one = (): Clause => {
       const t = this.peek();
+      if (this.v !== null && isBrace(t)) return this.braceSet();
       if (t.t === 'open' && (t.v === '(' || t.v === '[')) {
         const tup = this.tryTuple();
         if (tup) return tup;
@@ -617,11 +715,57 @@ class Parser {
       throw new ParseError('Could not read the set after ∈');
     };
     clauses.push(one());
-    while (this.peek().t === 'sep' && ['cup', 'cap'].includes((this.peek() as { v: string }).v)) {
-      seps.push((this.next() as { v: Sep }).v);
+    for (;;) {
+      const t = this.peek();
+      if (this.v !== null && this.atSetMinus()) {
+        this.next();
+        seps.push('minus');
+      } else if (t.t === 'sep' && (t.v === 'cup' || t.v === 'cap')) {
+        // "x ∈ (1, 2) ∪ x ∈ (3, 4)": the second part starts again with x
+        if (this.v !== null && this.peek(1).t === 'id') break;
+        this.next();
+        seps.push(t.v);
+      } else break;
       clauses.push(one());
     }
     return { clauses, seps, degrees: this.degrees };
+  }
+
+  /** {x : x < 3}, {x | x < 3}, {x ∈ ℝ : x < 3}, {x < 3}, {3 < x < 8}, {1, 2, 3}, {} */
+  private braceSet(): Clause {
+    this.next(); // {
+    const close = () => {
+      if (this.next().t !== 'close') throw new ParseError('A { bracket is not closed');
+    };
+    if (this.peek().t === 'close') {
+      this.next();
+      return { kind: 'empty' };
+    }
+    const head = this.peek();
+    const after = this.peek(1);
+    const bar = (t: Tok) => t.t === 'colon' || t.t === 'bar';
+    const comma = (t: Tok) => t.t === 'sep' && (t.v === ',' || t.v === ';');
+    let v: string | null = null;
+    let base: Statement | undefined;
+    if (head.t === 'id' && (bar(after) || (comma(after) && head.v === this.v))) {
+      v = head.v;
+      this.i += 2;
+    } else if (head.t === 'id' && after.t === 'in') {
+      v = head.v;
+      this.i += 2;
+      base = this.setExpr();
+      const t = this.peek();
+      if (t.t === 'close') {
+        this.next();
+        return { kind: 'set', v, cond: base };
+      }
+      if (!bar(t) && !comma(t)) throw new ParseError('Could not read the set notation — write it like {x : x < 3}');
+      this.next();
+    }
+    const cond = this.statement(true);
+    close();
+    if (v === null && cond.clauses.every((c) => c.kind === 'expr' || c.kind === 'dots') && cond.seps.every((x) => x === ',' || x === ';')) return { kind: 'list', items: cond.clauses };
+    return { kind: 'set', v, cond, base };
   }
 
   private tryTuple(): Clause | null {
@@ -996,6 +1140,8 @@ class Parser {
   }
 }
 
+const isBrace = (t: Tok) => t.t === 'open' && (t.v === 'lbrace' || t.v === '{');
+
 function endsWithNumber(e: Expr): boolean {
   if (e.k === 'num' || e.k === 'dec') return true;
   if (e.k === 'mul') return endsWithNumber(e.a[e.a.length - 1]);
@@ -1028,6 +1174,56 @@ export function parseStatement(src: string): Statement {
   if (!src || !src.trim()) throw new ParseError('No answer entered');
   const p = new Parser(tokenize(src));
   return p.statement();
+}
+
+/**
+ * A set of values of v, however it's written: inequalities, intervals or set notation. Beyond
+ * parseStatement: { } are set brackets with or without "x :", a typed U is ∪, R is ℝ, "in" is ∈, and
+ * a bracket typed twice or left open at the end is forgiven.
+ */
+export function parseSet(src: string, v: string): Statement {
+  if (!src || !src.trim()) throw new ParseError('No answer entered');
+  const words = src
+    .replace(/(?<![\\a-zA-Z])union(?![a-zA-Z])/gi, '\\cup ')
+    .replace(/(?<![\\a-zA-Z])intersect(ion)?(?![a-zA-Z])/gi, '\\cap ');
+  const p = new Parser(asSetTokens(tokenize(words), v), v);
+  return p.statement();
+}
+
+function asSetTokens(toks: Tok[], v: string): Tok[] {
+  const isId = (t: Tok | undefined, ...names: string[]) => t?.t === 'id' && t.v !== v && names.includes(t.v);
+  const named = toks.some((t) => t.t === 'id' && t.v === v);
+  const out: Tok[] = [];
+  const open: ('brace' | 'bracket')[] = [];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    const last = out[out.length - 1];
+    const next = toks[i + 1];
+    if (t.t === 'open') open.push(isBrace(t) ? 'brace' : 'bracket');
+    else if (t.t === 'close') {
+      // one } too many
+      if (!open.length) continue;
+      open.pop();
+    } else if (t.t === 'eof') {
+      // {x < 3} ∪ {x > 8 with the last } missing
+      if (open.every((b) => b === 'brace')) for (const _ of open) out.push({ t: 'close', v: 'rbrace' });
+    }
+    if (isId(t, 'U', 'u') || (t.t === 'sep' && t.v === 'cup')) {
+      if (!(last?.t === 'sep' && last.v === 'cup')) out.push({ t: 'sep', v: 'cup' });
+    } else if (isId(t, 'i') && isId(next, 'n')) {
+      out.push({ t: 'in' });
+      i++;
+    } else if (isId(t, 'n') && last?.t === 'close' && next?.t === 'open') out.push({ t: 'sep', v: 'cap' });
+    else if (isId(t, 'o') && isId(next, 'o')) {
+      out.push({ t: 'inf' });
+      i++;
+    } else if (isId(t, 'R') && (last?.t === 'in' || v !== 'r')) out.push({ t: 'reals' });
+    else if (t.t === 'amp') out.push({ t: 'sep', v: 'and' });
+    // X typed for x (or x for X)
+    else if (t.t === 'id' && !named && t.v.length === 1 && t.v.toLowerCase() === v.toLowerCase()) out.push({ t: 'id', v });
+    else out.push(t);
+  }
+  return out;
 }
 
 /** Parse a single expression (no relations, lists). ± is not allowed. */

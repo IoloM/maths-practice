@@ -138,6 +138,8 @@ export interface IntervalSpec extends Base {
   set: Interval[];
   /** compare over the integers only (critical regions) */
   integer?: boolean;
+  /** with integer: the largest value there is (n for a binomial), so X ⩾ 9 and 9 ⩽ X ⩽ 20 are the same. The smallest is 0 */
+  max?: number;
   /** demand set notation */
   setNotation?: boolean;
   /** finite endpoints may be strict or non-strict (e.g. increasing/decreasing intervals) */

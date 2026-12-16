@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSettings } from '../../lib/settings';
+import { insertSymbol, stepOut } from './brackets';
 
 let loading: Promise<unknown> | null = null;
 let loaded = false;
@@ -35,12 +36,24 @@ interface Props {
   placeholder?: string;
   disabled?: boolean;
   id?: string;
+  /** the answer is a set of values of v: a typed U becomes ∪, and there are buttons for symbols a keyboard hasn't got */
+  sets?: { v: string };
 }
 
-type MF = HTMLElement & { value: string; mathVirtualKeyboardPolicy: string; smartMode: boolean; inlineShortcuts: Record<string, string>; menuItems: unknown[] };
+/** label, what it's called, LaTeX for the maths box, text for the plain box (¦ is where the cursor goes) */
+const symbols = (v: string): [string, string, string, string][] => [
+  ['⩽', 'less than or equal to', '\\le', '≤'],
+  ['⩾', 'greater than or equal to', '\\ge', '≥'],
+  ['or', 'or', '\\text{ or }', ' or '],
+  ['∪', 'union', '\\cup', ' ∪ '],
+  ['∞', 'infinity', '\\infty', '∞'],
+  [`{${v} : }`, 'set notation', `\\left\\lbrace ${v === 'θ' ? '\\theta' : v}:#0\\right\\rbrace`, `{${v} : ¦}`],
+];
+
+type MF = HTMLElement & { value: string; mathVirtualKeyboardPolicy: string; smartMode: boolean; inlineShortcuts: Record<string, string>; menuItems: unknown[]; executeCommand(c: string | [string, ...unknown[]]): boolean };
 
 /** MathLive field, lazy-loaded; until it loads (or if the user prefers) a plain text box that accepts typed maths. */
-export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, disabled, id }: Props) {
+export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, disabled, id, sets }: Props) {
   const { settings } = useSettings();
   const plain = settings.input === 'plain';
   const [ready, setReady] = useState(loaded);
@@ -73,16 +86,24 @@ export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, di
     if (mf.value !== value) mf.value = value;
   }, [value, ready, plain]);
 
+  const isSet = !!sets;
   useEffect(() => {
     const mf = ref.current;
     if (!mf || !ready || plain) return;
     mf.smartMode = false;
+    if (isSet) mf.inlineShortcuts = { ...mf.inlineShortcuts, U: '\\cup' };
     try {
       mf.menuItems = [];
     } catch {
       /* older versions */
     }
     const onInput = () => cb.current.onChange(mf.value);
+    // before MathLive sees the key
+    const onBracket = (e: KeyboardEvent) => {
+      if (!stepOut(mf, e, isSet)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -91,6 +112,7 @@ export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, di
     };
     mf.addEventListener('input', onInput);
     mf.addEventListener('keydown', onKey);
+    mf.addEventListener('keydown', onBracket, true);
     if (refocus.current) {
       refocus.current = false;
       mf.focus();
@@ -98,39 +120,72 @@ export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, di
     return () => {
       mf.removeEventListener('input', onInput);
       mf.removeEventListener('keydown', onKey);
+      mf.removeEventListener('keydown', onBracket, true);
     };
-  }, [ready, plain]);
+  }, [ready, plain, isSet]);
+
+  const insert = (latex: string, text: string) => {
+    if (ref.current) return insertSymbol(ref.current, latex);
+    const box = plainBox.current;
+    if (!box) return;
+    let [from, to] = [box.selectionStart ?? value.length, box.selectionEnd ?? value.length];
+    // ∪ goes after the set you're in, not inside it
+    if (latex === '\\cup' && from === to && value[to] === '}') from = to = to + 1;
+    const cursor = from + (text.includes('¦') ? text.indexOf('¦') : text.length);
+    onChange(value.slice(0, from) + text.replace('¦', '') + value.slice(to));
+    // once React has put the new text in
+    requestAnimationFrame(() => {
+      box.focus();
+      box.setSelectionRange(cursor, cursor);
+    });
+  };
+  const keys = sets && !disabled && (
+    <div className="set-keys" role="group" aria-label="Symbols for this answer">
+      {symbols(sets.v).map(([label, name, latex, text]) => (
+        // keep the cursor in the box
+        <button key={name} type="button" className="btn btn-small" aria-label={name} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(latex, text)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
 
   if (plain || !ready || failed) {
     return (
-      <input
-        ref={plainBox}
-        id={id}
-        className="text-answer"
-        type="text"
-        value={value}
-        disabled={disabled}
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        aria-label={ariaLabel}
-        placeholder={placeholder ?? 'e.g. 3x^2 + 2/x, sqrt(5), pi/4'}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') onEnter?.();
-        }}
-      />
+      <>
+        <input
+          ref={plainBox}
+          id={id}
+          className="text-answer"
+          type="text"
+          value={value}
+          disabled={disabled}
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-label={ariaLabel}
+          placeholder={placeholder ?? 'e.g. 3x^2 + 2/x, sqrt(5), pi/4'}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') onEnter?.();
+          }}
+        />
+        {keys}
+      </>
     );
   }
   return (
-    <math-field
-      id={id}
-      ref={(el) => {
-        ref.current = el as MF | null;
-      }}
-      aria-label={ariaLabel}
-      math-virtual-keyboard-policy="auto"
-      read-only={disabled ? 'true' : undefined}
-    />
+    <>
+      <math-field
+        id={id}
+        ref={(el) => {
+          ref.current = el as MF | null;
+        }}
+        aria-label={ariaLabel}
+        math-virtual-keyboard-policy="auto"
+        read-only={disabled ? 'true' : undefined}
+      />
+      {keys}
+    </>
   );
 }

@@ -166,9 +166,17 @@ function clauseToSet(c: Clause, v: string): NumSet | null {
     case 'in':
       if (!(c.e.k === 'sym' && c.e.n === v)) return null;
       return statementToSet(c.set, v);
-    case 'set':
-      if (c.v !== v) return null;
-      return statementToSet(c.cond, v);
+    case 'set': {
+      if (c.v !== null && c.v !== v) return null;
+      const s = statementToSet(c.cond, v);
+      if (!s || !c.base) return s;
+      const b = statementToSet(c.base, v);
+      return b && intersect(b, s);
+    }
+    case 'group':
+      return statementToSet(c.st, v);
+    case 'list':
+      return listToSet(c.items);
     case 'reals':
       return ALL;
     case 'empty':
@@ -180,23 +188,60 @@ function clauseToSet(c: Clause, v: string): NumSet | null {
   }
 }
 
-/** Combine clauses: 'and'/'cap' bind tighter than 'or'/','/'cup'. */
-export function statementToSet(st: Statement, v: string): NumSet | null {
-  const groups: NumSet[] = [];
-  let cur = clauseToSet(st.clauses[0], v);
-  if (!cur) return null;
-  for (let i = 0; i < st.seps.length; i++) {
-    const sep: Sep = st.seps[i];
-    const next = clauseToSet(st.clauses[i + 1], v);
-    if (!next) return null;
-    if (sep === 'and' || sep === 'cap') cur = intersect(cur, next);
-    else {
-      groups.push(cur);
-      cur = next;
-    }
+/** {0, 1, 2} as separate points; a "…" fills in the whole numbers between its neighbours. */
+function listToSet(items: Clause[]): NumSet | null {
+  const xs: number[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const c = items[i];
+    if (c.kind === 'expr') {
+      const x = constVal(c.e);
+      if (Number.isNaN(x)) return null;
+      const from = xs[xs.length - 1];
+      if (items[i - 1]?.kind === 'dots') {
+        if (from === undefined || !Number.isInteger(from) || !Number.isInteger(x) || x < from || x - from > 1000) return null;
+        for (let k = from + 1; k < x; k++) xs.push(k);
+      }
+      xs.push(x);
+    } else if (c.kind !== 'dots' || i === items.length - 1) return null;
   }
-  groups.push(cur);
-  return groups.reduce((a, b) => union(a, b), [] as NumSet);
+  return normalise(xs.map((x) => ({ lo: x, hi: x, loC: true, hiC: true })));
+}
+
+const isAll = (s: NumSet) => s.length === 1 && s[0].lo === -Infinity && s[0].hi === Infinity;
+function minus(a: NumSet, b: NumSet): NumSet {
+  let rest = a;
+  for (const i of b)
+    rest = intersect(rest, [
+      { lo: -Infinity, hi: i.lo, loC: false, hiC: !i.loC },
+      { lo: i.hi, hi: Infinity, loC: !i.hiC, hiC: false },
+    ]);
+  return rest;
+}
+
+/**
+ * Combine clauses: 'and'/'cap' bind tighter than 'or'/','/'cup'. A comma usually means "or"
+ * (x < 2, x > 5). It means "and" where "or" would let every number in: x > 3, x < 8 or x ≠ 2, x ≠ 3.
+ * "x ∈ ℝ, …" only says what kind of number x is.
+ */
+export function statementToSet(st: Statement, v: string): NumSet | null {
+  const groups: { set: NumSet; before?: Sep; anyReal: boolean }[] = [];
+  const loose = (sep?: Sep) => sep === ',' || sep === ';';
+  for (let i = 0; i < st.clauses.length; i++) {
+    const c = st.clauses[i];
+    const set = clauseToSet(c, v);
+    if (!set) return null;
+    const sep: Sep | undefined = st.seps[i - 1];
+    const g = groups[groups.length - 1];
+    if (g && (sep === 'and' || sep === 'cap' || sep === 'minus')) {
+      g.set = sep === 'minus' ? minus(g.set, set) : intersect(g.set, set);
+      g.anyReal = false;
+    } else groups.push({ set, before: sep, anyReal: c.kind === 'reals' || (c.kind === 'in' && isAll(set)) });
+  }
+  const said = groups.filter((g, i) => !(g.anyReal && (loose(g.before) || loose(groups[i + 1]?.before))));
+  if (!said.length) return ALL;
+  const either = said.reduce((a, g) => union(a, g.set), [] as NumSet);
+  if (said.length > 1 && isAll(either) && groups.slice(1).every((g) => loose(g.before))) return said.reduce((a, g) => intersect(a, g.set), ALL);
+  return either;
 }
 
 // infinite ends must match exactly (a relative tolerance would become infinite)

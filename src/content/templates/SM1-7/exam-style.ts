@@ -57,7 +57,7 @@ const binomialTest = defineTemplate({
     const obs = inCR ? (r.bool() ? r.int(Math.max(0, cl - 1), cl) : r.int(cu, Math.min(n, cu + 1))) : r.int(cl + 1, cu - 1);
     const PK: NumericSpec = ans.num(pk, { dp: 4 });
     const PM: NumericSpec = ans.num(pm, { dp: 4 });
-    const CR: IntervalSpec = ans.interval([iv(neg(INF), num(cl), false, true), iv(num(cu), INF, true, false)], 'X', { integer: true });
+    const CR: IntervalSpec = ans.interval([iv(neg(INF), num(cl), false, true), iv(num(cu), INF, true, false)], 'X', { integer: true, max: n });
     const AS: NumericSpec = ans.num(actual, { dp: 4 });
     const lvl = pct(alpha);
     const optsAll = [
@@ -107,7 +107,7 @@ const binomialTest = defineTemplate({
           answer: CR,
           scheme: [M1(md`Uses cumulative probabilities of $\mathrm{B}(${n}, ${pTex(p)})$ in both tails, compared with $${pTex(t)}$`), A1(md`$X \leqslant ${cl}$`), A1(md`$X \geqslant ${cu}$`)],
           hints: [md`Two-tailed at $${lvl}$: $${pTex(t)}$ in each tail.`, md`Lower tail: the largest $c$ with $${pX('<=', 'c')} \leqslant ${pTex(t)}$. ($${pX('<=', cl)} = ${d4(binomCdf(n, p, cl))}$, $${pX('<=', cl + 1)} = ${d4(binomCdf(n, p, cl + 1))}$.)`, md`Upper tail: the smallest $c$ with $${pX('>=', 'c')} \leqslant ${pTex(t)}$.`],
-          errors: looseUpper === cu ? [] : [err('whole-alpha-in-tail', ans.interval([iv(neg(INF), num(lowerCrit(n, p, alpha)), false, true), iv(num(looseUpper), INF, true, false)], 'X', { integer: true }), md`For a two-tailed test, put half the significance level ($${pTex(t)}$) in each tail.`, 1)],
+          errors: looseUpper === cu ? [] : [err('whole-alpha-in-tail', ans.interval([iv(neg(INF), num(lowerCrit(n, p, alpha)), false, true), iv(num(looseUpper), INF, true, false)], 'X', { integer: true, max: n }), md`For a two-tailed test, put half the significance level ($${pTex(t)}$) in each tail.`, 1)],
           solution: [
             md`$${pX('<=', cl)} = ${d4(binomCdf(n, p, cl))} \leqslant ${pTex(t)}$, $\;${pX('<=', cl + 1)} = ${d4(binomCdf(n, p, cl + 1))} > ${pTex(t)}$`,
             md`$${pX('>=', cu)} = ${d4(1 - binomCdf(n, p, cu - 1))} \leqslant ${pTex(t)}$, $\;${pX('>=', cu - 1)} = ${d4(1 - binomCdf(n, p, cu - 2))} > ${pTex(t)}$`,

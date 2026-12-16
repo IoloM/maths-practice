@@ -1004,6 +1004,29 @@ label.row {
   font-size: 1.1rem;
   white-space: nowrap;
 }
+.answer-field.has-keys {
+  flex-wrap: wrap;
+}
+/* the symbol buttons go under the box and Check, across the whole width */
+.answer-row > .answer-field.has-keys {
+  display: contents;
+}
+.answer-field.has-keys > :is(math-field, input) {
+  flex: 1 1 0;
+}
+.set-keys {
+  order: 1;
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.set-keys .btn {
+  min-width: 42px;
+  padding: 0 8px;
+  font-family: var(--serif);
+  font-size: 1rem;
+}
 math-field {
   flex: 1 1 auto;
   min-width: 0;
