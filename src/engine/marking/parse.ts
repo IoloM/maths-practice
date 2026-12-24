@@ -127,6 +127,8 @@ function tokenize(src: string): Tok[] {
   for (const [re, r] of UNICODE) s = s.replace(re, r);
   // MathLive writes a log base typed on a keyboard as \log_{_{2}} or \log_{_2}
   s = s.replace(/_\{\s*_\s*\{([^{}]*)\}\s*\}/g, '_{$1}').replace(/_\{\s*_\s*([^{}\s])\s*\}/g, '_{$1}');
+  // the maths box writes the d of dy/dx as \differentialD: read it as the letter, as the plain box does
+  s = s.replace(/\\differentialD(?![a-zA-Z])/g, 'd');
   const out = tok(s);
   out.push({ t: 'eof' });
   return out;

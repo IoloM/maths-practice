@@ -4,6 +4,7 @@ import { compare } from '../src/engine/marking/compare';
 import { ans } from '../src/engine/templates/helpers';
 import { parseExpr } from '../src/engine/marking/parse';
 import { per100, undress } from '../src/engine/marking/undress';
+import { dropLhs } from '../src/engine/marking/compare';
 
 const st = (spec: Parameters<typeof compare>[0], r: Parameters<typeof compare>[1]) => compare(spec, r).status;
 
@@ -56,5 +57,46 @@ describe('what a student writes round a number', () => {
   });
   it('letters that are maths are left alone', () => {
     for (const s of ['2e', '3 ln 2', 'x = 3', '2^{3}', '\\frac{1}{2}', 'cos 30']) expect(undress(s, true).s).toBe(s);
+  });
+});
+
+describe('points and vectors written the usual ways', () => {
+  const pt = ans.coord(ans.num(-4, { dp: 0 }), ans.num(2.5, { sf: 3 }));
+  it.each([
+    [['x = -4', 'y = 2.5']],
+    [['(-4, 2.5)', '']],
+    [['-4, 2.5', '']],
+    [['', '(-4, 2.5)']],
+    [['\\left(-4,2.5\\right)', '']],
+  ])('%j is (-4, 2.5)', (r) => expect(st(pt, r)).toBe('correct'));
+  it('the wrong point, or half of one, is not', () => {
+    expect(st(pt, ['(2.5, -4)', ''])).toBe('wrong');
+    expect(st(pt, ['-4', ''])).toBe('invalid');
+    expect(st(pt, ['1,000', ''])).toBe('invalid');
+  });
+  const v = ans.vec([ans.num(-15, { dp: 0 }), ans.num(1, { dp: 0 })]);
+  it.each([[['-15i', 'j']], [['-15\\mathbf{i}', '+j']], [['-15i + j', '']], [['-15', '1']]])('%j is -15i + j', (r) => expect(st(v, r)).toBe('correct'));
+  it('i, j still have to be in the right boxes', () => {
+    expect(st(v, ['-15j', 'i'])).not.toBe('correct');
+    expect(st(ans.vec([ans.exact(parseExpr('2pi')), ans.num(1, { dp: 0 })]), ['2pi', '1'])).toBe('correct');
+  });
+});
+
+describe('what goes before = when the answer is an expression', () => {
+  const e = ans.expr(parseExpr('3x^2 + 2'));
+  it.each([
+    'f(x) = 3x^2 + 2', "f'(x) = 3x^2 + 2", "f''(x)=3x^2+2", 'g(t) = 3x^2 + 2', 'f^-1(x) = 3x^2 + 2', 'f^{-1}(x) = 3x^2 + 2', 'dy/dx = 3x^2 + 2',
+    'd^2y/dx^2 = 3x^2 + 2', '= 3x^2 + 2', "y' = 3x^2 + 2", 'y = 3x^2 + 2',
+    // as the maths box writes them
+    'f^{\\prime}\\left(x\\right)=3x^2+2', 'f^{\\doubleprime}\\left(x\\right)=3x^2+2', '\\differentialD\\frac{y}{\\differentialD x}=3x^2+2',
+    '\\frac{d^2y}{\\differentialD x^2}=3x^2+2', '\\frac{\\mathrm{d}y}{\\mathrm{d}x}=3x^2+2', 'f^{-1}\\left(x\\right)=3x^2+2', '\\mathrm{f}(x) = 3x^2 + 2',
+  ])('%s', (r) => expect(st(e, r)).toBe('correct'));
+  it('the wrong expression is still wrong', () => {
+    expect(st(e, 'f(x) = 3x^2 + 3')).toBe('wrong');
+    expect(st(e, 'dy/dx = 6x')).toBe('wrong');
+  });
+  it('an integral with its sign', () => expect(st(ans.integral(parseExpr('x^3')), '∫3x^2 dx = x^3 + c')).toBe('correct'));
+  it('nothing else is taken off', () => {
+    for (const s of ['3x^2 + 2', 'x = 2', '(x+1)(x-1)', 'f(x)']) expect(dropLhs(s)).toBe(s);
   });
 });

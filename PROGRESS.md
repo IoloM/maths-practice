@@ -764,3 +764,17 @@ axe on 13 views in light and dark) — all green.
 - A wrong number with a unit is still wrong, and too few figures still loses the accuracy mark. Every right
   answer and every listed common error is marked as before. Past answers turned down only for this are
   re-marked once (`remarked:units`). `tests/undress.test.ts`.
+
+## Phase 39 — f(x) =, dy/dx =, x = 3 in a point box, −15i in the i box ✅ (24 Dec 2026)
+
+- Every expression answer in the bank was written with the left-hand sides students put first. Only "y =" was
+  read; "f(x) =", "f'(x) =", "dy/dx =", "d²y/dx² =", "f⁻¹(x) =", "y' =" and a bare "=" were all "Enter a single
+  expression". They're taken off now (`dropLhs` in `marking/compare.ts`), plain or as the maths box writes them
+  (`f^{\prime}`, `f^{\doubleprime}`, `\differentialD\frac{y}{\differentialD x}`).
+- In the maths box f^-1(x) put the (x) in the power, unlike the plain box; a bracket after a power of a minus and
+  digits now goes after it, as after digits alone (`answers/typing.ts`).
+- Points: "x = −4" in the x box, or the whole point "(−4, 2.5)" typed into one box, were turned down. Vectors:
+  "−15i" in the i box, or "−15i + j" in the first box. All read now. Lists were already fine every way
+  ("x = 2 or x = 3", "2 and 3", one per box).
+- Right answers and listed common errors all mark as before; past answers are re-marked once
+  (`remarked:points`, `remarked:lhs`).

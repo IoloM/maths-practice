@@ -31,6 +31,8 @@ const TYPED: [string, string][] = [
   ['2/(x+1)+3', '\\frac{2}{\\left(x+1\\right)}+3'],
   ['1/(2x)', '\\frac{1}{\\left(2x\\right)}'],
   ['x^(1/2)+1', 'x^{\\left(\\frac12\\right)}+1'],
+  ['f^-1(x)', 'f^{-1}\\left(x\\right)'],
+  ['e^-2(x+1)', 'e^{-2}\\left(x+1\\right)'],
 ];
 
 test('keys typed in the maths box go where the plain box would read them', async ({ page }) => {

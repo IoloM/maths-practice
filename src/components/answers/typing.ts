@@ -77,7 +77,9 @@ export function beforeKey(mf: Field, e: KeyboardEvent, isSet: boolean): boolean 
   // cos^5(x), e^x(x + 1), log_2(8): a bracket after a small power or base starts the next thing
   if (k === '(' && power(at) && at.isLastSibling) {
     const got = before(at);
-    if (got.length && (got.every(digit) || (got.length === 1 && letter(got[0])))) {
+    // f^-1(x) too: a minus and digits
+    const minus = got.length > 1 && /^[-−]$/.test(got[0].value ?? '') && got.slice(1).every(digit);
+    if (got.length && (got.every(digit) || minus || (got.length === 1 && letter(got[0])))) {
       // MathLive puts log's base one level deeper than other subscripts
       while (power(here(mf)) && here(mf)!.isLastSibling) out();
       return false;

@@ -28,6 +28,7 @@ const TYPED: [string, string][] = [
   ['1/(2x)', '\\frac{1}{\\left(2x\\right)}'],
   ['2^x3', '2^{x}3'],
   ['x^(1/2)+1', 'x^{\\left(\\frac12\\right)}+1'],
+  ['e^-2(x+1)', 'e^{-2}\\left(x+1\\right)'],
 ];
 
 describe('answers typed in the maths box', () => {

@@ -24,6 +24,10 @@ const IMPROVEMENTS: Improvement[] = [
   { key: 'remarked:log-base', touches: (r) => r !== null && r !== undefined && /log_\{\s*_/.test(JSON.stringify(r)) },
   // 61.4 m, £61.40, 21,000, 25%, ≈ 3.2: the dressing round a number made it "invalid"
   { key: 'remarked:units', touches: (r) => r !== null && r !== undefined && /[£€%≈~]|\\\\(?:pounds|approx|operatorname|text|mathrm|degree|frac)|\d,\d{3}|\d\s*[a-zA-Z]/.test(JSON.stringify(r)) },
+  // x = 3 in a coordinate box, the whole point in one box, -15i in the i box
+  { key: 'remarked:points', touches: (r) => Array.isArray(r) && r.some((x) => typeof x === 'string' && /[=,ijk]/.test(x)) },
+  // f(x) = …, dy/dx = …, f'(x) = … before an expression
+  { key: 'remarked:lhs', touches: (r) => typeof r === 'string' && /=/.test(r) },
   { key: 'remarked:set-notation', touches: (r) => typeof r === 'string' && /[<>≤≥≠∈∪{(\[]|\\(le|ge|lt|gt|ne|in|cup|lbrace|lbrack)/.test(r), type: 'interval' },
 ];
 

@@ -206,8 +206,14 @@ export function compareList(spec: ListSpec, r: Response): Cmp {
 // ---------- coordinates & vectors ----------
 export function compareCoord(spec: CoordSpec, r: Response): Cmp {
   let xs: string, ys: string;
-  if (Array.isArray(r)) [xs, ys] = [r[0] ?? '', r[1] ?? ''];
-  else {
+  if (Array.isArray(r)) {
+    [xs, ys] = [r[0] ?? '', r[1] ?? ''];
+    // the whole point typed into one box: (3, -2)
+    const one = xs.trim() && !ys.trim() ? xs : !xs.trim() && ys.trim() ? ys : null;
+    if (one && one.includes(',') && !/^\s*[-−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*$/.test(one)) return compareCoord(spec, /^\s*(?:\(|\[|\\left)/.test(one) ? one : `(${one})`);
+    // x = 3 in the x box
+    [xs, ys] = [xs, ys].map((v) => undress(v, true).s.replace(/^\s*[a-zA-Z]\s*=\s*/, ''));
+  } else {
     const st = parseOrInvalid(() => parseStatement(asString(r)));
     if (isCmp(st)) return st;
     const c = st.clauses[0];
@@ -242,9 +248,16 @@ function coordFromExprs(spec: CoordSpec, ex: Expr, ey: Expr): Cmp {
 export function compareVector(spec: VectorSpec, r: Response): Cmp {
   let comps: Expr[];
   if (Array.isArray(r)) {
+    // the whole vector typed into one box: 3i - 2j
+    const filled = r.filter((x) => x && x.trim());
+    if (filled.length === 1 && r.length > 1 && /[ijk]|\\begin|\\binom|\\mathbf/.test(filled[0])) return compareVector(spec, filled[0]);
     if (r.some((x) => !x || !x.trim())) return { status: 'invalid', messages: ['Fill in every component.'] };
     const ps: Expr[] = [];
-    for (const x of r) {
+    for (const [i, x0] of r.entries()) {
+      // -15i in the i box
+      const b = 'ijk'[i];
+      const m = b ? new RegExp(`^(.*?)\\s*(?:\\\\mathbf\\{${b}\\}|\\\\hat\\{${b}\\}|${b})\\s*$`).exec(x0) : null;
+      const x = m && !/[a-z]$/i.test(m[1].replace(/\\[a-z]+\{[^{}]*\}/gi, '')) ? (/^\s*[-−+]?\s*$/.test(m[1]) ? m[1].replace('+', '') + '1' : m[1]) : x0;
       const e = parseOrInvalid(() => parseExpr(x));
       if (isCmp(e)) return e;
       ps.push(e);
@@ -360,10 +373,39 @@ function compareExprSpec(spec: Extract<AnswerSpec, { type: 'expr' }>, r: Respons
   return ok(value);
 }
 
+/**
+ * What goes before "=" when the answer is an expression: f(x), f'(x), f^{-1}(x), dy/dx, d²y/dx², y', ∫ … dx,
+ * or nothing at all. Plain or as the maths box writes it.
+ */
+const LHS = new RegExp(
+  '^\\s*(?:' +
+    [
+      String.raw`(?:\\mathrm\{[a-zA-Z]\}|\\operatorname\{[a-zA-Z]\}|[a-zA-Z])\s*(?:'{1,3}|\^\s*\{?\(?\s*-\s*1\s*\)?\}?)?\s*\(\s*[a-zA-Zθ]\s*\)`,
+      String.raw`[a-zA-Z]\s*'{1,3}`,
+      String.raw`\\[dt]?frac\{\s*(?:\\mathrm\{d\}|d)\s*(?:\^\s*\{?[23]\}?)?\s*[a-zA-Z]\s*\}\{\s*(?:\\mathrm\{d\}|d)\s*[a-zA-Zθ]\s*(?:\^\s*\{?[23]\}?)?\s*\}`,
+      String.raw`d\s*(?:\^\s*\{?[23]\}?)?\s*[a-zA-Z]\s*/\s*d\s*[a-zA-Zθ]\s*(?:\^\s*\{?[23]\}?)?`,
+      // dy/dx typed in the maths box: d\frac{y}{dx}
+      String.raw`d\s*\\frac\{\s*[a-zA-Z]\s*\}\{\s*d\s*[a-zA-Zθ]\s*\}`,
+      String.raw`(?:\\int|∫)[^=]*`,
+      '',
+    ].join('|') +
+    ')\\s*=(?!=)\\s*',
+);
+export function dropLhs(src: string): string {
+  const t = src
+    .replace(/\\left\(/g, '(')
+    .replace(/\\right\)/g, ')')
+    .replace(/\\differentialD(?![a-zA-Z])/g, 'd')
+    .replace(/\^\{\\(?:prime\\prime|doubleprime)\}|\\prime\\prime|\\doubleprime/g, "''")
+    .replace(/\^\{\\prime\}|\\prime/g, "'");
+  const m = LHS.exec(t);
+  return m && t.slice(m[0].length).trim() ? t.slice(m[0].length) : src;
+}
+
 /** Allow "y = 3x + 1" or "f'(x) = …" style when an expression is expected. */
 function parseExprOrEquationRhs(src: string, label?: string): Expr {
   void label;
-  const st = parseStatement(src);
+  const st = parseStatement(dropLhs(src));
   if (st.clauses.length === 1) {
     const c = st.clauses[0];
     if (c.kind === 'expr') {
