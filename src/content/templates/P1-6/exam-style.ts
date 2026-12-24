@@ -104,7 +104,7 @@ const circleTangent = defineTemplate({
           prompt: md`The centre of $C$ is the point $A$. Find the coordinates of $A$.`,
           answer: CEN,
           scheme: [M1(md`Completes the square: $${shifted('x', a)}^{2} + ${shifted('y', b)}^{2} = \dots$`), A1(md`$${answerTex(CEN)}$`)],
-          hints: ['Complete the square in x and in y.', md`$${sumTex([[1, 'x^{2}'], [D, 'x']])} = ${shifted('x', a)}^{2} - ${a * a}$`, md`The centre of $(x - a)^{2} + (y - b)^{2} = r^{2}$ is $(a, b)$.`],
+          hints: ['Complete the square in x and in y.', a === 0 ? md`There is no $x$ term, so the centre has $x$-coordinate $0$.` : md`$${sumTex([[1, 'x^{2}'], [D, 'x']])} = ${shifted('x', a)}^{2} - ${a * a}$`, md`The centre of $(x - a)^{2} + (y - b)^{2} = r^{2}$ is $(a, b)$.`],
           errors: [err('sign-flip', ans.coord(ans.exact(num(Q.of(-a))), ans.exact(num(Q.of(-b)))), md`$(x - a)^{2}$ has centre at $x = a$: the sign changes.`, 1)],
           solution: [md`$${shifted('x', a)}^{2} + ${shifted('y', b)}^{2} = ${r2}$, so the centre is $${answerTex(CEN)}$`],
         }),

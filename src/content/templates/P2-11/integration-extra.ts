@@ -256,9 +256,10 @@ const separable = defineTemplate({
       x0 = 1;
       y0 = A;
       cond = md`$y = ${A}$ when $x = 1$, $x > 0$, $y > 0$`;
-      solTex = `${A}x^{${k}}`;
+      const xk = k === 1 ? 'x' : `x^{${k}}`;
+      solTex = `${A}${xk}`;
       dom = [0.5, 2];
-      steps = [md`$\displaystyle\int \frac{1}{y}\,\mathrm{d}y = \int \frac{${k}}{x}${dx} \Rightarrow \ln y = ${k === 1 ? '' : k}\ln x + c$`, md`$x = 1, y = ${A}$: $c = \ln ${A}$, so $y = ${A}x^{${k}}$`];
+      steps = [md`$\displaystyle\int \frac{1}{y}\,\mathrm{d}y = \int \frac{${k}}{x}${dx} \Rightarrow \ln y = ${k === 1 ? '' : k}\ln x + c$`, md`$x = 1, y = ${A}$: $c = \ln ${A}$, so $y = ${A}${xk}$`];
     } else {
       const c = r.int(1, 4);
       deTex = 'e^{x - y}';

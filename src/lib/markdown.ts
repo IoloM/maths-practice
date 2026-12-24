@@ -43,7 +43,8 @@ function inline(src: string): string {
     const maths = renderTex(m[2].replace(/\u0000/g, '\\$'), false);
     // a browser may start a new line on either side of maths: never between "m s" and its power,
     // between a number and its unit, or between a letter and its full stop. (Long maths is left free to wrap.)
-    const unit = /^\^/.test(m[2]) ? (/(?:\b(?:k?m|cm|mm|N|kg|rad|knots?) )?[^\s*$]{1,12}$/.exec(before)?.[0] ?? '') : '';
+    // nor between £ and its amount, or a bracket and what it opens with
+    const unit = /^\^/.test(m[2]) ? (/(?:\b(?:k?m|cm|mm|N|kg|rad|knots?) )?[^\s*$]{1,12}$/.exec(before)?.[0] ?? '') : (/[£€\u0000([]$/.exec(before)?.[0] ?? '');
     const stop = /^(?: (?:m|s|N|g|kg|cm|mm|km|J|W|kW|°C)(?![\w$]| s\$))?[.,;:?!)]*(?=\s|$)/.exec(s.slice(last))?.[0] ?? '';
     if ((!unit && !stop) || shown(m[2]) > 16) {
       out.push(text(before), maths);

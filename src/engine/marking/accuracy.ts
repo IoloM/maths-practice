@@ -24,13 +24,14 @@ export function awrt(lit: string, s: number, t: number, acc: Accuracy): AwrtResu
   if (acc.dp !== undefined) {
     const k = countDP(lit);
     if (k < acc.dp) return k >= acc.dp - 2 && eqR(roundDP(t, k), s) ? 'low' : 'wrong';
-    return eqR(roundDP(s, acc.dp), roundDP(t, acc.dp)) ? 'ok' : 'wrong';
+    // or more figures than asked, rounded right: 12.35 for 12.3457 to 1 d.p., though 12.35 itself rounds to 12.4
+    return eqR(roundDP(s, acc.dp), roundDP(t, acc.dp)) || eqR(roundDP(t, k), s) ? 'ok' : 'wrong';
   }
   const [minSF, maxSF] = acc.sfRange ?? [acc.sf ?? 3, acc.sf ?? 3];
   const k = litSF(lit);
   if (k < minSF) return k >= Math.max(2, minSF - 1) && eqR(roundSF(t, k), s) ? 'low' : 'wrong';
   const n = Math.min(k, maxSF);
-  return eqR(roundSF(s, n), roundSF(t, n)) ? 'ok' : 'wrong';
+  return eqR(roundSF(s, n), roundSF(t, n)) || eqR(roundSF(t, k), s) ? 'ok' : 'wrong';
 }
 
 /** If e is a plain number literal (optionally negated), its literal text. */

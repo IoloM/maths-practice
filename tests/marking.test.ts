@@ -5,6 +5,7 @@ import { ans } from '../src/engine/templates/helpers';
 import { parseExpr } from '../src/engine/marking/parse';
 import { num, sym } from '../src/engine/core/expr';
 import { Q } from '../src/engine/core/rational';
+import { accuracyShort } from '../src/engine/core/format';
 
 const E = (s: string) => parseExpr(s);
 const ok = (spec: Parameters<typeof compare>[0], r: Parameters<typeof compare>[1]) => compare(spec, r).status;
@@ -42,6 +43,29 @@ describe('numeric awrt', () => {
     ['2.34', 'wrong'],
     ['2.36', 'wrong'],
   ])('%s → %s', (r, s) => expect(ok(spec, r)).toBe(s));
+
+  // more figures than asked, rounded right, even where those figures round the other way at 3 s.f.
+  const edge = ans.num(12.3456789, { sf: 3 });
+  it.each([
+    ['12.3', 'correct'],
+    ['12.35', 'correct'],
+    ['12.346', 'correct'],
+    ['12.34', 'correct'],
+    ['12.4', 'wrong'],
+    ['12.36', 'wrong'],
+    ['12.355', 'wrong'],
+  ])('12.3456789 to 3 s.f.: %s → %s', (r, s) => expect(ok(edge, r)).toBe(s));
+  const dp = ans.num(12.3456789, { dp: 1 });
+  it.each([
+    ['12.3', 'correct'],
+    ['12.35', 'correct'],
+    ['12.4', 'wrong'],
+    ['12', 'accuracy'],
+  ])('12.3456789 to 1 d.p.: %s → %s', (r, s) => expect(ok(dp, r)).toBe(s));
+});
+
+it('says the accuracy wanted in a few characters', () => {
+  expect([{ sf: 3 }, { dp: 1 }, { dp: 4 }, { dp: 0 }, { sfRange: [2, 3] as [number, number] }, { tol: 0.1 }].map(accuracyShort)).toEqual(['3 s.f.', '1 d.p.', '4 d.p.', 'whole number', '2 or 3 s.f.', '']);
 });
 
 describe('lists', () => {

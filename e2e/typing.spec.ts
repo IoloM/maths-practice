@@ -62,3 +62,11 @@ for (const [hash, s] of [
     await page.getByRole('button', { name: 'Check' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Correct' })).toBeVisible();
   });
+
+test('a decimal answer box says the accuracy wanted, when the question may not', async ({ page }) => {
+  await page.addInitScript(() => localStorage.getItem('mp.settings.v1') ?? localStorage.setItem('mp.settings.v1', JSON.stringify({ installDismissed: Date.now() })));
+  // "Find y when x = 1." — 3 s.f., unsaid
+  await page.goto('./?again=' + Math.random() + '#/q/p1.4.proportion/1');
+  const box = page.getByRole('textbox', { name: /^Answer for the question \(number\), to 3 s\.f\.$/ });
+  await expect(box).toHaveAttribute('placeholder', '3 s.f.');
+});

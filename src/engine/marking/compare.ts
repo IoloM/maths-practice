@@ -7,6 +7,7 @@ import { checkIntegral, close, equationsEquivalent, equivalent } from './equival
 import { equationFormErrors, formErrors } from './forms';
 import { integerSetsEqual, setsEqual, statementToSet, toNumSet, endpoints, normalise, type NumSet } from './intervals';
 import { ParseError, parseExpr, parseSet, parseStatement, expandPm, type Clause, type Statement } from './parse';
+import { per100, undress } from './undress';
 import type {
   AnswerSpec,
   CoordSpec,
@@ -153,7 +154,7 @@ export function compareList(spec: ListSpec, r: Response): Cmp {
   const vals: Expr[] = [];
   let degrees = false;
   for (const en of entries) {
-    const st = parseOrInvalid(() => parseStatement(en));
+    const st = parseOrInvalid(() => parseStatement(Array.isArray(r) ? undress(en, true).s : undress(en, false).s));
     if (isCmp(st)) return st;
     degrees ||= st.degrees;
     const vs = valuesFrom(st, spec.v);
@@ -456,12 +457,24 @@ export function compare(spec: AnswerSpec, r: Response | undefined): Cmp {
   switch (spec.type) {
     case 'numeric':
     case 'exact': {
-      const st = parseOrInvalid(() => parseStatement(asString(r)));
-      if (isCmp(st)) return st;
-      const vs = valuesFrom(st, undefined);
-      if (isCmp(vs)) return vs;
-      if (vs.length !== 1) return { status: 'invalid', messages: ['Enter a single value.'] };
-      return compareValue(spec, vs[0]);
+      const u = undress(asString(r), true);
+      const one = (src: string): Cmp => {
+        const st = parseOrInvalid(() => parseStatement(src));
+        if (isCmp(st)) return st;
+        const vs = valuesFrom(st, undefined);
+        if (isCmp(vs)) return vs;
+        if (vs.length !== 1) return { status: 'invalid', messages: ['Enter a single value.'] };
+        return compareValue(spec, vs[0]);
+      };
+      const c = one(u.s);
+      // 25% for 0.25: the number the percentage stands for
+      if (u.percent && c.status !== 'correct') {
+        const m = /^(.*=)?(.*)$/.exec(u.s)!;
+        const p = per100(m[2]);
+        const c2 = p ? one((m[1] ?? '') + p) : null;
+        if (c2 && (c2.status === 'correct' || (c2.status === 'accuracy' && c.status !== 'accuracy'))) return c2;
+      }
+      return c;
     }
     case 'expr':
       return compareExprSpec(spec, r!);

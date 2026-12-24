@@ -63,6 +63,28 @@ describe('re-checking past answers', () => {
     expect(scores).toEqual([[10000, 3], [11000, 0]]);
   });
 
+  it('gives a number with its unit its marks', async () => {
+    const store = await getStore();
+    await store.putSetting('remarked:units', false);
+    // seed 1: (a) maximum height 61.4 m, (b) 9.36 s
+    const units = (a: string, b: string, finishedAt: number): Attempt => ({
+      ...attempt([], finishedAt),
+      templateId: 'p1.2.quadratic-model',
+      seed: 1,
+      parts: [
+        { label: 'a', response: a, auto: { score: 0, max: 3, verdict: 'invalid' }, self: null, hints: 0 },
+        { label: 'b', response: b, auto: { score: 0, max: 3, verdict: 'invalid' }, self: null, hints: 0 },
+      ],
+    });
+    await store.addAttempt(units('61.4 m', '9.36\\operatorname{\\mathrm{s}}', 12000));
+    await store.addAttempt(units('£61.5', '9.46 s', 13000));
+    expect(await remarkPastAnswers()).toBe(1);
+    const scores = (await store.allAttempts()).filter((a) => a.finishedAt >= 12000).map((a) => [a.finishedAt, a.parts.map((p) => p.auto?.score)]);
+    expect(scores[0][0]).toBe(12000);
+    expect((scores[0][1] as number[]).every((x) => x > 0)).toBe(true);
+    expect(scores[1]).toEqual([13000, [0, 0]]);
+  });
+
   it('the re-checked copy wins when devices merge', () => {
     const empty: Snapshot = { attempts: [], drafts: [], cards: [], sets: [] };
     const old = { ...attempt(['1+root(6)/3', '1-root(6)/3'], 5000), id: 7 };

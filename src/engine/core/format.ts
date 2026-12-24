@@ -85,6 +85,15 @@ export function accuracyPhrase(acc: { sf?: number; dp?: number }): string {
   return '';
 }
 
+/** The accuracy an answer box wants, in a few characters for inside the box: "3 s.f.", "1 d.p.", "whole number". */
+export function accuracyShort(acc: { sf?: number; dp?: number; sfRange?: [number, number] }): string {
+  if (acc.sf) return `${acc.sf} s.f.`;
+  if (acc.sfRange) return `${acc.sfRange[0]} or ${acc.sfRange[1]} s.f.`;
+  if (acc.dp === 0) return 'whole number';
+  if (acc.dp !== undefined) return `${acc.dp} d.p.`;
+  return '';
+}
+
 export function ordinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;

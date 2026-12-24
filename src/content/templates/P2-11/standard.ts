@@ -292,7 +292,7 @@ const exactLog = defineTemplate({
             scheme: [M1(md`$\frac{${p}}{x} \to ${p}\ln x$`), A1(md`$\left[${sumTex([[p, '\\ln x'], [Q.of(q, 2), 'x^{2}']])}\right]_{${a}}^{${b}}$`), dM1('Substitutes limits and uses a log law'), A1(md`$${answerTex(A)}$`)],
             hints: [md`$\int \frac{1}{x}\,\mathrm{d}x = \ln x$ for $x > 0$.`, md`After substituting, combine $\ln ${b} - \ln ${a} = \ln \frac{${b}}{${a}}$.`, md`$\left[${sumTex([[p, '\\ln x'], [Q.of(q, 2), 'x^{2}']])}\right]_{${a}}^{${b}}$`],
             errors: [err('decimal', ans.num(evaluate(ex(ansTex)), { sf: 3 }), 'Give an exact answer, using ln.', 3)],
-            solution: [md`$\left[${sumTex([[p, '\\ln x'], [Q.of(q, 2), 'x^{2}']])}\right]_{${a}}^{${b}} = ${p}(\ln ${b} - \ln ${a}) + \frac{${q}}{2}(${b}^{2} - ${a}^{2})$`, md`$= ${answerTex(A)}$`],
+            solution: [md`$\left[${sumTex([[p, '\\ln x'], [Q.of(q, 2), 'x^{2}']])}\right]_{${a}}^{${b}} = ${sumTex([[p, `(\\ln ${b} - \\ln ${a})`], [Q.of(q, 2), `(${b}^{2} - ${a}^{2})`]])}$`, md`$= ${answerTex(A)}$`],
           }),
         ],
         params: { fTex, a, b },
@@ -304,16 +304,21 @@ const exactLog = defineTemplate({
     const fTex = sumTex([[c, `e^{${kx(k)}}`]]);
     const val = Q.of(c, k).mul(Q.of(n).pow(k).sub(1));
     const A: ExactSpec = ans.exact(ex(val.toLatex()), ['exact']);
+    // with k = 1, no 1/1 or 5^1 in the working
+    const co = Q.of(c, k);
+    const coTex = co.eq(1) ? '' : co.eq(-1) ? '-' : co.toLatex();
+    const nk = k === 1 ? `${n}` : `${n}^{${k}}`;
+    const intOf = k === 1 ? 'e^{x}' : `\\frac{1}{${k}}e^{${kx(k)}}`;
     return {
       parts: [
         part({
           marks: 4,
           prompt: md`Find the exact value of $\displaystyle\int_{0}^{\ln ${n}} ${fTex}${dx}$.`,
           answer: A,
-          scheme: [M1(md`$e^{${kx(k)}} \to \frac{1}{${k}}e^{${kx(k)}}$`), A1('Correct integral'), M1(md`Uses $e^{${k}\ln ${n}} = ${n}^{${k}}$`), A1(md`$${answerTex(A)}$`)],
-          hints: [md`$\int e^{kx}\,\mathrm{d}x = \frac{1}{k}e^{kx}$.`, md`At the upper limit, $e^{${k}\ln ${n}} = e^{\ln ${n}^{${k}}} = ${n ** k}$.`, md`At the lower limit, $e^{0} = 1$.`],
+          scheme: [M1(md`$e^{${kx(k)}} \to ${intOf}$`), A1('Correct integral'), M1(k === 1 ? md`Uses $e^{\ln ${n}} = ${n}$` : md`Uses $e^{${k}\ln ${n}} = ${n}^{${k}}$`), A1(md`$${answerTex(A)}$`)],
+          hints: [md`$\int e^{kx}\,\mathrm{d}x = \frac{1}{k}e^{kx}$.`, k === 1 ? md`At the upper limit, $e^{\ln ${n}} = ${n}$.` : md`At the upper limit, $e^{${k}\ln ${n}} = e^{\ln ${n}^{${k}}} = ${n ** k}$.`, md`At the lower limit, $e^{0} = 1$.`],
           errors: [err('kept-e', ans.num(evaluate(ex(val.toLatex())), { sf: 3 }), 'Simplify e^{k ln n} = nᵏ to give an exact answer.', 3)],
-          solution: [md`$\left[\frac{${c}}{${k}}e^{${kx(k)}}\right]_{0}^{\ln ${n}} = \frac{${c}}{${k}}\left(${n}^{${k}} - 1\right) = ${answerTex(A)}$`],
+          solution: [md`$\left[${coTex}e^{${kx(k)}}\right]_{0}^{\ln ${n}} = ${coTex}\left(${nk} - 1\right) = ${answerTex(A)}$`],
         }),
       ],
       params: { fTex, a: 0, b: Math.log(n) },

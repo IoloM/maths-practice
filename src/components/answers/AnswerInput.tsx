@@ -4,6 +4,7 @@ import { MathText, Tex } from '../MathText';
 import { MathField } from './MathField';
 import { choiceOrder } from '../../lib/choiceOrder';
 import { speakText } from '../../lib/tex-speech';
+import { accuracyShort } from '../../engine/core/format';
 
 interface Props {
   spec: AnswerSpec;
@@ -27,7 +28,9 @@ const asArr = (r: Response | undefined, n: number) => {
 };
 const asRec = (r: Response | undefined) => (r && typeof r === 'object' && !Array.isArray(r) ? (r as Record<string, string>) : {});
 
-function NumberBox({ value, onChange, onSubmit, aria, disabled }: { value: string; onChange: (v: string) => void; onSubmit: () => void; aria: string; disabled?: boolean }) {
+/** A decimal answer: the box says the accuracy wanted, as many questions don't (3 s.f. is the exam's rule then). */
+function NumberBox({ spec, value, onChange, onSubmit, aria, disabled }: { spec?: NumericSpec; value: string; onChange: (v: string) => void; onSubmit: () => void; aria: string; disabled?: boolean }) {
+  const hint = spec ? accuracyShort(spec.acc) : '';
   return (
     <input
       className="text-answer"
@@ -38,7 +41,8 @@ function NumberBox({ value, onChange, onSubmit, aria, disabled }: { value: strin
       spellCheck={false}
       value={value}
       disabled={disabled}
-      aria-label={aria}
+      aria-label={hint ? `${aria}, to ${hint}` : aria}
+      placeholder={hint || undefined}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={(e) => e.key === 'Enter' && onSubmit()}
     />
@@ -46,7 +50,7 @@ function NumberBox({ value, onChange, onSubmit, aria, disabled }: { value: strin
 }
 
 function ValueBox({ spec, value, onChange, onSubmit, aria, disabled }: { spec: NumericSpec | ExactSpec; value: string; onChange: (v: string) => void; onSubmit: () => void; aria: string; disabled?: boolean }) {
-  if (spec.type === 'numeric') return <NumberBox value={value} onChange={onChange} onSubmit={onSubmit} aria={aria} disabled={disabled} />;
+  if (spec.type === 'numeric') return <NumberBox spec={spec} value={value} onChange={onChange} onSubmit={onSubmit} aria={aria} disabled={disabled} />;
   return <MathField value={value} onChange={onChange} onEnter={onSubmit} ariaLabel={aria} disabled={disabled} />;
 }
 
@@ -69,7 +73,7 @@ export function AnswerInput({ spec, value, onChange, onSubmit, disabled, partLab
       return (
         <div className="answer-field">
           {label}
-          <NumberBox value={asStr(value)} onChange={onChange} onSubmit={onSubmit} aria={`Answer for ${where} (number)`} disabled={disabled} />
+          <NumberBox spec={spec} value={asStr(value)} onChange={onChange} onSubmit={onSubmit} aria={`Answer for ${where} (number)`} disabled={disabled} />
           {unit}
         </div>
       );
@@ -243,7 +247,7 @@ export function AnswerInput({ spec, value, onChange, onSubmit, disabled, partLab
             <>
               <MathText className="hyp-wide" src={spec.stat.label} inline />
               <div className="hyp-line hyp-wide">
-                <NumberBox value={R.stat ?? ''} onChange={(v) => set('stat', v)} onSubmit={onSubmit} aria={spec.stat.label.replace(/\$/g, '')} disabled={disabled} />
+                <NumberBox spec={spec.stat.spec} value={R.stat ?? ''} onChange={(v) => set('stat', v)} onSubmit={onSubmit} aria={spec.stat.label.replace(/\$/g, '')} disabled={disabled} />
               </div>
             </>
           )}

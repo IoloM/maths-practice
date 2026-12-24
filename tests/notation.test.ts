@@ -46,6 +46,11 @@ describe('what stays on one line', () => {
     expect(renderMarkdown('the area of $R$.', { inline: true })).toMatch(/\.<\/span>$/);
     expect(kept('nothing $x$ here')).toHaveLength(0);
   });
+  it('£ and its amount, a bracket and what it opens with', () => {
+    expect(renderMarkdown('Scheme A: £$21\\,000$ in year 1', { inline: true })).toMatch(/<span class="nobr">£<span class="katex">/);
+    expect(renderMarkdown('costs \\$$5$ each', { inline: true })).toMatch(/<span class="nobr">\$<span class="katex">/);
+    expect(renderMarkdown('so f(x) = 0 ($k > 2$ only)', { inline: true })).toMatch(/<span class="nobr">\(<span class="katex">/);
+  });
   it('long maths can still wrap', () => {
     expect(renderMarkdown('so $y = 3x^{3} - 14x^{2} + 16x + 32$.', { inline: true })).not.toContain('nobr');
   });

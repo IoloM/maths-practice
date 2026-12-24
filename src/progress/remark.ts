@@ -18,8 +18,12 @@ interface Improvement {
 }
 const IMPROVEMENTS: Improvement[] = [
   { key: 'remarked:root-as-sqrt', touches: (r) => r !== null && r !== undefined && /root/i.test(JSON.stringify(r)) },
+  // 12.35 for 12.3457 to 3 s.f.: more figures than asked, rounded right, was marked wrong
+  { key: 'remarked:more-figures', touches: (r) => r !== null && r !== undefined && /\d\.\d{2,}/.test(JSON.stringify(r)) },
   // log_2(8) typed in the maths box comes out as \log_{_2}, which couldn't be read
   { key: 'remarked:log-base', touches: (r) => r !== null && r !== undefined && /log_\{\s*_/.test(JSON.stringify(r)) },
+  // 61.4 m, £61.40, 21,000, 25%, ≈ 3.2: the dressing round a number made it "invalid"
+  { key: 'remarked:units', touches: (r) => r !== null && r !== undefined && /[£€%≈~]|\\\\(?:pounds|approx|operatorname|text|mathrm|degree|frac)|\d,\d{3}|\d\s*[a-zA-Z]/.test(JSON.stringify(r)) },
   { key: 'remarked:set-notation', touches: (r) => typeof r === 'string' && /[<>≤≥≠∈∪{(\[]|\\(le|ge|lt|gt|ne|in|cup|lbrace|lbrack)/.test(r), type: 'interval' },
 ];
 

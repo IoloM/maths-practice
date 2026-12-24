@@ -737,3 +737,30 @@ axe on 13 views in light and dark) — all green.
     feedback now comes either way (`commonErrorFor` in `marking/mark.ts`).
   - Two trig parts sometimes listed an empty wrong answer (no calculator value in range). They now leave it out.
 - `tests/common-errors.test.ts` checks every listed wrong answer in the bank is caught as itself.
+
+## Phase 37 — Extra figures, the accuracy asked for, tidier working ✅ (24 Dec 2026)
+
+- An answer given to more figures than asked, and rounded right, was marked wrong: 12.35 when 3 s.f. was
+  asked for 12.3456… (`awrt` in `marking/accuracy.ts`). It's accepted now, as Edexcel accepts it. Past answers
+  turned down for this are re-marked once (`remarked:more-figures`).
+- 298 decimal answers don't say in the question how accurate to be. The answer box now says it: "3 s.f.",
+  "1 d.p." or "whole number" as a placeholder, and in its name for screen readers (`accuracyShort` in
+  `core/format.ts`).
+- On a phone, £ could end one line and the amount start the next. A £, $, ( or [ just before some maths now
+  stays with it (`lib/markdown.ts`).
+- An audit of every question's text found a few slips in the working, now fixed: "y = 6x^1", "\frac{-1}{1}e^x"
+  and "e^{\ln 5^1}" when a number was 1, "\frac{4}{2}(4² − 1²)", and a hint completing the square of x² − 0x.
+- Every question, its solutions and mark schemes were loaded on a 375-px phone. Nothing runs off the screen.
+
+## Phase 38 — A number with its unit, £, % or 21,000 is still a number ✅ (24 Dec 2026)
+
+- Every decimal answer in the bank was written the usual ways a student adds to it. "61.4 cm", "£61.40",
+  "9.8 m s^-1", "≈ 3.2", "12.5%" and "21,000" were all turned down as invalid ("Enter a number — your answer
+  contains c, m"). The exam ignores units on a right number, so now does the checker (`marking/undress.ts`):
+  - units (m, cm², m/s, m s⁻¹, N, kg, s, years, square units, …), a £ $ € sign, ≈ or "approx" are taken off;
+  - 21,000 and 21 000 are one number when one value is wanted (in a list the comma still separates);
+  - 25% is read as 25 or as 0.25, whichever the question wants;
+  - also the maths box's own forms: `61.4\operatorname{\mathrm{cm}}`, `\frac{61.4m}{s}`, `\pounds`, `\%`.
+- A wrong number with a unit is still wrong, and too few figures still loses the accuracy mark. Every right
+  answer and every listed common error is marked as before. Past answers turned down only for this are
+  re-marked once (`remarked:units`). `tests/undress.test.ts`.
