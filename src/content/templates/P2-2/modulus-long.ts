@@ -81,7 +81,7 @@ const longModulus = defineTemplate({
           prompt: md`State the range of $\mathrm{f}$.`,
           answer: R,
           scheme: [B1(md`$${answerTex(R)}$`)],
-          hints: ['The lowest point of the graph is the vertex.', 'The arms go up forever.', md`So $\mathrm{f}(x) \geqslant ${c}$.`],
+          hints: ['The lowest point of the graph is the vertex.', 'The arms go up forever.', 'So f(x) takes every value from the y-coordinate of V upwards, including that value.'],
           solution: [md`$${answerTex(R)}$`],
         }),
         part({

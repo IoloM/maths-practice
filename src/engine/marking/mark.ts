@@ -89,6 +89,13 @@ export function markPart(part: Part, response: Response | undefined, prev: Recor
       }
     }
   }
+  // x2 typed for x²: read as x × 2, so say so and let them type it again
+  const asPower = (r: string) => r.replace(/(?<![\\a-zA-Z_^{])([a-zA-Z])(\d+)(?![\d.]*\})/g, '$1^{$2}');
+  const powered = typeof response === 'string' ? asPower(response) : Array.isArray(response) ? response.map(asPower) : null;
+  if (powered && JSON.stringify(powered) !== JSON.stringify(response) && compare(part.answer, powered).status === 'correct') {
+    const m = /(?<![\\a-zA-Z_^{])([a-zA-Z])(\d+)/.exec(JSON.stringify(response))!;
+    return base('invalid', 0, { status: 'invalid', messages: [`${m[1]}${m[2]} reads as ${m[1]} × ${m[2]}. For a power, type ${m[1]}^${m[2]}.`] }, { selfMarkable: false });
+  }
   // common errors
   const e = commonErrorFor(part, response);
   if (e) {

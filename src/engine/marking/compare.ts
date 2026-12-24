@@ -505,7 +505,7 @@ export function compare(spec: AnswerSpec, r: Response | undefined): Cmp {
         if (isCmp(st)) return st;
         const vs = valuesFrom(st, undefined);
         if (isCmp(vs)) return vs;
-        if (vs.length !== 1) return { status: 'invalid', messages: ['Enter a single value.'] };
+        if (vs.length !== 1) return { status: 'invalid', messages: [/^\s*[-−]?\d+,\d+\s*$/.test(src) ? 'Use a decimal point, e.g. 2.5 rather than 2,5.' : 'Enter a single value.'] };
         return compareValue(spec, vs[0]);
       };
       const c = one(u.s);

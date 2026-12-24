@@ -72,3 +72,27 @@ test('a decimal answer box says the accuracy wanted, when the question may not',
   const box = page.getByRole('textbox', { name: /^Answer for the question \(number\), to 3 s\.f\.$/ });
   await expect(box).toHaveAttribute('placeholder', '3 s.f.');
 });
+
+test('x2 typed for x² gets a tip, and the answer can be put right', async ({ page }) => {
+  await mathsBox(page, './#/q/p1.7.polynomial-division/1');
+  await typeFresh(page, '3x2 - 2x - 2');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText('x2 reads as x × 2. For a power, type x^2.')).toBeVisible();
+  await typeFresh(page, '3x^2 - 2x - 2');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Correct' })).toBeVisible();
+});
+
+test('on a touch screen a number box has a ± button, as the iPhone number pad has no minus', async ({ page, hasTouch }) => {
+  await page.addInitScript(() => localStorage.getItem('mp.settings.v1') ?? localStorage.setItem('mp.settings.v1', JSON.stringify({ installDismissed: Date.now() })));
+  await page.goto('./?again=' + Math.random() + '#/q/p1.2.quadratic-model/1');
+  const box = page.getByRole('textbox', { name: /^Answer for .*part \(a\)/ });
+  await expect(box).toBeVisible({ timeout: 15000 });
+  const sign = page.getByRole('button', { name: /^Plus or minus, Answer for .*part \(a\)/ });
+  if (!hasTouch) return expect(sign).toHaveCount(0);
+  await box.fill('12.5');
+  await sign.click();
+  await expect(box).toHaveValue('-12.5');
+  await sign.click();
+  await expect(box).toHaveValue('12.5');
+});

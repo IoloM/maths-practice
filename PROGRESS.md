@@ -778,3 +778,16 @@ axe on 13 views in light and dark) — all green.
   ("x = 2 or x = 3", "2 and 3", one per box).
 - Right answers and listed common errors all mark as before; past answers are re-marked once
   (`remarked:points`, `remarked:lhs`).
+
+## Phase 40 — A minus key on iPhones, and tips for slips ✅ (24 Dec 2026)
+
+- Decimal answer boxes open the number pad on a phone, and the iPhone's has no minus key, so a negative answer
+  couldn't be typed there at all (about 1 in 16 decimal answers, plus negative vector parts). On a touch screen
+  each number box now has a ± button beside it; the box keeps focus and the keyboard stays up. It's on every
+  number box, so it gives nothing away. Fits a 320-px screen.
+- "3x2" typed for 3x² is read as 3x × 2. When x^2 would have been right, the checker now says
+  "x2 reads as x × 2. For a power, type x^2." and lets you type it again, instead of plain "Not correct".
+- "2,5" for 2.5 now gets "Use a decimal point" rather than "Enter a single value".
+- Two last hints gave the answer itself (the range of a modulus graph, a probability); they now stop a step short.
+- Also checked, nothing to change: a decimal for an exact answer loses the accuracy mark with a clear message,
+  rearranged equations are accepted unless the question names a form, and every part has hints.

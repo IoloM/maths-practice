@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import type { AnswerSpec, IntervalSpec, NumericSpec, ExactSpec, Response } from '../../engine/marking/types';
 import { MathText, Tex } from '../MathText';
 import { MathField } from './MathField';
@@ -28,24 +28,52 @@ const asArr = (r: Response | undefined, n: number) => {
 };
 const asRec = (r: Response | undefined) => (r && typeof r === 'object' && !Array.isArray(r) ? (r as Record<string, string>) : {});
 
+/** a phone or tablet: the iPhone's number pad has no minus key */
+const touchScreen = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const flipSign = (v: string) => {
+  const t = v.trim();
+  return /^[-−]/.test(t) ? t.slice(1).trimStart() : '-' + t;
+};
+
 /** A decimal answer: the box says the accuracy wanted, as many questions don't (3 s.f. is the exam's rule then). */
 function NumberBox({ spec, value, onChange, onSubmit, aria, disabled }: { spec?: NumericSpec; value: string; onChange: (v: string) => void; onSubmit: () => void; aria: string; disabled?: boolean }) {
   const hint = spec ? accuracyShort(spec.acc) : '';
+  const pressed = useRef(false);
   return (
-    <input
-      className="text-answer"
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      autoCorrect="off"
-      spellCheck={false}
-      value={value}
-      disabled={disabled}
-      aria-label={hint ? `${aria}, to ${hint}` : aria}
-      placeholder={hint || undefined}
-      onChange={(e) => onChange(e.target.value)}
-      onKeyDown={(e) => e.key === 'Enter' && onSubmit()}
-    />
+    <span className="number-box">
+      <input
+        className="text-answer"
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        value={value}
+        disabled={disabled}
+        aria-label={hint ? `${aria}, to ${hint}` : aria}
+        placeholder={hint || undefined}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && onSubmit()}
+      />
+      {touchScreen && !disabled && (
+        // flips on the press, which keeps the box focused and the keyboard up (Safari then sends no click);
+        // a screen reader sends only the click
+        <button
+          type="button"
+          className="btn btn-small sign-btn"
+          aria-label={`Plus or minus, ${aria}`}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            pressed.current = true;
+            setTimeout(() => (pressed.current = false), 600);
+            onChange(flipSign(value));
+          }}
+          onClick={() => (pressed.current ? (pressed.current = false) : onChange(flipSign(value)))}
+        >
+          ±
+        </button>
+      )}
+    </span>
   );
 }
 

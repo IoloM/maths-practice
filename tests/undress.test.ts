@@ -1,6 +1,7 @@
 /** A unit, £, ≈, % or thousands separator round a number is ignored, as in the exam; the number is still marked. */
 import { describe, expect, it } from 'vitest';
 import { compare } from '../src/engine/marking/compare';
+import { markPart } from '../src/engine/marking/mark';
 import { ans } from '../src/engine/templates/helpers';
 import { parseExpr } from '../src/engine/marking/parse';
 import { per100, undress } from '../src/engine/marking/undress';
@@ -98,5 +99,18 @@ describe('what goes before = when the answer is an expression', () => {
   it('an integral with its sign', () => expect(st(ans.integral(parseExpr('x^3')), '∫3x^2 dx = x^3 + c')).toBe('correct'));
   it('nothing else is taken off', () => {
     for (const s of ['3x^2 + 2', 'x = 2', '(x+1)(x-1)', 'f(x)']) expect(dropLhs(s)).toBe(s);
+  });
+});
+
+describe('slips the checker explains', () => {
+  const part = (answer: Parameters<typeof compare>[0]) => ({ label: '', marks: 2, prompt: '', answer, scheme: [], hints: [], solution: [], errors: [] }) as unknown as Parameters<typeof markPart>[0];
+  it('x2 for x² is read as x × 2, and says so when x^2 would have been right', () => {
+    const p = part(ans.expr(parseExpr('3x^2 + 2x')));
+    expect(markPart(p, '3x2 + 2x')).toMatchObject({ verdict: 'invalid', messages: ['x2 reads as x × 2. For a power, type x^2.'] });
+    expect(markPart(p, '3x3 + 2x').verdict).toBe('incorrect');
+    expect(markPart(p, '3x^2 + 2x').verdict).toBe('correct');
+  });
+  it('a decimal comma', () => {
+    expect(compare(ans.num(2.5, { sf: 3 }), '2,5').messages).toEqual(['Use a decimal point, e.g. 2.5 rather than 2,5.']);
   });
 });

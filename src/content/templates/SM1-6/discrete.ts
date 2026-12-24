@@ -93,7 +93,7 @@ const twoUnknowns = defineTemplate({
           prompt: md`and the value of $a$.`,
           answer: A,
           scheme: [B1(md`$a = ${pTex(a)}$`)],
-          hints: ['Use your value of b.', ratio ? md`$a = ${m}b$` : md`$a = b + ${pTex(dd)}$`, md`$a = ${pTex(a)}$`],
+          hints: ['Use your value of b.', ratio ? md`$a = ${m}b$` : md`$a = b + ${pTex(dd)}$`, md`Check: $a + b$ should come to $${pTex(a.add(b))}$.`],
           solution: [md`$a = ${pTex(a)}$`],
         }),
         part({

@@ -1061,6 +1061,21 @@ math-field::part(virtual-keyboard-toggle) {
   min-width: 0;
   font-size: 1.1rem;
 }
+.number-box {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sign-btn {
+  flex: none;
+  min-width: 32px;
+  min-height: 40px;
+  padding: 0 4px;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+}
 .coord {
   display: flex;
   align-items: center;
@@ -1082,6 +1097,7 @@ math-field::part(virtual-keyboard-toggle) {
   flex-direction: column;
   gap: 6px;
   flex: 1 1 260px;
+  min-width: 0;
 }
 .list-item {
   display: flex;
@@ -1105,6 +1121,9 @@ math-field::part(virtual-keyboard-toggle) {
 .hyp-line .text-answer {
   flex: 1 1 80px;
   width: 80px;
+}
+.hyp-line .number-box {
+  flex: 1 1 80px;
 }
 @media (max-width: 600px) {
   .hyp-grid > .hyp-wide {
