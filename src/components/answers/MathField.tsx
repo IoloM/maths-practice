@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSettings } from '../../lib/settings';
-import { insertSymbol, stepOut } from './brackets';
+import { beforeKey, insertSymbol } from './typing';
 
 let loading: Promise<unknown> | null = null;
 let loaded = false;
@@ -100,7 +100,7 @@ export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, di
     const onInput = () => cb.current.onChange(mf.value);
     // before MathLive sees the key
     const onBracket = (e: KeyboardEvent) => {
-      if (!stepOut(mf, e, isSet)) return;
+      if (!beforeKey(mf, e, isSet)) return;
       e.preventDefault();
       e.stopPropagation();
     };

@@ -105,6 +105,8 @@ function commonErrorFor(part: Part, response: Response | undefined) {
     if (part.answer.type === 'hypothesis' && err.spec.type === 'numeric') {
       target = response && typeof response === 'object' && !Array.isArray(response) ? (response as Record<string, string>).stat : undefined;
     }
+    // differentiated instead of integrating, but still put + c on the end
+    if (part.answer.type === 'integral' && err.spec.type !== 'integral' && typeof target === 'string') target = target.replace(/\s*\+\s*[cCkK]\s*$/, '');
     let m: Cmp;
     try {
       m = compare(err.spec, target);

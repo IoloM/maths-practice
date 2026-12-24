@@ -87,6 +87,7 @@ const longTrig = defineTemplate({
     const cTex = (v: number) => (Number.isInteger(v) ? String(v) : `${v < 0 ? '-' : ''}\\frac{${Math.abs(v === c1 ? p : v * q)}}{${q}}`);
     const rootsTex = valid.map((v) => `${fv} = ${cTex(v)}`).join(', \\; ');
     const wrongC = DEG1(thetas.filter((t) => t < hi), 'x');
+    const calc = valid.map((v) => (f === 'sin' ? Math.asin(v) : Math.acos(v)) * (180 / Math.PI)).filter((t) => t >= 0);
     return {
       stem: md`In this question you must show all stages of your working. Solutions relying entirely on calculator technology are not acceptable.`,
       parts: [
@@ -106,7 +107,8 @@ const longTrig = defineTemplate({
           answer: LB,
           scheme: [M1('Solves the quadratic (factorises or uses the formula)'), A1(md`$${rootsTex}$${reject}`), dM1('Uses symmetry to find angles in range'), A1(md`$${answerTex(LB)}$`)],
           hints: [md`Let $c = ${sf}\theta$ and solve $${sumTex([[A, 'c^{2}'], [B, 'c'], [C, '']])} = 0$.`, md`$${rootsTex}$${reject}`, md`Find every $\theta$ in $[0^{\circ}, 360^{\circ})$ for each valid value.`],
-          errors: [err('principal-only', DEG1(valid.map((v) => (f === 'sin' ? Math.asin(v) : Math.acos(v)) * (180 / Math.PI)).filter((t) => t >= 0), '\\theta'), 'You have only the calculator values: use the graph to find the other angles in range.', 2)],
+          // a negative sine has no calculator value in range to stop at
+          errors: calc.length ? [err('principal-only', DEG1(calc, '\\theta'), 'You have only the calculator values: use the graph to find the other angles in range.', 2)] : [],
           solution: [md`$${quad('\\theta')}$ gives $${rootsTex}$${reject}`, md`$${answerTex(LB)}$`],
         }),
         part({
@@ -116,7 +118,7 @@ const longTrig = defineTemplate({
           answer: LC,
           scheme: [M1(kind === 'shift' ? md`Sets $x ${alpha < 0 ? '-' : '+'} ${Math.abs(alpha)}^{\circ}$ equal to their values from (b), or works in the shifted range` : md`Divides their values by ${b} and includes the extra solutions from $${b}x$ going up to $360^{\circ}$`), A1('At least two correct values'), A1(md`$${answerTex(LC)}$`)],
           hints: [md`Let $\theta = ${kind === 'shift' ? `x ${alpha < 0 ? '-' : '+'} ${Math.abs(alpha)}^{\circ}` : `${b}x`}$. Find the range of $\theta$ first.`, kind === 'shift' ? md`$${alpha}^{\circ} \leqslant \theta < ${360 + alpha}^{\circ}$` : md`$0^{\circ} \leqslant \theta < 360^{\circ}$`, kind === 'shift' ? md`Then $x = \theta ${alpha < 0 ? '+' : '-'} ${Math.abs(alpha)}^{\circ}$.` : md`Then $x = \theta \div ${b}$.`],
-          errors: [err('untransformed', wrongC, kind === 'shift' ? 'These are values of θ: change them back to x.' : `These are values of ${b}x: divide by ${b}.`, 1)],
+          errors: wrongC.items.length === 0 ? [] : [err('untransformed', wrongC, kind === 'shift' ? 'These are values of θ: change them back to x.' : `These are values of ${b}x: divide by ${b}.`, 1)],
           solution: [kind === 'shift' ? md`$\theta = x ${alpha < 0 ? '-' : '+'} ${Math.abs(alpha)}^{\circ}$ with $${alpha}^{\circ} \leqslant \theta < ${360 + alpha}^{\circ}$` : md`$\theta = ${b}x$ with $0^{\circ} \leqslant \theta < 360^{\circ}$, so $x = \theta \div ${b}$`, md`$${answerTex(LC)}$`],
         }),
       ],

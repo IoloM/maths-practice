@@ -125,6 +125,8 @@ const UNICODE: [RegExp, string][] = [
 function tokenize(src: string): Tok[] {
   let s = src;
   for (const [re, r] of UNICODE) s = s.replace(re, r);
+  // MathLive writes a log base typed on a keyboard as \log_{_{2}} or \log_{_2}
+  s = s.replace(/_\{\s*_\s*\{([^{}]*)\}\s*\}/g, '_{$1}').replace(/_\{\s*_\s*([^{}\s])\s*\}/g, '_{$1}');
   const out = tok(s);
   out.push({ t: 'eof' });
   return out;

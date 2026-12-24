@@ -18,6 +18,8 @@ interface Improvement {
 }
 const IMPROVEMENTS: Improvement[] = [
   { key: 'remarked:root-as-sqrt', touches: (r) => r !== null && r !== undefined && /root/i.test(JSON.stringify(r)) },
+  // log_2(8) typed in the maths box comes out as \log_{_2}, which couldn't be read
+  { key: 'remarked:log-base', touches: (r) => r !== null && r !== undefined && /log_\{\s*_/.test(JSON.stringify(r)) },
   { key: 'remarked:set-notation', touches: (r) => typeof r === 'string' && /[<>≤≥≠∈∪{(\[]|\\(le|ge|lt|gt|ne|in|cup|lbrace|lbrack)/.test(r), type: 'interval' },
 ];
 

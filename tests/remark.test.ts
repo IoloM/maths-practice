@@ -51,6 +51,18 @@ describe('re-checking past answers', () => {
     expect(scores).toEqual([[8000, 5], [9000, 0]]);
   });
 
+  it('gives a log typed in the maths box its marks', async () => {
+    const store = await getStore();
+    await store.putSetting('remarked:log-base', false);
+    // seed 2: log_a(x^4 y^2 / z)
+    const log = (response: string, finishedAt: number): Attempt => ({ ...attempt([], finishedAt), templateId: 'p1.14.write-as-single-log', seed: 2, parts: [{ label: '', response, auto: { score: 0, max: 3, verdict: 'invalid' }, self: null, hints: 0 }] });
+    await store.addAttempt(log('\\log_{_{a}}\\left(\\frac{x^4y^2}{z}\\right)', 10000));
+    await store.addAttempt(log('\\log_{_{a}}\\left(\\frac{x^4y^3}{z}\\right)', 11000));
+    expect(await remarkPastAnswers()).toBe(1);
+    const scores = (await store.allAttempts()).filter((a) => a.finishedAt >= 10000).map((a) => [a.finishedAt, a.parts[0].auto?.score]);
+    expect(scores).toEqual([[10000, 3], [11000, 0]]);
+  });
+
   it('the re-checked copy wins when devices merge', () => {
     const empty: Snapshot = { attempts: [], drafts: [], cards: [], sets: [] };
     const old = { ...attempt(['1+root(6)/3', '1-root(6)/3'], 5000), id: 7 };

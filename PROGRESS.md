@@ -714,3 +714,26 @@ axe on 13 views in light and dark) — all green.
 - Past answers turned down for this are re-marked once on each device (`progress/remark.ts`); marks only go up.
 - `tests/set-notation.test.ts` writes the right answer to every such question in every form, and wrong sets
   the same ways. `e2e/set-notation.spec.ts` types into the real maths box, which the other tests don't.
+
+## Phase 35 — The maths box takes answers typed the plain way ✅ (24 Dec 2026)
+
+- Every right answer in the bank (1,575, three of each question) was typed key by key into the real maths box,
+  the way a student types it into the plain box: `3/4x`, `sqrt(3)/2`, `e^x(x+1)`, `log_2(8)`. 123 were turned
+  down. MathLive kept the cursor in whatever it made last, so `3/4x` became 3/(4x), `1/x+2` became 1/(x+2),
+  `sqrt(3)/2` became √(3/2), `e^x(x+1)` and `cos^5(x)` put the bracket in the power, and `2^x3` the 3.
+- `answers/typing.ts` (was `brackets.ts`) moves the cursor out first, so the maths box reads the keys as the
+  plain box does. Only for a fraction made by typing /: the keypad's fraction button still makes boxes to fill.
+- `log_2(8)` couldn't be read at all from the maths box: MathLive writes `\log_{_2}`. The marker reads it now,
+  and past answers turned down for it are re-marked once (`remarked:log-base`).
+- After the fix all 1,575 are accepted, and 73 awkward strings (`1/(2x)`, `2/(x+1)+3`, `x^(3/2)/3`, …) mean the
+  same in both boxes. `tests/maths-box.test.ts` and `e2e/typing.spec.ts` keep it that way.
+
+## Phase 36 — Every common mistake gets its own feedback ✅ (24 Dec 2026)
+
+- Questions list the usual wrong answers, each with its own feedback ("You have differentiated instead of
+  integrating"). All 1,253 of them (three of each question) were typed in and marked. None was marked right and
+  none got another one's feedback, but two faults turned up:
+  - Differentiating instead of integrating, then adding + c out of habit, got plain "Not correct". The
+    feedback now comes either way (`commonErrorFor` in `marking/mark.ts`).
+  - Two trig parts sometimes listed an empty wrong answer (no calculator value in range). They now leave it out.
+- `tests/common-errors.test.ts` checks every listed wrong answer in the bank is caught as itself.
