@@ -199,7 +199,7 @@ const radEquation = defineTemplate({
           answer: L,
           scheme: [B1(md`Principal value $${baseTex}$`), M1(md`Uses the new interval $${lo2} \leqslant ${inner} < ${hi2}$`), M1('Finds further solutions using symmetry / periodicity'), dM1(md`Undoes the substitution: subtracts ${cDeg === 0 ? '0' : md`$${piTex(piMultiple(cDeg))}$`} and divides by $${b}$`), A1(md`$${answerTex(L)}$`)],
           hints: [md`Let $u = ${inner}$. Then $${lo2} \leqslant u < ${hi2}$.`, md`The principal value of $u$ is $${baseTex}$. Use the graph of $${'\\' + f}$ to find all the values of $u$ in the interval.`, md`Then solve $${inner} = u$ for each value.`],
-          solution: [md`$u = ${inner}$, $${lo2} \leqslant u < ${hi2}$, principal value $${baseTex}$.`, md`$x = ${answerTex(L)}$`],
+          solution: [md`$u = ${inner}$, $${lo2} \leqslant u < ${hi2}$, principal value $${baseTex}$.`, md`$${answerTex(L)}$`],
         }),
       ],
       params: { f, k: k.v, b, cDeg, hiDeg },
@@ -276,9 +276,9 @@ const smallPoly = defineTemplate({
     const { A, k, B, m, C, n } = inst.params as Record<string, number>;
     const f = (t: number) => A * Math.cos(k * t) + B * Math.sin(m * t) + C * Math.tan(n * t);
     const e = (inst.parts[0].answer as ExprSpec).value;
-    // error is O(θ³): halving θ divides the error by about 8
-    const e1 = Math.abs(evaluate(e, { theta: 0.02 }) - f(0.02)),
-      e2 = Math.abs(evaluate(e, { theta: 0.01 }) - f(0.01));
+    // error is O(θ³): halving θ divides the error by about 8 (near enough to 0 that a θ⁴ term can't cancel it)
+    const e1 = Math.abs(evaluate(e, { theta: 0.002 }) - f(0.002)),
+      e2 = Math.abs(evaluate(e, { theta: 0.001 }) - f(0.001));
     expect(e2 < 5e-4 && (e1 < 1e-12 || e1 / e2 > 5), 'approximation is accurate to second order');
   },
 });

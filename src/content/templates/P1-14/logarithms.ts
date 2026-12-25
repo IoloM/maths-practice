@@ -9,6 +9,7 @@ import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part, sgn } from '../../
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
 import { lnQ } from './exp-graphs';
+const bk = (t: string | number) => (String(t).startsWith('-') ? `\\left(${t}\\right)` : String(t));
 
 const exq = (q: Q | number) => num(Q.from(q));
 const valOf = (s: ExactSpec | NumericSpec) => (s.type === 'exact' ? evaluate(s.value) : s.value);
@@ -90,7 +91,7 @@ const logIndex = defineTemplate({
     return {
       stem: 'Find the exact value of $x$ in each of the following.',
       parts: [
-        part({ label: 'a', marks: 1, prompt: md`$${logT(a, 'x')} = ${n}$`, answer: X1, scheme: [B1(md`$x = ${a}^{${n}} = ${Q.of(a).pow(n).toLatex()}$`)], hints: [md`$\log_{a} x = n \iff x = a^{n}$`, md`So $x = ${a}^{${n}}$.`, n < 0 ? 'A negative power gives a fraction.' : 'Evaluate the power.'], errors: [err('multiplied', ans.exact(exq(a * n)), md`$x = ${a}^{${n}}$, not $${a} \times ${n}$.`)], solution: [md`$x = ${a}^{${n}} = ${answerTex(X1)}$`] }),
+        part({ label: 'a', marks: 1, prompt: md`$${logT(a, 'x')} = ${n}$`, answer: X1, scheme: [B1(md`$x = ${a}^{${n}} = ${Q.of(a).pow(n).toLatex()}$`)], hints: [md`$\log_{a} x = n \iff x = a^{n}$`, md`So $x = ${a}^{${n}}$.`, n < 0 ? 'A negative power gives a fraction.' : 'Evaluate the power.'], errors: [err('multiplied', ans.exact(exq(a * n)), md`$x = ${a}^{${n}}$, not $${a} \times ${bk(n)}$.`)], solution: [md`$x = ${a}^{${n}} = ${answerTex(X1)}$`] }),
         part({ label: 'b', marks: 2, prompt: md`$${logT('x', `${x0 ** k}`)} = ${k}$, where $x > 0$`, answer: X2, scheme: [M1(md`$x^{${k}} = ${x0 ** k}$`), A1(md`$x = ${x0}$`)], hints: ['Here the unknown is the base.', md`$\log_{x} ${x0 ** k} = ${k}$ means $x^{${k}} = ${x0 ** k}$.`, md`Take the ${k === 2 ? 'square' : 'cube'} root.`], solution: [md`$x^{${k}} = ${x0 ** k} \Rightarrow x = ${answerTex(X2)}$`] }),
         part({ label: 'c', marks: 2, prompt: md`$${logT(b2, `(${inner})`)} = ${n2}$`, answer: X3, scheme: [M1(md`$${inner} = ${b2}^{${n2}}$`), A1(md`$x = ${Q.of(b2 ** n2 - q, p).toLatex()}$`)], hints: ['Convert to index form first.', md`$${inner} = ${b2}^{${n2}} = ${b2 ** n2}$`, 'Then solve the linear equation.'], solution: [md`$${inner} = ${b2 ** n2} \Rightarrow x = ${answerTex(X3)}$`] }),
       ],

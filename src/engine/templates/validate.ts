@@ -95,6 +95,10 @@ export function validateInstance(t: Template, inst: Instance, opts: { katex?: bo
   for (const s of texts) {
     if (/\bNaN\b|\bInfinity\b|undefined|\[object Object\]/.test(s)) p(`text contains NaN/Infinity/undefined: ${s.slice(0, 80)}`);
     if (s.includes('${')) p(`text contains an uninterpolated \${…}: ${s.slice(0, 80)}`);
+    const twice = /(?<![\\a-zA-Z])(\\?[a-zA-Z]+) = \1 = /.exec(s);
+    if (twice) p(`text says "${twice[0]}" (the answer already starts with ${twice[1]} =): ${s.slice(0, 80)}`);
+    const timesNeg = /(?:\\times|\\div)\s*-\s*\d/.exec(s);
+    if (timesNeg) p(`a negative number after × or ÷ needs brackets: "${timesNeg[0]}" in ${s.slice(0, 80)}`);
     if (/\\\\(?:sin|cos|tan|sec|cosec|cot|ln|log|frac|sqrt|theta|mathbf)\b/.test(s)) p(`text contains a double backslash before a command: ${s.slice(0, 80)}`);
     if (checkKatex)
       for (const seg of mathSegments(s)) {

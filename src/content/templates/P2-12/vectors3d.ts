@@ -8,6 +8,7 @@ import type { ExactSpec, NumericSpec, VectorSpec } from '../../../engine/marking
 import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
+const bk = (t: string | number) => (String(t).startsWith('-') ? `\\left(${t}\\right)` : String(t));
 
 type V3 = [number, number, number];
 const exq = (q: Q | number) => num(Q.from(q));
@@ -163,7 +164,7 @@ const parallel3d = defineTemplate({
     return {
       stem: md`$\mathbf{a} = \begin{pmatrix} ${aShow.join(' \\\\ ')} \end{pmatrix}$ and $\mathbf{b} = \begin{pmatrix} ${bShow.join(' \\\\ ')} \end{pmatrix}$, where $p$ and $q$ are constants. The vectors $\mathbf{a}$ and $\mathbf{b}$ are parallel.`,
       parts: [
-        part({ label: 'a', marks: 2, prompt: md`Find the value of $p$.`, answer: P, scheme: [M1(md`$\mathbf{a} = \lambda\mathbf{b}$ with $\lambda = \dfrac{${a[k].toLatex()}}{${b[k]}}$`), A1(md`$p = ${a[ia].toLatex()}$`)], hints: ['Parallel vectors are scalar multiples: a = λb.', md`Use the component where both are known: $\lambda = \dfrac{${a[k].toLatex()}}{${b[k]}} = ${lam.toLatex()}$.`, md`Then $p = \lambda \times ${b[ia]}$.`], solution: [md`$\lambda = ${lam.toLatex()}$, so $p = ${lam.toLatex()} \times ${b[ia]} = ${answerTex(P)}$`] }),
+        part({ label: 'a', marks: 2, prompt: md`Find the value of $p$.`, answer: P, scheme: [M1(md`$\mathbf{a} = \lambda\mathbf{b}$ with $\lambda = \dfrac{${a[k].toLatex()}}{${b[k]}}$`), A1(md`$p = ${a[ia].toLatex()}$`)], hints: ['Parallel vectors are scalar multiples: a = λb.', md`Use the component where both are known: $\lambda = \dfrac{${a[k].toLatex()}}{${b[k]}} = ${lam.toLatex()}$.`, md`Then $p = \lambda \times ${bk(b[ia])}$.`], solution: [md`$\lambda = ${lam.toLatex()}$, so $p = ${lam.toLatex()} \times ${bk(b[ia])} = ${answerTex(P)}$`] }),
         part({ label: 'b', marks: 2, prompt: md`Find the value of $q$.`, answer: Qs, scheme: [M1(md`$${a[ib].toLatex()} = \lambda q$`), A1(md`$q = ${b[ib]}$`)], hints: ['Use the same λ.', md`$${a[ib].toLatex()} = ${lam.toLatex()}q$`, 'Divide by λ.'], errors: [err('lambda-wrong-way', ans.exact(exq(a[ib].mul(lam))), 'a = λb, so q = (component of a) ÷ λ.')], solution: [md`$q = \dfrac{${a[ib].toLatex()}}{${lam.toLatex()}} = ${answerTex(Qs)}$`] }),
       ],
       params: { a: a.map((c) => c.value), b, ia, ib },

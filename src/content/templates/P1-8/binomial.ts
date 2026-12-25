@@ -9,6 +9,7 @@ import type { ExactSpec, ExprSpec, ListSpec, NumericSpec } from '../../../engine
 import { A1, B1, M1, ans, defineTemplate, err, md, part } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
+const bk = (t: string | number) => (String(t).startsWith('-') ? `\\left(${t}\\right)` : String(t));
 
 /** First k+1 terms (ascending) of (a + bx)^n as a Poly. */
 function expansion(a: Q, b: Q, n: number, terms: number): Poly {
@@ -49,7 +50,7 @@ const coefficient = defineTemplate({
           scheme: [M1(md`$\binom{${n}}{${k}}(${a.toLatex()})^{${n - k}}(${b.toLatex()})^{${k}}$`), A1(md`$${answerTex(A)}$`)],
           hints: [md`The general term is $\binom{n}{r}a^{n-r}(bx)^{r}$.`, md`You need $r = ${k}$.`, md`$\binom{${n}}{${k}} = ${nCr(n, k)}$`],
           errors: [err('forgot-b-power', ans.exact(num(Q.of(nCr(n, k)).mul(a.pow(n - k)).mul(b))), md`Raise the coefficient of $x$ to the power too: $(${b.toLatex()})^{${k}}$.`, 1), err('sign', ans.exact(num(c.neg())), 'Check the sign: a negative number to an odd power stays negative.', 1)],
-          solution: [md`$\binom{${n}}{${k}}(${a.toLatex()})^{${n - k}}(${b.toLatex()})^{${k}} = ${nCr(n, k)} \times ${a.pow(n - k).toLatex()} \times ${b.pow(k).toLatex()} = ${answerTex(A)}$`],
+          solution: [md`$\binom{${n}}{${k}}(${a.toLatex()})^{${n - k}}(${b.toLatex()})^{${k}} = ${nCr(n, k)} \times ${bk(a.pow(n - k).toLatex())} \times ${bk(b.pow(k).toLatex())} = ${answerTex(A)}$`],
         }),
       ],
       params: { a: a.value, b: b.value, n, k },

@@ -2,7 +2,7 @@
  * Online logins (cloud.ts): signing in on any device, your login (#/account), and the admin's page
  * for making and managing logins (#/logins).
  */
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
+import { createElement, lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { href, shareUrl } from '../router';
 import { PAPER_TITLES, PAST_PAPER_BY_ID } from '../content/past-papers';
 import {
@@ -163,7 +163,7 @@ export function CloudSignIn({ screen = false }: { screen?: boolean }) {
 
   return (
     <form className={`stack ${screen ? 'signin' : 'card'}`} onSubmit={submit}>
-      <h2 className={screen ? 'h1' : undefined}>{step === 'choose' ? 'Choose your password' : 'Sign in'}</h2>
+      {createElement(screen ? 'h1' : 'h2', { className: screen ? 'h1' : undefined }, step === 'choose' ? 'Choose your password' : 'Sign in')}
       {step === 'username' ? (
         <>
           {screen && old.length > 0 && <p className="small">Logins now work on every device. Sign in with your username — what you practised on this device comes with you.</p>}

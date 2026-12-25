@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BANK } from '../content/bank-meta';
 import { CHAPTER_BY_REF } from '../content/chapters';
 import { getStore } from '../storage';
-import { navigate } from '../router';
+import { href, navigate } from '../router';
 import { buildTimed, MINUTES_PER_MARK, setMarks } from '../lib/sets';
 import { loadTopicMarks } from '../lib/topics';
 import { startSet } from './Exams';
@@ -27,5 +27,17 @@ export function Checkin({ chapter }: { chapter: string }) {
       await startSet({ id, kind: 'timed', title: `Check-in ${n + 1}: ${ch.title}`, items, durationMin: Math.max(5, Math.round(setMarks(items) * MINUTES_PER_MARK)), checkin: { chapter, n } });
     })();
   }, [chapter]);
-  return problem ? <ErrorBox>{problem}</ErrorBox> : <Loading label="Picking your check-in questions…" />;
+  return problem ? (
+    <div className="stack">
+      <h1>Check-in</h1>
+      <ErrorBox>{problem}</ErrorBox>
+      <p>
+        <a className="btn" href={href('/learn')}>
+          Go to Learn
+        </a>
+      </p>
+    </div>
+  ) : (
+    <Loading label="Picking your check-in questions…" />
+  );
 }

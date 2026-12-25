@@ -266,7 +266,6 @@ function Lesson({ v, open, watched, onPlay, onToggle }: { v: Video; open: boolea
             title={v.title}
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
           />
         </div>
       )}
@@ -554,6 +553,7 @@ function LearntStatus({ chapter, mark }: { chapter: string; mark: TopicMark | un
 export function Learn() {
   const marks = useTopicMarks();
   const { attempts } = useProgress();
+  const { settings } = useSettings();
   if (!marks) return <Loading />;
   const help = flagged(marks, 'help');
   const learn = flagged(marks, 'learn');
@@ -564,7 +564,6 @@ export function Learn() {
     .filter((x) => x.m < 0.6)
     .sort((a, b) => a.m - b.m)
     .slice(0, 3);
-  const { settings } = useSettings();
   const books = (['P1', 'P2', 'SM1', 'SM2'] as const).filter((b) => bookInCourse(settings.course, b));
   return (
     <div className="stack">

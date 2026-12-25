@@ -8,6 +8,7 @@ import type { ExactSpec, ExprSpec } from '../../../engine/marking/types';
 import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
+const bk = (t: string | number) => (String(t).startsWith('-') ? `\\left(${t}\\right)` : String(t));
 
 const longBinomial = defineTemplate({
   id: 'p1.8.long-binomial-unknown-and-product',
@@ -77,7 +78,7 @@ const longBinomial = defineTemplate({
           marks: 3,
           prompt: md`Using your value of $k$, find the coefficient of $x^{2}$ in the expansion of $${prod}\,\mathrm{g}(x)$.`,
           answer: C2,
-          scheme: [M1(md`Expansion with $k = ${k}$: $${sumTex([[c0, ''], [c1 * k, 'x'], [c2 * k * k, 'x^{2}']])}$`), dM1(md`Two products give $x^{2}$: $${c} \times ${c2 * k * k}$ and $${d} \times ${c1 * k}$`), A1(md`$${coef2}$`)],
+          scheme: [M1(md`Expansion with $k = ${k}$: $${sumTex([[c0, ''], [c1 * k, 'x'], [c2 * k * k, 'x^{2}']])}$`), dM1(md`Two products give $x^{2}$: $${c} \times ${bk(c2 * k * k)}$ and $${d} \times ${bk(c1 * k)}$`), A1(md`$${coef2}$`)],
           hints: [md`With $k = ${k}$, $\mathrm{g}(x) = ${sumTex([[c0, ''], [c1 * k, 'x'], [c2 * k * k, 'x^{2}']])} + \dots$`, md`An $x^{2}$ term comes from $${c} \times (x^{2}\text{ term})$ and from $${d}x \times (x\text{ term})$.`, md`$${c}(${c2 * k * k}) + (${d})(${c1 * k})$`],
           errors: [err('one-product', ans.exact(num(c * c2 * k * k)), md`There is a second $x^{2}$ term: $${d}x$ times the $x$ term.`, 1)],
           solution: [md`$${c}(${c2 * k * k}) + (${d})(${c1 * k}) = ${coef2}$`],

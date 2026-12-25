@@ -7,6 +7,7 @@ import type { ChoiceSpec, ExactSpec, ExprSpec, ListSpec, NumericSpec } from '../
 import { A1, B1, M1, ans, defineTemplate, dM1, err, md, part, sgn } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { ex, sumTex } from '../shared/calculus';
+const bk = (t: string | number) => (String(t).startsWith('-') ? `\\left(${t}\\right)` : String(t));
 
 const exq = (q: Q | number) => num(Q.from(q));
 const valOf = (s: ExactSpec | NumericSpec) => (s.type === 'exact' ? evaluate(s.value) : s.value);
@@ -99,9 +100,9 @@ const recurrence = defineTemplate({
     return {
       stem: md`A sequence is defined by $u_{1} = ${a}$, $u_{n+1} = ku_{n}${sgn(c)}$, where $k$ is a constant.`,
       parts: [
-        part({ label: 'a', marks: 2, prompt: md`Find an expression for $u_{3}$ in terms of $k$, simplifying your answer.`, answer: U3, scheme: [M1(md`$u_{2} = ${a === 1 ? '' : a === -1 ? '-' : a}k${sgn(c)}$`), A1(md`$u_{3} = ${sumTex([[a, 'k^{2}'], [c, 'k'], [c, '']])}$`)], hints: [md`$u_{2} = k \times ${a}${sgn(c)}$`, md`$u_{3} = k \times u_{2}${sgn(c)}$`, 'Expand and collect terms.'], solution: [md`$u_{2} = ${a === 1 ? '' : a === -1 ? '-' : a}k${sgn(c)}$`, md`$u_{3} = k(${a === 1 ? '' : a === -1 ? '-' : a}k${sgn(c)})${sgn(c)} = ${answerTex(U3)}$`] }),
+        part({ label: 'a', marks: 2, prompt: md`Find an expression for $u_{3}$ in terms of $k$, simplifying your answer.`, answer: U3, scheme: [M1(md`$u_{2} = ${a === 1 ? '' : a === -1 ? '-' : a}k${sgn(c)}$`), A1(md`$u_{3} = ${sumTex([[a, 'k^{2}'], [c, 'k'], [c, '']])}$`)], hints: [md`$u_{2} = k \times ${bk(a)}${sgn(c)}$`, md`$u_{3} = k \times u_{2}${sgn(c)}$`, 'Expand and collect terms.'], solution: [md`$u_{2} = ${a === 1 ? '' : a === -1 ? '-' : a}k${sgn(c)}$`, md`$u_{3} = k(${a === 1 ? '' : a === -1 ? '-' : a}k${sgn(c)})${sgn(c)} = ${answerTex(U3)}$`] }),
         part({ label: 'b', marks: 3, prompt: md`Given that $u_{3} = ${V.toLatex()}$, find the possible values of $k$.`, answer: L, scheme: [M1(md`$${sumTex([[a, 'k^{2}'], [c, 'k'], [c, '']])} = ${V.toLatex()}$`), dM1('Rearranges and solves the quadratic'), A1(md`$${answerTex(L)}$`)], hints: ['Set your expression equal to the given value.', 'Rearrange so the quadratic equals zero.', 'Factorise or use the formula — there are two values.'], solution: [md`$${sumTex([[a, 'k^{2}'], [c, 'k'], [Q.of(c).sub(V), '']])} = 0$`, md`$${answerTex(L)}$`] }),
-        part({ label: 'c', marks: 2, prompt: md`Given also that $k$ is a positive integer, find $u_{4}$.`, answer: U4, scheme: [M1(md`Uses $k = ${k1}$ and $u_{4} = ${k1}u_{3}${sgn(c)}$`), A1(md`$${k1 * u3 + c}$`)], hints: [md`Choose the value of $k$ that is a positive integer.`, md`$u_{3} = ${u3}$ when $k = ${k1}$.`, md`$u_{4} = k u_{3}${sgn(c)}$`], solution: [md`$k = ${k1}$: $u_{4} = ${k1} \times ${u3}${sgn(c)} = ${answerTex(U4)}$`] }),
+        part({ label: 'c', marks: 2, prompt: md`Given also that $k$ is a positive integer, find $u_{4}$.`, answer: U4, scheme: [M1(md`Uses $k = ${k1}$ and $u_{4} = ${k1}u_{3}${sgn(c)}$`), A1(md`$${k1 * u3 + c}$`)], hints: [md`Choose the value of $k$ that is a positive integer.`, md`$u_{3} = ${u3}$ when $k = ${k1}$.`, md`$u_{4} = k u_{3}${sgn(c)}$`], solution: [md`$k = ${k1}$: $u_{4} = ${k1} \times ${bk(u3)}${sgn(c)} = ${answerTex(U4)}$`] }),
       ],
       params: { a, c, k1, V: V.value },
     };

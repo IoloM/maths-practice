@@ -17,7 +17,6 @@ export function VideoCard({ id, title, channel }: { id: string; title: string; c
             title={title}
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
           />
         ) : (
           <button className="video-play" onClick={() => setOn(true)} disabled={offline} aria-label={`Play video: ${title}`}>

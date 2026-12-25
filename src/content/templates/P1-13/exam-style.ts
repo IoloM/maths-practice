@@ -69,7 +69,7 @@ const cubicArea = defineTemplate({
           answer: X,
           scheme: [M1(md`Sets their $\dfrac{\mathrm{d}y}{\mathrm{d}x} = 0$`), dM1('Solves their quadratic (factorising or the formula)'), A1(md`$x = ${xMax.toLatex()}$ and $x = ${xMin.toLatex()}$`)],
           hints: [md`Stationary points are where $\dfrac{\mathrm{d}y}{\mathrm{d}x} = 0$.`, md`Divide $${df.toLatex()} = 0$ by $${3 * m}$ first.`, md`It factorises: $(${linTex(3, -(3 * h + k))})(${linTex(1, -(h + k))}) = 0$`],
-          solution: [md`$${df.toLatex()} = 0 \Rightarrow ${3 * m}(${linTex(3, -(3 * h + k))})(${linTex(1, -(h + k))}) = 0$`, md`$x = ${answerTex(X)}$`],
+          solution: [md`$${df.toLatex()} = 0 \Rightarrow ${3 * m}(${linTex(3, -(3 * h + k))})(${linTex(1, -(h + k))}) = 0$`, md`$${answerTex(X)}$`],
         }),
         part({
           label: 'c',

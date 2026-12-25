@@ -8,6 +8,7 @@ import type { ChoiceSpec, ExactSpec, IntervalSpec, NumericSpec } from '../../../
 import { A1, B1, M1, ans, defineTemplate, dM1, err, iv, md, part, sgn } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import { contains, toNumSet } from '../../../engine/marking/intervals';
+const bk = (t: string | number) => (String(t).startsWith('-') ? `\\left(${t}\\right)` : String(t));
 
 const exq = (q: Q | number) => num(Q.from(q));
 const valOf = (s: ExactSpec | NumericSpec) => (s.type === 'exact' ? evaluate(s.value) : s.value);
@@ -46,7 +47,7 @@ const apTwoTerms = defineTemplate({
       parts: [
         part({ label: 'a', marks: 2, prompt: md`Find the common difference.`, answer: Ds, scheme: [M1(md`$a + ${p - 1}d = ${fq(u(p))}$ and $a + ${q - 1}d = ${fq(u(q))}$`), A1(md`$d = ${fq(d)}$`)], hints: [md`$u_{n} = a + (n - 1)d$`, md`Write $u_{${p}}$ and $u_{${q}}$ as equations in $a$ and $d$.`, 'Subtract one equation from the other.'], solution: [md`$${q - p}d = ${fq(u(q))} - (${fq(u(p))}) \Rightarrow d = ${answerTex(Ds)}$`] }),
         part({ label: 'b', marks: 1, prompt: md`Find the first term.`, answer: As, scheme: [B1(md`$a = ${a}$`)], hints: ['Substitute your d into either equation.', md`$a = u_{${p}} - ${p - 1}d$`, 'Simplify.'], solution: [md`$a = ${fq(u(p))} - ${p - 1}(${fq(d)}) = ${answerTex(As)}$`] }),
-        part({ label: 'c', marks: 2, prompt: md`Find the sum of the first $${N}$ terms.`, answer: Ss, scheme: [M1(md`$S_{${N}} = \frac{${N}}{2}\left(2(${a}) + ${N - 1}(${fq(d)})\right)$`), A1(md`$${fq(S)}$`)], hints: [md`$S_{n} = \frac{n}{2}\left(2a + (n - 1)d\right)$`, md`$n = ${N}$`, 'Substitute your a and d.'], errors: [err('n-not-n-minus-1', ans.exact(exq(Q.from((N / 2) * (2 * a + N * d)))), 'The formula uses (n − 1)d, not nd.', 1)], solution: [md`$S_{${N}} = \frac{${N}}{2}\left(${2 * a} + ${N - 1} \times ${fq(d)}\right) = ${answerTex(Ss)}$`.replace('+ -', '- ')] }),
+        part({ label: 'c', marks: 2, prompt: md`Find the sum of the first $${N}$ terms.`, answer: Ss, scheme: [M1(md`$S_{${N}} = \frac{${N}}{2}\left(2(${a}) + ${N - 1}(${fq(d)})\right)$`), A1(md`$${fq(S)}$`)], hints: [md`$S_{n} = \frac{n}{2}\left(2a + (n - 1)d\right)$`, md`$n = ${N}$`, 'Substitute your a and d.'], errors: [err('n-not-n-minus-1', ans.exact(exq(Q.from((N / 2) * (2 * a + N * d)))), 'The formula uses (n − 1)d, not nd.', 1)], solution: [md`$S_{${N}} = \frac{${N}}{2}\left(${2 * a} + ${N - 1} \times ${bk(fq(d))}\right) = ${answerTex(Ss)}$`.replace('+ -', '- ')] }),
       ],
       params: { a, d, p, q, N },
     };

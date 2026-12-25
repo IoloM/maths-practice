@@ -6,6 +6,7 @@ import type { NumericSpec } from '../../../engine/marking/types';
 import { A1, B1, M1, dM1, ans, defineTemplate, err, md, part, table, powTex } from '../../../engine/templates/helpers';
 import type { Template } from '../../../engine/templates/types';
 import type { Rng } from '../../../engine/core/rng';
+const bk = (t: string | number) => (String(t).startsWith('-') ? `\\left(${t}\\right)` : String(t));
 
 const S3 = (v: number, extra: Partial<NumericSpec> = {}) => ans.num(v, { sf: 3 }, extra);
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
@@ -264,7 +265,7 @@ const coding = defineTemplate({
           scheme: [M1(md`$\bar{y} = \dfrac{${Sy}}{${n}}$ and $\bar{x} = ${a} + ${fmtNum(b)}\bar{y}$`), A1(md`$\bar{x} = ${answerTex(M)}$`)],
           hints: [md`Find $\bar{y}$ first, then reverse the coding.`, md`From $${codeTex}$: $x = ${a} + ${fmtNum(b)}y$.`, md`$\bar{y} = ${fmtSF(ym, 5)}$`],
           errors: [err('coded-mean', S3(ym), 'That is the mean of the coded values y — convert back to x.'), err('wrong-order', S3((ym + a) * b), md`Undo the coding in the right order: $x = ${a} + ${fmtNum(b)}y$.`, 1)],
-          solution: [md`$\bar{y} = \dfrac{${Sy}}{${n}} = ${fmtSF(ym, 5)}$`, md`$\bar{x} = ${a} + ${fmtNum(b)} \times ${fmtSF(ym, 5)} = ${answerTex(M)}$`],
+          solution: [md`$\bar{y} = \dfrac{${Sy}}{${n}} = ${fmtSF(ym, 5)}$`, md`$\bar{x} = ${a} + ${fmtNum(b)} \times ${bk(fmtSF(ym, 5))} = ${answerTex(M)}$`],
         }),
         part({
           label: 'b',

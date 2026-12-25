@@ -64,7 +64,7 @@ class IdbStore implements Store {
     return this.db.getAll('cards');
   }
   getSet(id: string) {
-    return this.db.get('sets', id);
+    return id ? this.db.get('sets', id) : Promise.resolve(undefined);
   }
   async putSet(s: SetRecord) {
     await this.db.put('sets', s);

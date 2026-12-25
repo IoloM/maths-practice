@@ -791,3 +791,16 @@ axe on 13 views in light and dark) — all green.
 - Two last hints gave the answer itself (the range of a modulus graph, a probability); they now stop a step short.
 - Also checked, nothing to change: a decimal for an exact answer loses the accuracy mark with a clear message,
   rearranged equations are accepted unless the question names a form, and every part has hints.
+
+## Phase 41 — Bug sweep ✅ (25 Dec 2026)
+
+- Nine solutions said "x = x = 2, x = 4" (θ too); now "x = 2, x = 4". Eight questions wrote "84 × 64 × −8"
+  with no brackets round the negative; now "× (−8)". The question checker now catches both, so they can't come back.
+  Every question passes 600 random versions.
+- The Learn page used a React hook after an early return, which can crash it while topics load. Fixed.
+- A set or print link with no set in it gave a blank page; it now says the set wasn't found.
+- The sign-in screen and a check-in that can't start had no main heading for screen readers.
+- One question's self-check (small-angle approximation) failed for one version in 300 although the question was
+  right; it now checks closer to θ = 0.
+- Checked, nothing wrong: all 31 pages and all 431 questions on an iPhone and on Chrome (no errors), accessibility
+  on the pages the tests didn't visit, and React warnings across 127 browser tests.
