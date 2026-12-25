@@ -129,6 +129,12 @@ function tokenize(src: string): Tok[] {
   s = s.replace(/_\{\s*_\s*\{([^{}]*)\}\s*\}/g, '_{$1}').replace(/_\{\s*_\s*([^{}\s])\s*\}/g, '_{$1}');
   // the maths box writes the d of dy/dx as \differentialD: read it as the letter, as the plain box does
   s = s.replace(/\\differentialD(?![a-zA-Z])/g, 'd');
+  // other things the maths box can leave behind: an empty box, its own brackets, | as \mid, an upright π
+  s = s
+    .replace(/\\placeholder\{\}/g, '')
+    .replace(/\\m(left|right)(?![a-zA-Z])/g, '\\$1')
+    .replace(/\\mid(?![a-zA-Z])/g, '|')
+    .replace(/\\(?:mathrm|text|operatorname)\{\\pi\}/g, '\\pi ');
   const out = tok(s);
   out.push({ t: 'eof' });
   return out;

@@ -16,6 +16,29 @@ export function markInstance(inst: Instance, responses: Record<string, Response 
   });
 }
 
+/**
+ * An answer our reader can't make sense of gets a second reading by Compute Engine (as it does on a
+ * single question), so a set or mock marks it the same way practice does. The answer is kept as typed
+ * unless the second reading can be marked.
+ */
+export async function rescueUnusual(insts: Instance[], responses: Record<string, Response> | undefined): Promise<Record<string, Response>> {
+  const out: Record<string, Response> = { ...(responses ?? {}) };
+  for (const [i, inst] of insts.entries())
+    for (const p of inst.parts) {
+      const k = `${i}:${p.label}`;
+      const r = out[k];
+      if (typeof r !== 'string' || !r.includes('\\') || markPart(p, r, {}).verdict !== 'invalid') continue;
+      try {
+        const { ceNormalise } = await import('../engine/marking/ce-fallback');
+        const alt = await ceNormalise(r);
+        if (alt && markPart(p, alt, {}).verdict !== 'invalid') out[k] = alt;
+      } catch {
+        // couldn't load the second reader: mark it as typed
+      }
+    }
+  return out;
+}
+
 /** Attempt records for a finished exam-style set (no hints; time shared out by marks). */
 export function attemptsForSet(set: SetRecord, insts: Instance[], metas: BankEntry[], totalMs: number): Attempt[] {
   const marksAll = metas.reduce((s, m) => s + m.marks, 0) || 1;

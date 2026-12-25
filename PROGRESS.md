@@ -804,3 +804,16 @@ axe on 13 views in light and dark) — all green.
   right; it now checks closer to θ = 0.
 - Checked, nothing wrong: all 31 pages and all 431 questions on an iPhone and on Chrome (no errors), accessibility
   on the pages the tests didn't visit, and React warnings across 127 browser tests.
+
+## Phase 42 — Second sweep ✅ (25 Dec 2026)
+
+- Sets, mock papers and check-ins now give an unusually written answer the same second reading that practice does,
+  so an answer accepted in practice is accepted in a set too.
+- If the second reader can't load (a bad connection), Check now says what the plain reader made of the answer
+  instead of doing nothing.
+- Leftovers the maths box sometimes adds (an empty placeholder, \mleft/\mright, \mid for |x|, an upright π) are now
+  read. New re-mark key `remarked:leftovers` raises old answers that only lost marks to these.
+- Solutions said "y − 1 = −1(x − 2)" and "2x + 1(y + x dy/dx)"; now "−(x − 2)" and "2x + (y + x dy/dx)".
+- The chapter page's group of stretch and proof questions had a blank heading; it now says "Across the chapter".
+- Checked, nothing wrong: all 510 videos play, all 108 past-paper links open, the accuracy each question asks for
+  matches what it marks (599 questions), and 3,625 slightly-wrong answers were all marked wrong.

@@ -69,9 +69,7 @@ export function ChapterPage({ chapter: chRef }: { chapter: string }) {
         const title = sec ? ch.sections[Number(sec.split('.')[1]) - 1] : '';
         return (
           <section key={sec} className="card">
-            <h2>
-              {sec} {title}
-            </h2>
+            <h2>{sec ? `${sec} ${title}` : 'Across the chapter'}</h2>
             <ul className="list">
               {list.map((e) => (
                 <li key={e.id}>

@@ -6,7 +6,7 @@ import type { MarkResult, Response } from '../engine/marking/types';
 import { getStore } from '../storage';
 import type { Attempt, SetRecord, Working } from '../storage/types';
 import { encodeSet, setMarks, decodeSet } from '../lib/sets';
-import { attemptsForSet, markInstance } from '../lib/set-marking';
+import { attemptsForSet, markInstance, rescueUnusual } from '../lib/set-marking';
 import { partAttemptFrom, selfScore, formatDuration } from '../lib/attempt';
 import { allowedTicks } from '../lib/self-mark';
 import { recordAttempt, updateAttempt } from '../progress/record';
@@ -290,7 +290,8 @@ function ExamView({ set, insts, metas, onSave }: { set: SetRecord; insts: Instan
     if (!timeUp && !window.confirm('Finish and mark this set now?')) return;
     setBusy(true);
     const finishedAt = Date.now();
-    const done: SetRecord = { ...set, responses: latest.current.responses, working: latest.current.working, finishedAt, status: 'finished' };
+    const responses = await rescueUnusual(insts, latest.current.responses);
+    const done: SetRecord = { ...set, responses, working: latest.current.working, finishedAt, status: 'finished' };
     const totalMs = Math.min(finishedAt - (set.startedAt ?? finishedAt), set.durationMin * 60_000);
     const atts = attemptsForSet(done, insts, metas, totalMs);
     for (let i = 0; i < atts.length; i++) await recordAttempt({ ...atts[i], working: latest.current.working[i] }, metas[i].time);

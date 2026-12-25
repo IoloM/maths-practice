@@ -28,6 +28,8 @@ const IMPROVEMENTS: Improvement[] = [
   { key: 'remarked:points', touches: (r) => Array.isArray(r) && r.some((x) => typeof x === 'string' && /[=,ijk]/.test(x)) },
   // f(x) = …, dy/dx = …, f'(x) = … before an expression
   { key: 'remarked:lhs', touches: (r) => typeof r === 'string' && /=/.test(r) },
+  // the maths box's \placeholder{}, \mleft/\mright, \mid and an upright π are read (25 Dec 2026)
+  { key: 'remarked:leftovers', touches: (r) => /placeholder|\\\\m(?:left|right|id)|\\\\(?:mathrm|text|operatorname)\{\\\\pi/.test(JSON.stringify(r ?? '')) },
   { key: 'remarked:set-notation', touches: (r) => typeof r === 'string' && /[<>≤≥≠∈∪{(\[]|\\(le|ge|lt|gt|ne|in|cup|lbrace|lbrack)/.test(r), type: 'interval' },
 ];
 

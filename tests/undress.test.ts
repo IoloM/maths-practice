@@ -114,3 +114,13 @@ describe('slips the checker explains', () => {
     expect(compare(ans.num(2.5, { sf: 3 }), '2,5').messages).toEqual(['Use a decimal point, e.g. 2.5 rather than 2,5.']);
   });
 });
+
+describe('leftovers from the maths box', () => {
+  const quad = ans.expr(parseExpr('3x^2 - 2x - 2'), ['x']);
+  it.each([
+    ['an empty box left at the end', '3x^2-2x-2\\placeholder{}'],
+    ['its own brackets', '\\mleft(3x^2\\mright)-2x-2'],
+  ])('%s', (_, s) => expect(compare(quad, s).status).toBe('correct'));
+  it('| written as \\mid', () => expect(compare(ans.expr(parseExpr('ln|x|'), ['x'], { domain: { x: [0.3, 2] } }), '\\ln\\mid x\\mid').status).toBe('correct'));
+  it('an upright π', () => expect(compare(ans.expr(parseExpr('pi x'), ['x']), '\\mathrm{\\pi}x').status).toBe('correct'));
+});

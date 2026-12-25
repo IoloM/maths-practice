@@ -177,11 +177,14 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
     const r = markPart(part, response, prevValues(i, parts));
     if (r.verdict === 'invalid' && typeof response === 'string' && response.includes('\\')) {
       // unusual LaTeX: let Compute Engine (lazy) re-express it, then mark again
-      void import('../engine/marking/ce-fallback').then(async ({ ceNormalise }) => {
-        const alt = await ceNormalise(response);
-        const r2 = alt ? markPart(part, alt, prevValues(i, parts)) : r;
-        setPart(i, { result: r2, showScheme: r2.verdict !== 'invalid' && r2.score < r2.max });
-      });
+      void import('../engine/marking/ce-fallback')
+        .then(async ({ ceNormalise }) => {
+          const alt = await ceNormalise(response);
+          const r2 = alt ? markPart(part, alt, prevValues(i, parts)) : r;
+          setPart(i, { result: r2, showScheme: r2.verdict !== 'invalid' && r2.score < r2.max });
+        })
+        // the extra reader couldn't load (a bad connection): say what the plain reader made of it, rather than nothing
+        .catch(() => setPart(i, { result: r }));
       return;
     }
     if (r.verdict === 'invalid' || r.verdict === 'unanswered') {
