@@ -1,6 +1,7 @@
 import { getStore, requestPersistence } from '../storage';
 import type { Attempt } from '../storage/types';
 import { ratingFor, review } from '../srs/fsrs';
+import { reportMathsAttempt } from './sync';
 
 const listeners = new Set<() => void>();
 export function onProgressChange(f: () => void): () => void {
@@ -23,6 +24,7 @@ export async function recordAttempt(a: Attempt, estimatedMin: number): Promise<n
     await store.putSetting('persistRequested', true);
     void requestPersistence();
   }
+  reportMathsAttempt(a, estimatedMin); // revision auto-sync -> planner tracker (Iolo only)
   notifyProgress();
   return id;
 }
