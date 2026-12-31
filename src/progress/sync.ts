@@ -9,9 +9,10 @@
  * reportMathsAttempt(). If chapter refs change, update CHAPTER_KEY. The planner
  * keys must stay in step with the planner's mathsProg (Mathematics:: ...).
  *
- * GATE: only reports when the signed-in user is Iolo (admin, or username "iolom").
- * This app has other students (study group); without the gate their work would
- * land in Iolo's tracker. If another admin is ever added, tighten this.
+ * GATE: only reports when the signed-in user is Iolo — his admin account, whose
+ * username is "iolo" (verified against the login service; NOT "iolom"). This app
+ * has other students (study group); without the gate their work would land in
+ * Iolo's tracker. If another admin is ever added, tighten this.
  */
 import type { Attempt } from '../storage/types';
 import { cloudMe } from '../lib/cloud';
@@ -103,7 +104,7 @@ export function flushReports(): Promise<void> {
 }
 
 function isIolo(): boolean {
-  try { const me = cloudMe(); return !!me && (me.admin || me.username.toLowerCase() === 'iolom'); } catch { return false; }
+  try { const me = cloudMe(); return !!me && (me.admin || me.username.toLowerCase() === 'iolo'); } catch { return false; }
 }
 /** Only report from the real sites — never localhost, dev or e2e/preview builds. */
 function onLiveSite(): boolean {
