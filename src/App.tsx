@@ -2,7 +2,7 @@ import { useRoute, href } from './router';
 import { Home } from './pages/Home';
 import { Topics } from './pages/Topics';
 import { ChapterPage } from './pages/Chapter';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Loading } from './components/bits';
 
 // heavier pages (marking engine, maths input, charts) load on demand; the service worker precaches them all
@@ -47,6 +47,7 @@ const Welcome = lazy(() => import('./pages/CloudLogins').then((m) => ({ default:
 const Group = lazy(() => import('./pages/Group').then((m) => ({ default: m.Group })));
 const PrintSet = lazy(() => import('./pages/PrintSet').then((m) => ({ default: m.PrintSet })));
 const PastPapers = lazy(() => import('./pages/PastPapers').then((m) => ({ default: m.PastPapers })));
+const Problems = lazy(() => import('./pages/Problems').then((m) => ({ default: m.Problems })));
 import { InstallBanner } from './components/Install';
 import { UpdateBanner } from './components/UpdateBanner';
 import { Icon } from './components/Icon';
@@ -55,6 +56,8 @@ import { NAV } from './nav';
 import { SearchButton } from './components/SearchButton';
 import { BadgeToast } from './components/BadgeToast';
 import { DueSoon } from './components/DueSoon';
+import { ReplyNote } from './components/ReplyNote';
+import { refreshReplies, sendWaiting } from './lib/problems';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { cloudMode, currentLogin, isGuest, needsSignIn } from './lib/logins';
 
@@ -130,6 +133,8 @@ function Page({ path, parts, query }: ReturnType<typeof useRoute>) {
       return cloudMode ? <InviteJoin code={parts[1] ?? ''} /> : <ErrorBox>Invite links work once online logins are set up.</ErrorBox>;
     case 'join':
       return <Join code={query.get('c') ?? ''} />;
+    case 'problems':
+      return <Problems query={query} />;
     default:
       return (
         <ErrorBox>
@@ -141,13 +146,20 @@ function Page({ path, parts, query }: ReturnType<typeof useRoute>) {
 
 export default function App() {
   const route = useRoute();
+  // problem reports: send any made offline, and fetch the answers (at most hourly)
+  useEffect(() => {
+    const go = () => void sendWaiting().then(() => refreshReplies());
+    go();
+    window.addEventListener('online', go);
+    return () => window.removeEventListener('online', go);
+  }, []);
   // logins are set up on this device but nobody is signed in: only the sign-in screen (or a setup link);
   // signed in when an admin reset the password: choose a new one first
   const me = currentLogin();
   const mustChoose = cloudMode && !!me?.mustChange;
   const locked = (needsSignIn() && !['join', 'invite', 'move'].includes(route.parts[0])) || mustChoose;
   const lockScreen = mustChoose ? <ChoosePasswordScreen /> : cloudMode ? <CloudSignIn screen /> : <SignInScreen />;
-  const active = (p: string) => (p === '/' ? route.path === '/' || route.parts[0] === 'practice' || route.parts[0] === 'all' || route.parts[0] === 'q' : route.path.startsWith(p) || (p === '/topics' && (route.parts[0] === 'chapter' || route.parts[0] === 'booklet')) || (p === '/exams' && (route.parts[0] === 'set' || route.parts[0] === 'print')) || (p === '/settings' && ['account', 'logins', 'join', 'group', 'report'].includes(route.parts[0])) || (p === '/reference' && (route.parts[0] === 'flashcards' || route.parts[0] === 'data' || route.parts[0] === 'graphs')) || (p === '/review' && (route.parts[0] === 'mistakes' || route.parts[0] === 'saved')) || (p === '/progress' && (route.parts[0] === 'confidence' || route.parts[0] === 'summary')) || (p === '/learn' && route.parts[0] === 'checkin') || (p === '/exams' && (route.parts[0] === 'past-papers' || route.parts[0] === 'sit' || route.parts[0] === 'speed' || route.parts[0] === 'stretch')));
+  const active = (p: string) => (p === '/' ? route.path === '/' || route.parts[0] === 'practice' || route.parts[0] === 'all' || route.parts[0] === 'q' : route.path.startsWith(p) || (p === '/topics' && (route.parts[0] === 'chapter' || route.parts[0] === 'booklet')) || (p === '/exams' && (route.parts[0] === 'set' || route.parts[0] === 'print')) || (p === '/settings' && ['account', 'logins', 'join', 'group', 'report', 'problems'].includes(route.parts[0])) || (p === '/reference' && (route.parts[0] === 'flashcards' || route.parts[0] === 'data' || route.parts[0] === 'graphs')) || (p === '/review' && (route.parts[0] === 'mistakes' || route.parts[0] === 'saved')) || (p === '/progress' && (route.parts[0] === 'confidence' || route.parts[0] === 'summary')) || (p === '/learn' && route.parts[0] === 'checkin') || (p === '/exams' && (route.parts[0] === 'past-papers' || route.parts[0] === 'sit' || route.parts[0] === 'speed' || route.parts[0] === 'stretch')));
   return (
     <>
       <a className="skip-link" href="#main" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}>
@@ -187,10 +199,13 @@ export default function App() {
         </div>
       </header>
       {cloudMode && !locked && <DueSoon />}
+      {!locked && route.path === '/' && <ReplyNote />}
       {isGuest() && !locked && (
-        <p className="guest-note" role="note">
-          You’re not signed in, so nothing you do is saved. <a href={href('/account')}>Sign in</a> to keep your progress — what you do before signing in comes with you.
-        </p>
+        <aside aria-label="Not signed in">
+          <p className="guest-note" role="note">
+            You’re not signed in, so nothing you do is saved. <a href={href('/account')}>Sign in</a> to keep your progress — what you do before signing in comes with you.
+          </p>
+        </aside>
       )}
       <UpdateBanner />
       {!locked && <BadgeToast />}

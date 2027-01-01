@@ -107,7 +107,7 @@ export function Exams() {
         <p className="muted small">Five questions chosen for you: topics due for review, your weakest chapters, and something new. Instant feedback on each.</p>
         <div className="btn-row">
           <button className="btn btn-primary" onClick={openDaily}>
-            {daily ? (dailyDone >= daily.items.length ? 'Review today’s set' : `Continue (${dailyDone}/${daily.items.length} done)`) : 'Start today’s set'}
+            <Icon name="play" /> {daily ? (dailyDone >= daily.items.length ? 'Review today’s set' : `Continue (${dailyDone}/${daily.items.length} done)`) : 'Start today’s set'}
           </button>
         </div>
       </section>
@@ -196,7 +196,7 @@ export function Exams() {
             </select>
           </label>
           <button className="btn btn-primary" onClick={startTimed}>
-            Start timed set
+            <Icon name="play" /> Start timed set
           </button>
         </div>
       </section>

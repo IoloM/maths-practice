@@ -817,3 +817,34 @@ axe on 13 views in light and dark) — all green.
 - The chapter page's group of stretch and proof questions had a blank heading; it now says "Across the chapter".
 - Checked, nothing wrong: all 510 videos play, all 108 past-paper links open, the accuracy each question asks for
   matches what it marks (599 questions), and 3,625 slightly-wrong answers were all marked wrong.
+
+## Phase 43 — Report a problem, and it gets checked ✅ (1 Jan 2027)
+
+- **Report** on every question (the toolbar, and in the review of a finished set, mock or check-in). It checks
+  the marking again straight away with no AI (`lib/problem-check.ts`): for each part that lost marks it shows
+  what you typed, what the checker read, the answer, and whether they're equal (with a value of x where they
+  differ). It says whether the checker looks right or looks like a fault, then sends the report with the
+  question, answers, marks and the device type. Nothing that says who you are unless you're signed in; working
+  and drawings are never sent. Ticking "My final answer is right" offers to send it too.
+- **Problems page** (`#/problems`, from Settings): report anything else, see your reports, their status and the
+  answer. An answered report puts a note on the home page until you've seen it. Reports made offline send by
+  themselves later. A crash is reported by itself (once a day per page and error), and the crash screen links
+  to the page to say what you were doing.
+- Admins see everyone's reports on the same page and can set the status (new, being checked, fixed, not a
+  fault, needs more detail) and reply; Settings says how many are new.
+- Server: `problem_reports` table (migration `20270101000000`, applied). Anyone may send through
+  `report_problem` (20 a day per device, 300 a day in all) and read back the status and reply by the report's
+  private token (`report_replies`); only admins can read the table or answer. Nightly backups include it.
+- Checking reports: `supabase/reports.sh list | show <id> | recheck | reply <id> <status> "<text>"` (gets the
+  secret key itself and never prints it; `show` rebuilds the question and re-marks the answers with the code
+  as it is now). A scheduled Claude task, "Maths app: check problem reports", runs every afternoon: it looks
+  at each new report, fixes real faults with a test, publishes, and replies.
+- **What's new** on Settings (`content/whats-new.ts`): add a short line when a fix or feature goes live.
+- Look: a question's tools fit on one row on a phone ("Booklet" on a phone, an icon on the smallest), link
+  buttons in the home-page notes kept their own colour (the due-work "Open" button had dark text on teal), the
+  start buttons on Exams and Speed rounds have icons, and the guest, due-work and reply notes are labelled
+  regions for screen readers.
+- Fixed: the plain-box symbol buttons placed the cursor a frame late on slow phones, which made a set-notation
+  test fail now and then in CI.
+- Checked, nothing wrong: all 614 question pages and 37 other pages on an iPhone (no errors or overflow), and
+  every main page on a phone and a desktop in light and dark.

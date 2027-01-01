@@ -8,8 +8,9 @@ export function BookletButton({ className = 'btn btn-small btn-ghost' }: { class
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className={className} onClick={() => setOpen(true)} aria-haspopup="dialog" title="The formula booklet and statistical tables">
-        <Icon name="scheme" /> Formula booklet
+      <button className={className} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Formula booklet" title="The formula booklet and statistical tables">
+        <Icon name="scheme" /> <span className="booklet-long">Formula booklet</span>
+        <span className="booklet-short">Booklet</span>
       </button>
       {open && (
         <Suspense fallback={null}>

@@ -32,7 +32,7 @@ for (let page = 1; ; page++) {
   if (r.users.length < 100) break;
 }
 writeFileSync(`${dir}/users.json`, JSON.stringify(users, null, 1), { mode: 0o600 });
-for (const name of ['profiles', 'progress', 'progress_history', 'stats', 'activity', 'assignments', 'assignment_results', 'group_target']) {
+for (const name of ['profiles', 'progress', 'progress_history', 'stats', 'activity', 'assignments', 'assignment_results', 'group_target', 'problem_reports']) {
   const rows = await table(name);
   writeFileSync(`${dir}/${name}.json`, JSON.stringify(rows), { mode: 0o600 });
   console.log(`${name}: ${rows.length}`);

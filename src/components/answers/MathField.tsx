@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSettings } from '../../lib/settings';
 import { beforeKey, insertSymbol } from './typing';
 
@@ -64,6 +64,18 @@ export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, di
   const refocus = useRef(false);
   const cb = useRef({ onChange, onEnter });
   cb.current = { onChange, onEnter };
+  /** where the cursor goes once the plain box shows the text a symbol button put in */
+  const cursorAfter = useRef<number | null>(null);
+  // straight after React puts the new text in, before the next key can land: later (a frame on) and
+  // keys typed quickly on a slow phone went to the end of the box
+  useLayoutEffect(() => {
+    const c = cursorAfter.current;
+    const box = plainBox.current;
+    if (c === null || !box) return;
+    cursorAfter.current = null;
+    box.focus();
+    box.setSelectionRange(c, c);
+  });
 
   useEffect(() => {
     if (plain || ready) return;
@@ -132,12 +144,10 @@ export function MathField({ value, onChange, onEnter, ariaLabel, placeholder, di
     // ∪ goes after the set you're in, not inside it
     if (latex === '\\cup' && from === to && value[to] === '}') from = to = to + 1;
     const cursor = from + (text.includes('¦') ? text.indexOf('¦') : text.length);
-    onChange(value.slice(0, from) + text.replace('¦', '') + value.slice(to));
-    // once React has put the new text in
-    requestAnimationFrame(() => {
-      box.focus();
-      box.setSelectionRange(cursor, cursor);
-    });
+    const next = value.slice(0, from) + text.replace('¦', '') + value.slice(to);
+    if (next === value) return box.setSelectionRange(cursor, cursor);
+    cursorAfter.current = cursor;
+    onChange(next);
   };
   const keys = sets && !disabled && (
     <div className="set-keys" role="group" aria-label="Symbols for this answer">

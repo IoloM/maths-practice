@@ -19,6 +19,8 @@ interface Props {
   claimed?: boolean;
   /** say so (or take it back): only where the checker marks the answer */
   onClaim?: ((on: boolean) => void) | null;
+  /** send the answer to be checked (a fault in the checker gets fixed for everyone) */
+  onReport?: () => void;
 }
 
 /**
@@ -27,7 +29,7 @@ interface Props {
  * marks along the way, with the final answer mark left to the checker, unless you say your final
  * answer is right and the checker missed it (written another way it doesn't recognise, say).
  */
-export function SchemePanel({ part, ticks, onTicks, auto, where = '', noAnswer = false, claimed = false, onClaim = null }: Props) {
+export function SchemePanel({ part, ticks, onTicks, auto, where = '', noAnswer = false, claimed = false, onClaim = null, onReport }: Props) {
   const id = useId();
   const wholePart = part.answer.type === 'self';
   const canSelf = onTicks !== null;
@@ -60,6 +62,15 @@ export function SchemePanel({ part, ticks, onTicks, auto, where = '', noAnswer =
               <strong>My final answer is right</strong>: it’s the same as the answer above, written another way, and the checker missed it. This gives you every mark: untick any your working doesn’t show.
             </span>
           </label>
+        )}
+        {canClaim && claimed && onReport && (
+          <p className="small scheme-report">
+            So the checker gets it right next time,{' '}
+            <button type="button" className="link-btn" onClick={onReport}>
+              send your answer to be checked
+            </button>
+            .
+          </p>
         )}
         <ol className="scheme-lines">
           {part.scheme.map((l, k) => {

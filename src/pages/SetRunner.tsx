@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { diagramHtml } from '../components/diagram';
 import { getInstance, ENTRY_BY_ID, type BankEntry } from '../content/bank';
 import type { Instance } from '../engine/templates/types';
@@ -33,6 +33,9 @@ import { cloudMe, handIn, setWork } from '../lib/cloud';
 import { currentLogin } from '../lib/logins';
 import { CHECK_GAPS, recordCheck, setFlag } from '../lib/topics';
 import { CHAPTER_BY_REF } from '../content/chapters';
+import type { QuestionReport } from '../components/ReportDialog';
+
+const ReportDialog = lazy(() => import('../components/ReportDialog'));
 
 /** `#/set/import?c=<code>` — create a set from a shared link, then open it. */
 /** "got/of" from a challenge link, if it makes sense. */
@@ -387,11 +390,20 @@ function responseText(inst: Instance, k: number, r: Response | undefined | null)
   return `$${r}$`;
 }
 
-function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: number; attempt: Attempt; results: MarkResult[] }) {
+function ReviewQuestion({ inst, meta, n, attempt, results, set }: { inst: Instance; meta: BankEntry; n: number; attempt: Attempt; results: MarkResult[]; set: SetRecord }) {
+  const [reporting, setReporting] = useState<QuestionReport | null>(null);
   const [ticks, setTicks] = useState<boolean[][]>(() => inst.parts.map((p, k) => p.scheme.map((_, j) => attempt.parts[k]?.self?.ticks.includes(j) ?? false)));
   // parts where you said your final answer is right though the checker didn't accept it
   const [claims, setClaims] = useState<boolean[]>(() => inst.parts.map((_, k) => !!attempt.parts[k]?.self?.claimed));
   const [showSol, setShowSol] = useState(false);
+  const report = () =>
+    setReporting({
+      inst,
+      meta,
+      parts: inst.parts.map((_, k) => ({ response: attempt.parts[k]?.response ?? undefined, result: results[k], claimed: claims[k], hints: attempt.parts[k]?.hints ?? 0 })),
+      mode: set.kind,
+      setId: set.id,
+    });
   const save = (next: boolean[][], nextClaims = claims) => {
     setTicks(next);
     setClaims(nextClaims);
@@ -458,6 +470,7 @@ function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: numb
               where={`in question ${n}${p.label ? ` part ${p.label}` : ''}`}
               noAnswer={r.verdict === 'unanswered'}
               claimed={claims[k]}
+              onReport={report}
               onClaim={
                 canSelf
                   ? (on) =>
@@ -489,7 +502,15 @@ function ReviewQuestion({ inst, n, attempt, results }: { inst: Instance; n: numb
           Practise more like this
         </a>
         <SaveButton templateId={inst.templateId} seed={inst.seed} className="btn btn-small" />
+        <button className="btn btn-small" aria-haspopup="dialog" title="Report a problem with this question" onClick={report}>
+          <Icon name="flag" /> Report
+        </button>
       </div>
+      {reporting && (
+        <Suspense fallback={null}>
+          <ReportDialog q={reporting} onClose={() => setReporting(null)} />
+        </Suspense>
+      )}
     </article>
   );
 }
@@ -655,7 +676,7 @@ function SetResults({ set, insts, metas }: { set: SetRecord; insts: Instance[]; 
                       {a ? scoreOf(a) : 0}/{metas[i].marks}
                     </span>
                   </button>
-                  {open === i && a && <ReviewQuestion inst={inst} n={i + 1} attempt={a} results={results[i]} />}
+                  {open === i && a && <ReviewQuestion inst={inst} meta={metas[i]} n={i + 1} attempt={a} results={results[i]} set={set} />}
                 </li>
               );
             })}

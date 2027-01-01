@@ -31,27 +31,29 @@ export function DueSoon() {
   const a = soon.sort((x, y) => x.due!.localeCompare(y.due!))[0];
   const d = daysTo(a.due!);
   return (
-    <div className="guest-note due-note" role="status">
-      <span>
-        Set work <b>{a.title}</b> is {d < 0 ? 'overdue' : d === 0 ? 'due today' : 'due tomorrow'}
-        {soon.length > 1 ? ` (and ${soon.length - 1} more)` : ''}.
-      </span>
-      <a className="btn btn-small btn-primary" href={href('/group')}>
-        Do it
-      </a>
-      <button
-        className="btn btn-small btn-ghost"
-        onClick={() => {
-          setHidden(true);
-          try {
-            localStorage.setItem(hiddenKey(), '1');
-          } catch {
-            /* private mode */
-          }
-        }}
-      >
-        Later
-      </button>
-    </div>
+    <aside aria-label="Set work due">
+      <div className="guest-note due-note" role="status">
+        <span>
+          Set work <b>{a.title}</b> is {d < 0 ? 'overdue' : d === 0 ? 'due today' : 'due tomorrow'}
+          {soon.length > 1 ? ` (and ${soon.length - 1} more)` : ''}.
+        </span>
+        <a className="btn btn-small btn-primary" href={href('/group')}>
+          Do it
+        </a>
+        <button
+          className="btn btn-small btn-ghost"
+          onClick={() => {
+            setHidden(true);
+            try {
+              localStorage.setItem(hiddenKey(), '1');
+            } catch {
+              /* private mode */
+            }
+          }}
+        >
+          Later
+        </button>
+      </div>
+    </aside>
   );
 }

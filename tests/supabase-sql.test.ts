@@ -202,4 +202,61 @@ describe('security rules', () => {
     expect(await as(ANA, "select name from storage.objects where bucket_id = 'booklets'")).toHaveLength(1);
     expect(await as(null, "select name from storage.objects where bucket_id = 'booklets'")).toHaveLength(0);
   });
+
+  describe('problem reports', () => {
+    const T1 = '11111111-1111-4111-8111-111111111111';
+    const T2 = '22222222-2222-4222-8222-222222222222';
+    const send = (uid: string | null, token: string, device = 'device-aaaa', kind = 'marking', message = 'marked wrong') =>
+      as(uid, `select public.report_problem($1, $2, $3, $4, '#/q/x/1', 'x:1', '{"parts": []}'::jsonb, '0.1.0+abc') as ok`, [token, device, kind, message]);
+
+    it('anyone can send one, signed in or not; a retry with the same token stores it once', async () => {
+      expect(await send(null, T1)).toEqual([{ ok: true }]);
+      expect(await send(null, T1)).toEqual([{ ok: true }]);
+      expect(await send(ANA, T2, 'device-bbbb', 'question', 'typo in part b')).toEqual([{ ok: true }]);
+      const rows = (await db.query<{ token: string; user_id: string | null; kind: string; status: string }>('select token, user_id, kind, status from public.problem_reports order by id')).rows;
+      expect(rows).toEqual([
+        { token: T1, user_id: null, kind: 'marking', status: 'new' },
+        { token: T2, user_id: ANA, kind: 'question', status: 'new' },
+      ]);
+    });
+
+    it('only admins can read them; nobody can write them directly', async () => {
+      expect(await fails(as(null, 'select * from public.problem_reports'))).toBe(true);
+      expect(await as(ANA, 'select * from public.problem_reports')).toEqual([]);
+      expect(await as(ADMIN, 'select token from public.problem_reports order by id')).toEqual([{ token: T1 }, { token: T2 }]);
+      expect(await fails(as(null, "insert into public.problem_reports (token, device, kind) values (gen_random_uuid(), 'device-cccc', 'other')"))).toBe(true);
+      expect(await fails(as(ANA, "insert into public.problem_reports (token, device, kind) values (gen_random_uuid(), 'device-cccc', 'other')"))).toBe(true);
+      expect(await fails(as(ADMIN, 'delete from public.problem_reports'))).toBe(true);
+    });
+
+    it('admins answer with a status and a reply, and can change nothing else', async () => {
+      await as(ANA, "update public.problem_reports set status = 'fixed'"); // not an admin: no rows
+      expect((await db.query('select status from public.problem_reports where token = $1', [T1])).rows).toEqual([{ status: 'new' }]);
+      await as(ADMIN, "update public.problem_reports set status = 'fixed', reply = 'Thanks, fixed.' where token = $1", [T1]);
+      expect(await fails(as(ADMIN, "update public.problem_reports set message = 'changed' where token = $1", [T1]))).toBe(true);
+      expect(await fails(as(ADMIN, "update public.problem_reports set status = 'sorted' where token = $1", [T1]))).toBe(true);
+      const r = (await db.query<{ status: string; reply: string; changed: boolean }>('select status, reply, updated_at > created_at as changed from public.problem_reports where token = $1', [T1])).rows[0];
+      expect(r).toEqual({ status: 'fixed', reply: 'Thanks, fixed.', changed: true });
+    });
+
+    it('the sender reads back the status and reply of their own reports by token, and nothing else', async () => {
+      const rows = await as<{ token: string; status: string; reply: string }>(null, 'select token, status, reply from public.report_replies($1::uuid[])', [[T1, '33333333-3333-4333-8333-333333333333']]);
+      expect(rows).toEqual([{ token: T1, status: 'fixed', reply: 'Thanks, fixed.' }]);
+      const cols = await as(null, 'select * from public.report_replies($1::uuid[])', [[T2]]);
+      expect(Object.keys(cols[0]).sort()).toEqual(['reply', 'status', 'token', 'updated_at']);
+    });
+
+    it('refuses nonsense and limits how many a device sends in a day', async () => {
+      expect(await fails(send(null, gen(), 'bad device!'))).toBe(true);
+      expect(await fails(send(null, gen(), 'device-dddd', 'rant'))).toBe(true);
+      expect(await fails(send(null, gen(), 'device-dddd', 'other', 'x'.repeat(2001)))).toBe(true);
+      for (let i = 0; i < 20; i++) await send(null, gen(), 'device-eeee');
+      expect(await fails(send(null, gen(), 'device-eeee'))).toBe(true);
+      expect(await send(null, gen(), 'device-ffff')).toEqual([{ ok: true }]); // another device still can
+    });
+  });
 });
+
+let gn = 0;
+/** a fresh token */
+const gen = () => `44444444-4444-4444-8444-${String(++gn).padStart(12, '0')}`;

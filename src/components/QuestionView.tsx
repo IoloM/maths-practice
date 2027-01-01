@@ -26,8 +26,10 @@ import { ReadAloud } from './ReadAloud';
 import { SaveButton } from './SaveButton';
 import { questionSpeech } from '../lib/speech';
 import { setFlag } from '../lib/topics';
+import type { QuestionReport } from './ReportDialog';
 
 const DrawingCanvas = lazy(() => import('../working/Canvas'));
+const ReportDialog = lazy(() => import('./ReportDialog'));
 
 interface PartState {
   response?: Response;
@@ -90,6 +92,8 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
   const [annotating, setAnnotating] = useState(false);
   const [attemptId, setAttemptId] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  /** the report form, with the question as it was when it was opened */
+  const [reporting, setReporting] = useState<QuestionReport | null>(null);
   const startedAt = useRef(Date.now());
   const timer = useQuestionClock(key, total);
   const loaded = useRef(false);
@@ -273,6 +277,8 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
     }
   };
 
+  const report = () => setReporting({ inst, meta, parts: parts.map((p) => ({ response: p.response, result: p.result, claimed: p.claimed, hints: p.hints })), mode, setId });
+
   const autoScore = parts.reduce((s, p) => s + (p.result?.score ?? 0), 0);
   // keyboard: H for a hint on the first part not yet checked, N for the next question once it's done, ? for help
   const [keysHelp, setKeysHelp] = useState(false);
@@ -337,6 +343,9 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
             <Icon name="share" /> <span className="btn-label">Share</span>
           </button>
           <BookletButton />
+          <button className="btn btn-small btn-ghost" onClick={() => report()} aria-haspopup="dialog" title="Report a problem with this question">
+            <Icon name="flag" /> <span className="btn-label">Report</span>
+          </button>
         </div>
       </div>
       <div className={`q-layout ${workingCol ? 'with-working' : ''}`}>
@@ -515,6 +524,7 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                       claimed={!!st.claimed}
                       // saying your answer is right ticks every mark (untick what your working doesn't show); taking it back drops the answer mark
                       onClaim={showSelf ? (on) => setPart(i, { claimed: on, ticks: on ? p.scheme.map(() => true) : allowedTicks(p.scheme, st.ticks) }) : null}
+                      onReport={report}
                     />
                   )}
                   {st.showSolution && (
@@ -588,6 +598,11 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
         <div className="toast" role="status">
           {toast}
         </div>
+      )}
+      {reporting && (
+        <Suspense fallback={null}>
+          <ReportDialog q={reporting} onClose={() => setReporting(null)} />
+        </Suspense>
       )}
     </div>
   );

@@ -8,6 +8,9 @@ import { InstallHelp } from '../components/Install';
 import { daysUntil, examPapers } from '../lib/exams';
 import { cloudMode, currentLogin } from '../lib/logins';
 import { href } from '../router';
+import { allReports, onReports, unseenReplies } from '../lib/problems';
+import { cloudMe } from '../lib/cloud';
+import { WHATS_NEW, newsDate } from '../content/whats-new';
 
 export function Settings() {
   const { settings, update } = useSettings();
@@ -18,6 +21,20 @@ export function Settings() {
   const [lastBackup, setLastBackup] = useState<number | null>(null);
   const [storeKind, setStoreKind] = useState<string>('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const [answered, setAnswered] = useState(() => unseenReplies().length);
+  useEffect(() => onReports(() => setAnswered(unseenReplies().length)), []);
+  // admins: how many reports nobody has answered yet
+  const [newReports, setNewReports] = useState(0);
+  useEffect(() => {
+    if (!cloudMe()?.admin) return;
+    let live = true;
+    allReports()
+      .then((rows) => live && setNewReports(rows.filter((r) => r.status === 'new').length))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
   useEffect(() => {
     void isPersisted().then(setPersisted);
     void getStore().then(async (s) => {
@@ -248,10 +265,60 @@ export function Settings() {
         <h2>Install</h2>
         <InstallHelp />
       </section>
+      <section className="card stack">
+        <h2>Report a problem</h2>
+        <p className="small">
+          A mistake in a question, or marked wrong when you were right? Press <b>Report</b> at the top of the question, or tell us on the Problems page. Every report is checked and answered, and
+          faults get fixed. If a page crashes, the error is sent by itself (just the error and the page).
+        </p>
+        <div className="btn-row">
+          <a className="btn" href={href('/problems')}>
+            <Icon name="flag" /> Report a problem
+          </a>
+          {answered > 0 && (
+            <a className="btn btn-primary" href={href('/problems')}>
+              <Icon name="chat" /> {answered === 1 ? '1 answer to see' : `${answered} answers to see`}
+            </a>
+          )}
+          {newReports > 0 && (
+            <a className="btn" href={href('/problems')}>
+              {newReports === 1 ? '1 new report from someone' : `${newReports} new reports from people`}
+            </a>
+          )}
+        </div>
+      </section>
+      <section className="card stack" aria-labelledby="whats-new">
+        <h2 id="whats-new">What’s new</h2>
+        {WHATS_NEW.slice(0, 2).map((n) => (
+          <div key={n.date}>
+            <h3 className="news-date">{newsDate(n.date)}</h3>
+            <ul className="news-list">
+              {n.items.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {WHATS_NEW.length > 2 && (
+          <details>
+            <summary>Earlier</summary>
+            {WHATS_NEW.slice(2).map((n) => (
+              <div key={n.date}>
+                <h3 className="news-date">{newsDate(n.date)}</h3>
+                <ul className="news-list">
+                  {n.items.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </details>
+        )}
+      </section>
       <section className="card">
         <h2>About</h2>
         <p className="small muted">
-          {BANK.totals.templates} question templates · {BANK.totals.questions.toLocaleString()} verified questions · {BANK.totals.fixed} fixed questions. Questions are original and written in the style of Pearson Edexcel 9MA0; this app is not affiliated with Pearson. No tracking, no login.
+          {BANK.totals.templates} question templates · {BANK.totals.questions.toLocaleString()} verified questions · {BANK.totals.fixed} fixed questions. Questions are original and written in the style of Pearson Edexcel 9MA0; this app is not affiliated with Pearson. No adverts and no tracking.
         </p>
         <p className="small muted">Build {__APP_VERSION__}</p>
       </section>

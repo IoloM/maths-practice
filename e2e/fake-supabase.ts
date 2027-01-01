@@ -38,10 +38,12 @@ export interface FakeState {
   invites: InviteRow[];
   /** booklets downloaded from storage */
   downloads: string[];
+  /** problem reports, as the problem_reports table holds them */
+  reports: Record<string, unknown>[];
 }
 
 export function fakeState(people: { username: string; name: string; password: string; admin?: boolean; mustChange?: boolean }[]): FakeState {
-  const s: FakeState = { users: [], profiles: [], progress: new Map(), stats: new Map(), activity: new Map(), assignments: [], results: [], target: null, invites: [], downloads: [] };
+  const s: FakeState = { users: [], profiles: [], progress: new Map(), stats: new Map(), activity: new Map(), assignments: [], results: [], target: null, invites: [], downloads: [], reports: [] };
   for (const p of people) addPerson(s, p.username, p.name, p.password, !!p.admin, !!p.mustChange);
   return s;
 }
@@ -214,6 +216,21 @@ async function respond(s: FakeState, route: Route) {
     return route.fulfill({ status: res.status, headers: { ...CORS, 'content-type': 'application/json' }, body: await res.text() });
   }
 
+  // ---- problem reports: anyone may send one and read back its status and reply by token
+  if (req.method() === 'POST' && path === '/rest/v1/rpc/report_problem') {
+    const a = body();
+    if (!s.reports.some((r) => r.token === a.p_token)) {
+      if (s.reports.filter((r) => r.device === a.p_device).length >= 20) return reply(400, { code: 'P0001', message: 'too many problem reports today' });
+      const at = new Date().toISOString();
+      s.reports.push({ id: s.reports.length + 1, token: a.p_token, created_at: at, updated_at: at, user_id: me?.id ?? null, device: a.p_device, kind: a.p_kind, message: a.p_message, place: a.p_place, question: a.p_question || null, context: a.p_context, app: a.p_app, status: 'new', reply: '' });
+    }
+    return reply(200, true);
+  }
+  if (req.method() === 'POST' && path === '/rest/v1/rpc/report_replies') {
+    const tokens: string[] = body().p_tokens ?? [];
+    return reply(200, s.reports.filter((r) => tokens.includes(String(r.token))).map((r) => ({ token: r.token, status: r.status, reply: r.reply, updated_at: r.updated_at })));
+  }
+
   // ---- REST: everything below needs a signed-in, switched-on member
   const profile = me && s.profiles.find((p) => p.id === me.id && !p.disabled);
   if (!profile) return reply(401, { message: 'JWT expired', code: 'PGRST301' });
@@ -278,6 +295,15 @@ async function respond(s: FakeState, route: Route) {
       return reply(204);
     case 'GET assignment_results':
       return reply(200, s.results.filter((r) => profile.admin || r.user_id === me!.id));
+    case 'GET problem_reports':
+      return reply(200, profile.admin ? filtered(s.reports, q).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))) : []);
+    case 'PATCH problem_reports': {
+      if (!profile.admin) return reply(204);
+      const patch = body();
+      if (Object.keys(patch).some((k) => k !== 'status' && k !== 'reply')) return reply(403, { message: 'permission denied for table problem_reports' });
+      for (const r of filtered(s.reports, q)) Object.assign(r, patch, { updated_at: new Date().toISOString() });
+      return reply(204);
+    }
     case 'POST assignment_results': {
       const row = body();
       if (row.user_id !== me!.id) return reply(403, { message: 'new row violates row-level security policy' });

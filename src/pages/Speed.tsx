@@ -238,7 +238,7 @@ export function Speed({ query }: { query: URLSearchParams }) {
             <span className="small">{bestText(recs[a.id])}</span>
             <div>
               <button className="btn btn-primary" onClick={() => start(a.id)} autoFocus={fixed?.area === a.id}>
-                Start {a.label.toLowerCase()} round
+                <Icon name="bolt" /> Start {a.label.toLowerCase()} round
               </button>
             </div>
           </section>
