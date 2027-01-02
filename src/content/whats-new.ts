@@ -10,6 +10,15 @@ export interface NewsItem {
 
 export const WHATS_NEW: NewsItem[] = [
   {
+    date: '2027-01-02',
+    items: [
+      'Mocks and school tests: add yours in Settings. Until it’s done, the home page counts down to it, Work through everything checks just its skills, Topics puts its weakest chapters first and Exams has practice papers on only its chapters.',
+      'Get a question wrong and the right answer shows straight away, with See how to do it and Try another like this. Full marks on one that was in your mistake notebook tells you it’s put right.',
+      'The home page is shorter, with the main thing to do at the top. The plan asks for 6 reviews a day at most, the most overdue first.',
+      'A chapter page starts with its Practise button, and offers just the question types you drop marks on. In the mistake notebook, what went wrong folds away into one line.',
+    ],
+  },
+  {
     date: '2027-01-01',
     items: [
       'Report a problem: press Report on any question (or in a set or mock review) and the marking is checked again straight away. Every report is looked at, and the answer shows up in the app.',

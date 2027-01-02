@@ -80,6 +80,13 @@ export function fixedToday(ms: Mistake[], now = new Date()): number {
   return ms.filter((m) => m.fixedAt !== null && todayKey(new Date(m.fixedAt)) === today).length;
 }
 
+/** Is a question of this type in the mistake notebook, from before `before`, still to put right? */
+export async function openMistakeOn(templateId: string, before: number): Promise<boolean> {
+  const store = await getStore();
+  const [attempts, notes] = await Promise.all([store.attemptsFor(templateId), loadNotes()]);
+  return mistakesFrom(attempts.filter((a) => a.finishedAt < before)).some((m) => isOpen(m, notes));
+}
+
 export async function loadNotes(): Promise<MistakeNotes> {
   return (await getStore()).getSetting<MistakeNotes>(NOTES_KEY, {});
 }

@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Paper } from '../storage/types';
 import type { ExamDates } from './exams';
 import type { Course } from './course';
+import type { Mock } from './mocks';
 import { settingsKey } from './logins';
 
 export interface Settings {
@@ -27,6 +28,8 @@ export interface Settings {
   font: 'standard' | 'readable';
   /** A level, or AS only (Year 1 topics, AS mocks and an AS grade) */
   course: Course;
+  /** mocks and school tests: a name, a date and the chapters in each (read through cleanMocks) */
+  mocks: Mock[];
   /** when a preference that follows the person (SYNCED_PREFS) last changed (ms) */
   prefsAt: number;
   /** the pen on this device: colours, thickness, and how it tidies your writing */
@@ -69,7 +72,7 @@ export const DEFAULT_INK: InkPrefs = {
 };
 
 /** Preferences that follow a person between devices; the rest belong to the device. */
-export const SYNCED_PREFS = ['theme', 'input', 'paper', 'pencilOnly', 'workingMode', 'showWorking', 'examDates', 'dailyGoal', 'textSize', 'font', 'course'] as const;
+export const SYNCED_PREFS = ['theme', 'input', 'paper', 'pencilOnly', 'workingMode', 'showWorking', 'examDates', 'dailyGoal', 'textSize', 'font', 'course', 'mocks'] as const;
 export type SyncedPrefs = Pick<Settings, (typeof SYNCED_PREFS)[number]>;
 
 const DEFAULTS: Settings = {
@@ -86,6 +89,7 @@ const DEFAULTS: Settings = {
   textSize: 'normal',
   font: 'standard',
   course: 'alevel',
+  mocks: [],
   prefsAt: 0,
   ink: DEFAULT_INK,
 };

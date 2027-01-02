@@ -13,6 +13,8 @@ export interface Run {
   skipped: string[];
   /** the question on screen */
   now?: { templateId: string; seed: number };
+  /** with a mock coming up: check only its chapters (the default then), or everything */
+  scope?: 'mock' | 'all';
   updatedAt: number;
 }
 /** by round, so it merges like the other synced settings: the highest round is the one you're on */

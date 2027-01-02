@@ -66,7 +66,7 @@ function Page({ path, parts, query }: ReturnType<typeof useRoute>) {
     case undefined:
       return <Home />;
     case 'topics':
-      return <Topics />;
+      return <Topics key={query.get('view') ?? ''} initial={query.get('view')} />;
     case 'chapter':
       return <ChapterPage key={parts[1]} chapter={parts[1]} />;
     case 'practice':
@@ -118,7 +118,7 @@ function Page({ path, parts, query }: ReturnType<typeof useRoute>) {
     case 'sit':
       return <SitPaper key={parts[1]} paperId={parts[1]} />;
     case 'settings':
-      return <Settings />;
+      return <Settings query={query} />;
     case 'print':
       return <PrintSet key={parts[1]} id={parts[1]} />;
     case 'account':

@@ -17,6 +17,7 @@ import { fullMarks, knows, newRun, skillsFor } from '../lib/run-through';
 import { loadRun, useRun } from '../lib/useRun';
 import { getStore } from '../storage';
 import type { Attempt, Mode } from '../storage/types';
+import { nextMock, yourMock } from '../lib/mocks';
 
 /** self-marks are saved half a second after the last tick (QuestionView): wait for them before deciding what's left */
 const SETTLE_MS = 650;
@@ -55,6 +56,8 @@ export function Practice({ query }: { query: URLSearchParams }) {
     setSummary(false);
   }, [cfg]);
   const recent = useRef<string[]>([]);
+  /** "Try another like this": the next question is this type again (a different one of it) */
+  const retry = useRef<{ templateId: string; seed: number } | null>(null);
   const attemptsRef = useRef(attempts);
   attemptsRef.current = attempts;
 
@@ -78,6 +81,18 @@ export function Practice({ query }: { query: URLSearchParams }) {
     setError(null);
     try {
       let from = cfg;
+      const again = retry.current;
+      retry.current = null;
+      if (again) {
+        // the same type again; never the very question you've just done
+        let pick = await pickNext({ templates: [again.templateId], dmin: 1, dmax: 5 }, attemptsRef.current, []);
+        for (let k = 0; pick && pick.seed === again.seed && k < 3; k++) pick = await pickNext({ templates: [again.templateId], dmin: 1, dmax: 5 }, attemptsRef.current, []);
+        if (pick && pick.seed !== again.seed) {
+          setInst(await getInstance(pick.templateId, pick.seed));
+          window.scrollTo({ top: 0 });
+          return;
+        }
+      }
       if (gaps && !keepGoing.current) {
         const full = fullMarks((await loadRun()) ?? newRun(), await (await getStore()).allAttempts());
         const left = gaps.filter((s) => !knows(s, full));
@@ -107,7 +122,8 @@ export function Practice({ query }: { query: URLSearchParams }) {
     if (!loading && !inst && !cleared) void next();
   }, [loading, inst, next, cleared]);
 
-  const title = gaps?.length ? (gaps.length === 1 ? gaps[0].name : 'What to practise') : query.get('from') === 'mistakes' ? 'Putting mistakes right' : query.get('from') === 'saved' ? 'Questions like the ones you saved' : query.get('from') === 'stretch' && (cfg.templates?.length ?? 0) > 1 ? 'A* stretch problems' : cfg.templates?.length === 1 ? ENTRY_BY_ID.get(cfg.templates[0])?.title : cfg.chapters?.length === 1 ? CHAPTER_BY_REF.get(cfg.chapters[0] as never)?.title : cfg.specs?.length === 1 ? `${cfg.specs[0]} ${SPEC_BY_REF.get(cfg.specs[0] as never)?.title ?? ''}` : cfg.families ? 'Topics that have come up on past papers' : cfg.minMarks ? 'Long exam-style questions' : cfg.streams?.length === 1 ? `Mixed practice — ${cfg.streams[0]}` : 'Mixed practice';
+  const mock = query.get('from') === 'mock' ? nextMock(settings.mocks) : null;
+  const title = gaps?.length ? (gaps.length === 1 ? gaps[0].name : 'What to practise') : mock ? `Mixed practice: ${yourMock(mock.name)}` : query.get('from') === 'mistakes' ? 'Putting mistakes right' : query.get('from') === 'saved' ? 'Questions like the ones you saved' : query.get('from') === 'stretch' && (cfg.templates?.length ?? 0) > 1 ? 'A* stretch problems' : cfg.templates?.length === 1 ? ENTRY_BY_ID.get(cfg.templates[0])?.title : cfg.chapters?.length === 1 ? CHAPTER_BY_REF.get(cfg.chapters[0] as never)?.title : cfg.specs?.length === 1 ? `${cfg.specs[0]} ${SPEC_BY_REF.get(cfg.specs[0] as never)?.title ?? ''}` : cfg.families ? 'Topics that have come up on past papers' : cfg.minMarks ? 'Long exam-style questions' : cfg.streams?.length === 1 ? `Mixed practice — ${cfg.streams[0]}` : 'Mixed practice';
   const pool = candidates(cfg).length;
 
   return (
@@ -162,6 +178,11 @@ export function Practice({ query }: { query: URLSearchParams }) {
           onFinished={(a) => setSession((xs) => [...xs, a])}
           onNext={async () => {
             if (gaps) await new Promise((ok) => setTimeout(ok, SETTLE_MS));
+            setN((x) => x + 1);
+            void next();
+          }}
+          onRetry={() => {
+            retry.current = { templateId: inst.templateId, seed: inst.seed };
             setN((x) => x + 1);
             void next();
           }}

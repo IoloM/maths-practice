@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BANK, type BankEntry } from '../content/bank-meta';
 import { CHAPTERS, CHAPTER_BY_REF } from '../content/chapters';
 import { getStore } from '../storage';
@@ -11,6 +11,8 @@ import { scoreOf } from '../progress/mastery';
 import { href, navigate } from '../router';
 import { Icon } from '../components/Icon';
 import { Loading } from '../components/bits';
+import { describeChapters, mockPaper, nextMock, yourMock, type NextMock } from '../lib/mocks';
+import { formatExamDate } from '../lib/exams';
 
 const AREAS: { id: string; label: string; test: (e: BankEntry) => boolean }[] = [
   { id: 'pure1', label: 'Pure Year 1', test: (e) => e.chapter.startsWith('P1.') },
@@ -57,12 +59,56 @@ function PaperRow({ p }: { p: PaperSpec }) {
   );
 }
 
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/** Practice papers on only the chapters in your next mock, with its date and what's in it. */
+function MockCard({ mock, as }: { mock: NextMock; as: boolean }) {
+  const full = mockPaper(mock, 100, as);
+  const half = mockPaper(mock, 50, as);
+  // enough questions in its chapters for a paper that isn't the same every time
+  const pool = BANK.templates.filter(full.sections[0].filter).reduce((t, e) => t + e.marks, 0);
+  const papers = [pool >= 150 && full, pool >= 75 && half].filter((x): x is PaperSpec => !!x);
+  const name = yourMock(mock.name);
+  return (
+    <section className="card stack mock-card" aria-labelledby="mock-h">
+      <div>
+        <h2 id="mock-h">
+          <Icon name="clock" /> {cap(name)}
+        </h2>
+        <p className="muted small" style={{ margin: 0 }}>
+          {formatExamDate(mock.date)} · {mock.days === 0 ? 'today' : mock.days === 1 ? 'tomorrow' : `${mock.days} days to go`} · {describeChapters(mock.chapters)}
+        </p>
+      </div>
+      {papers.length ? (
+        <>
+          <p className="small" style={{ margin: 0 }}>
+            Practice papers with questions from only the chapters in {name}, marked when you finish, like the real thing.
+          </p>
+          <ul className="list">
+            {papers.map((p) => (
+              <PaperRow key={p.id + p.title} p={p} />
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="small" style={{ margin: 0 }}>
+          There aren’t enough questions in its chapters for a whole paper. Use a timed set below instead.
+        </p>
+      )}
+      <p className="small" style={{ margin: 0 }}>
+        Or <a href={href('/all')}>check every skill in it</a>, or <a href={href('/practice', { c: mock.chapters.join(','), from: 'mock' })}>mix questions from it</a> with marks as you go.
+      </p>
+    </section>
+  );
+}
+
 export function Exams() {
   const { settings } = useSettings();
   const as = settings.course === 'as';
   const { attempts, cards, loading } = useProgress();
   const [sets, setSets] = useState<SetRecord[] | null>(null);
-  const [area, setArea] = useState('pure1');
+  const mock = useMemo(() => nextMock(settings.mocks), [settings.mocks]);
+  const [area, setArea] = useState(() => (mock ? 'mock' : 'pure1'));
   const [marks, setMarksTarget] = useState(20);
   useEffect(() => {
     void (async () => setSets((await (await getStore()).allSets()).sort((a, b) => b.createdAt - a.createdAt)))();
@@ -80,7 +126,8 @@ export function Exams() {
     await startSet({ id: dailyId, kind: 'daily', title: `Daily set — ${new Date().toLocaleDateString()}`, items, durationMin: 0 });
   };
   const chapterOptions = CHAPTERS.filter((c) => chapterInCourse(settings.course, c.ref) && BANK.templates.some((t) => t.chapter === c.ref));
-  const areas = as ? AREAS.filter((a) => a.id !== 'pure2').map((a) => (a.id === 'pure' ? { ...a, label: 'All Pure (Year 1)' } : a)) : AREAS;
+  const mockArea = mock ? [{ id: 'mock', label: cap(yourMock(mock.name)), test: (e: BankEntry) => mock.chapters.includes(e.chapter) }] : [];
+  const areas = [...mockArea, ...(as ? AREAS.filter((a) => a.id !== 'pure2').map((a) => (a.id === 'pure' ? { ...a, label: 'All Pure (Year 1)' } : a)) : AREAS)];
   const mine = PAPERS.filter((p) => p.course === settings.course);
   const others = PAPERS.filter((p) => p.course !== settings.course);
 
@@ -99,6 +146,8 @@ export function Exams() {
         <h1>Exams and sets</h1>
         <p className="muted">Exam-style practice: answers are marked only when you finish. Allow 1.2 minutes per mark, as in the real papers.</p>
       </div>
+
+      {mock && <MockCard mock={mock} as={as} />}
 
       <section className="card stack">
         <h2>

@@ -11,8 +11,9 @@ import { href } from '../router';
 import { allReports, onReports, unseenReplies } from '../lib/problems';
 import { cloudMe } from '../lib/cloud';
 import { WHATS_NEW, newsDate } from '../content/whats-new';
+import { MocksSection } from '../components/Mocks';
 
-export function Settings() {
+export function Settings({ query }: { query?: URLSearchParams }) {
   const { settings, update } = useSettings();
   const me = currentLogin();
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -23,6 +24,10 @@ export function Settings() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [answered, setAnswered] = useState(() => unseenReplies().length);
   useEffect(() => onReports(() => setAnswered(unseenReplies().length)), []);
+  // "Change dates" on the home page comes straight to the exams
+  useEffect(() => {
+    if (query?.get('at') === 'exams') document.getElementById('exams')?.scrollIntoView({ block: 'start' });
+  }, [query]);
   // admins: how many reports nobody has answered yet
   const [newReports, setNewReports] = useState(0);
   useEffect(() => {
@@ -157,13 +162,13 @@ export function Settings() {
           <legend className="small" style={{ padding: 0 }}>
             Your course
           </legend>
-          <label className="row">
+          <label className="check">
             <input type="radio" name="course" checked={settings.course !== 'as'} onChange={() => update({ course: 'alevel' })} />
             <span>
               A level Mathematics (9MA0) <span className="muted small">· every topic, Years 1 and 2</span>
             </span>
           </label>
-          <label className="row">
+          <label className="check">
             <input type="radio" name="course" checked={settings.course === 'as'} onChange={() => update({ course: 'as' })} />
             <span>
               AS Mathematics (8MA0) only <span className="muted small">· Year 1 topics, AS mock papers and an AS grade</span>
@@ -189,6 +194,8 @@ export function Settings() {
           );
         })}
       </section>
+      {/* a new link fills the editor in again, even with this page already open */}
+      <MocksSection key={['mock', 'date', 'ch'].map((k) => query?.get(k) ?? '').join('|')} query={query} />
       <section className="card stack" aria-labelledby="a11y-h">
         <h2 id="a11y-h">Accessibility</h2>
         <fieldset className="row-wrap plain-fieldset">
@@ -206,7 +213,7 @@ export function Settings() {
             </label>
           ))}
         </fieldset>
-        <label className="row">
+        <label className="check">
           <input type="checkbox" checked={settings.font === 'readable'} onChange={(e) => update({ font: e.target.checked ? 'readable' : 'standard' })} />
           <span>
             Easier-to-read font (Atkinson Hyperlegible: letters that are hard to mix up). Maths keeps its exam-style font.

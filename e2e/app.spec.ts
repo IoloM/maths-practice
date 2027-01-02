@@ -7,13 +7,16 @@ test.beforeEach(async ({ page }) => {
   await plainInput(page);
 });
 
-test('home page lists topics and loads without errors', async ({ page }) => {
+test('home page loads without errors and leads to a topic', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await expect(page.getByRole('heading', { name: /Edexcel A Level Maths practice/ })).toBeVisible();
-  await page.getByRole('link', { name: /Integration \(Pure Y1/ }).click();
+  await page.getByRole('link', { name: /Topic practice/ }).click();
+  await page.getByRole('link', { name: /Chapter 13\s*Integration/ }).click();
   await expect(page.getByRole('heading', { name: 'Integration' })).toBeVisible();
+  // the main thing to do on a chapter comes first
+  await expect(page.getByRole('region', { name: 'Practise this chapter' }).getByRole('button', { name: /Practise \d+ question types/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

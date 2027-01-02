@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BANK } from '../content/bank-meta';
-import { CHAPTERS } from '../content/chapters';
+import { CHAPTERS, CHAPTER_BY_REF } from '../content/chapters';
 import { href } from '../router';
 import { useProgress } from '../lib/useProgress';
 import { mastery, groupBy, scoreOf } from '../progress/mastery';
@@ -21,22 +21,12 @@ import { isOpen, mistakesFrom, useMistakeNotes } from '../lib/mistakes';
 import { flagged, useTopicMarks } from '../lib/topics';
 import { savedList, useSaved } from '../lib/saved';
 import { useSpeed } from '../lib/speed-records';
-import { aboutTime, newRun, viewRun, whereIs } from '../lib/run-through';
+import { aboutTime, newRun, practiceQuery, runChapters, viewRun, whereIs } from '../lib/run-through';
 import { useRun } from '../lib/useRun';
-import type { Course } from '../lib/course';
+import { chapterInCourse, type Course } from '../lib/course';
+import { describeChapters, nextMock, yourMock, type NextMock } from '../lib/mocks';
 import { pctOf, weekSummary } from '../lib/week';
 
-const PRIORITY = [
-  { label: 'Integration (Pure Y1 13.5–13.7)', chapter: 'P1.13' },
-  { label: 'Integration (Pure Y2)', chapter: 'P2.11' },
-  { label: 'Hypothesis testing', chapter: 'SM1.7' },
-  { label: 'Forces and motion', chapter: 'SM1.10' },
-  { label: 'Modelling assumptions', chapter: 'SM1.8' },
-  { label: 'Binomial cumulative probabilities', chapter: 'SM1.6' },
-  { label: 'Histograms', chapter: 'SM1.3' },
-  { label: 'Variance', chapter: 'SM1.2' },
-  { label: 'Inclined planes', chapter: 'SM2.5' },
-];
 
 /** The last 7 days against the 7 before: questions, share of marks, time, best and weakest topics. */
 function WeekCard({ attempts }: { attempts: Attempt[] }) {
@@ -148,20 +138,22 @@ function useSetWork(): PlanInput['setWork'] | null {
 }
 
 /** What's most worth doing today, ticking itself off as you go. */
-function PlanCard({ attempts, cards, setWork, exams }: { attempts: Attempt[]; cards: CardRecord[]; setWork: PlanInput['setWork']; exams: PlanInput['exams'] }) {
+function PlanCard({ attempts, cards, setWork, exams, mock }: { attempts: Attempt[]; cards: CardRecord[]; setWork: PlanInput['setWork']; exams: PlanInput['exams']; mock: NextMock | null }) {
   const papers = usePaperResults();
   const notes = useMistakeNotes();
   const topics = useTopicMarks();
   if (!papers || !notes || !topics) return null;
-  const items = buildPlan({ attempts, cards, papers, notes, setWork, exams, topics });
+  const items = buildPlan({ attempts, cards, papers, notes, setWork, exams, topics, mock });
   if (!items.length) return null;
   const left = items.filter((i) => !i.done);
-  const minutes = left.reduce((t, i) => t + i.minutes, 0);
+  // the timed paper is for some time this week, so it isn't counted in today's time
+  const today = left.filter((i) => i.id !== 'paper');
+  const minutes = today.reduce((t, i) => t + i.minutes, 0);
   return (
     <section className="card plan" aria-labelledby="plan-h">
       <div className="plan-head">
         <h2 id="plan-h">Your plan for today</h2>
-        <span className="small muted">{left.length ? `about ${minutes} min left` : 'all done — nice work'}</span>
+        <span className="small muted">{today.length ? `about ${minutes} min left` : left.length ? 'just the paper this week' : 'all done — nice work'}</span>
       </div>
       <ol className="plan-list">
         {items.map((i) => (
@@ -198,22 +190,30 @@ function GroupTile({ todo, admin }: { todo: number | null; admin: boolean }) {
   );
 }
 
-/** One button: a quick check of every skill in textbook order, carrying on from where you stopped. */
-function RunCard({ attempts, course }: { attempts: Attempt[]; course: Course }) {
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/**
+ * One button: a quick check of every skill in textbook order, carrying on from where you stopped.
+ * With a mock coming up it checks just the mock's chapters (unless you chose everything).
+ */
+function RunCard({ attempts, course, mock }: { attempts: Attempt[]; course: Course; mock: NextMock | null }) {
   const run = useRun();
-  const view = useMemo(() => viewRun(run ?? newRun(), attempts, course), [run, attempts, course]);
+  const only = useMemo(() => runChapters(run, mock, course), [run, mock, course]);
+  const view = useMemo(() => viewRun(run ?? newRun(), attempts, course, only), [run, attempts, course, only]);
   const at = view.next ? whereIs(view.next.check) : null;
+  const inMock = !!only && !!mock;
+  const finished = !!run && !view.next && !view.skipped.length && view.done > 0;
   return (
     <section className="card run-card" aria-labelledby="run-h">
       <div className="run-card-text">
-        <h2 id="run-h">Work through everything</h2>
+        <h2 id="run-h">{inMock ? `Work through ${yourMock(mock.name)}` : 'Work through everything'}</h2>
         {run && view.done > 0 ? (
           <>
             <div className="goal-bar" role="progressbar" aria-label="Skills checked" aria-valuemin={0} aria-valuemax={view.total} aria-valuenow={view.done}>
               <span style={{ width: `${(100 * view.done) / view.total}%` }} />
             </div>
             <span className="muted small">
-              {view.done} of {view.total} skills checked · {view.known} known
+              {finished ? `All ${view.total} skills checked` : `${view.done} of ${view.total} skills checked`} · {view.known} known
               {at ? ` · next: ${at.section || at.chapter}` : view.skipped.length ? ` · ${view.skipped.length} skipped` : ''}
             </span>
             {view.gaps.length > 0 && (
@@ -222,6 +222,11 @@ function RunCard({ attempts, course }: { attempts: Attempt[]; course: Course }) 
               </a>
             )}
           </>
+        ) : inMock ? (
+          <span className="muted small">
+            A quick check of the {mock.chapters.length} chapters in {yourMock(mock.name)}: one question for each skill. Drop a mark and it goes on a list to practise.
+            {view.had > 0 && ` You’ve already had full marks on ${view.had} of the ${view.total}, so ${view.had === 1 ? 'that one is' : 'those are'} left out.`} It should take {aboutTime(view.left)}.
+          </span>
         ) : (
           <span className="muted small">
             A quick check that you know it all: one question for each skill, every chapter in order. Drop a mark and it goes on a list to practise.
@@ -229,9 +234,97 @@ function RunCard({ attempts, course }: { attempts: Attempt[]; course: Course }) 
           </span>
         )}
       </div>
-      <a className="btn btn-primary" href={href('/all')}>
-        <Icon name="play" /> {!run ? 'Start' : view.next || view.skipped.length ? 'Carry on' : 'See how you did'}
-      </a>
+      {finished && view.gaps.length > 0 ? (
+        <a className="btn btn-primary" href={href('/practice', practiceQuery(view.gaps.map((g) => g.skill)))}>
+          <Icon name="play" /> Practise the {view.gaps.length === 1 ? 'one' : view.gaps.length} you missed
+        </a>
+      ) : (
+        <a className="btn btn-primary" href={href('/all')}>
+          <Icon name="play" /> {!run ? 'Start' : view.next || view.skipped.length ? 'Carry on' : 'See how you did'}
+        </a>
+      )}
+    </section>
+  );
+}
+
+/** The next mock first (it's what the practice is for now), then the real exams. */
+function Countdown({ mock, course, dates }: { mock: NextMock | null; course: Course; dates: Parameters<typeof upcomingExams>[0] }) {
+  const exams = upcomingExams(dates, new Date(), course);
+  if (!mock && !exams.length)
+    return (
+      <p className="small home-add" style={{ margin: 0 }}>
+        {Object.values(dates).some(Boolean) ? (
+          <>
+            Your exams are done. <a href={href('/settings', { at: 'mocks' })}>Add a mock or test</a> to practise just its chapters.
+          </>
+        ) : (
+          <>
+            <a href={href('/settings', { at: 'exams' })}>Add your exam dates</a> for a countdown, or <a href={href('/settings', { at: 'mocks' })}>a mock or test</a> to practise just its chapters.
+          </>
+        )}
+      </p>
+    );
+  const main = mock ? { days: mock.days, label: yourMock(mock.name), date: mock.date } : exams[0];
+  const rest = mock ? exams : exams.slice(1);
+  return (
+    <section className={`card countdown${mock ? ' countdown-mock' : ''}`} aria-label="Exam countdown">
+      <div className="countdown-main">
+        <b className="countdown-days">{main.days === 0 ? 'Today' : main.days}</b>
+        <span>
+          {main.days === 0 ? `${cap(main.label)} — good luck!` : `day${main.days === 1 ? '' : 's'} to ${main.label}`}
+          <br />
+          <span className="muted small">
+            {formatExamDate(main.date)}
+            {mock && ` · ${describeChapters(mock.chapters)}`}
+          </span>
+        </span>
+      </div>
+      {rest.length > 0 && (
+        <ul className="countdown-rest small">
+          {rest.map((e) => (
+            <li key={e.id}>
+              {e.label.split(':')[0]}: <b>{e.days}</b> days{mock ? '' : ` (${formatExamDate(e.date)})`}
+            </li>
+          ))}
+        </ul>
+      )}
+      <span className="countdown-links small">
+        <a href={href('/settings', { at: mock ? 'mocks' : 'exams' })}>{mock ? 'Change' : 'Change dates'}</a>
+        {!mock && <a href={href('/settings', { at: 'mocks' })}>Add a mock</a>}
+      </span>
+    </section>
+  );
+}
+
+/** The chapters where you drop most marks (in the mock, when there is one): practice there helps most. */
+function WeakTopics({ attempts, mock, course }: { attempts: Attempt[]; mock: NextMock | null; course: Course }) {
+  const within = mock ? new Set(mock.chapters) : null;
+  const rows = [...groupBy(attempts, (a) => a.chapter).entries()]
+    .filter(([ch, as]) => as.length >= 2 && CHAPTER_BY_REF.has(ch as never) && chapterInCourse(course, ch) && (!within || within.has(ch)))
+    .map(([ch, as]) => ({ ch: CHAPTER_BY_REF.get(ch as never)!, m: mastery(as) ?? 1 }))
+    .sort((a, b) => a.m - b.m)
+    .slice(0, 5);
+  if (!rows.length) return null;
+  return (
+    <section className="card" aria-labelledby="weak-h">
+      <div className="plan-head">
+        <h2 id="weak-h">{mock ? `Weakest in ${yourMock(mock.name)}` : 'Your weakest topics'}</h2>
+        <a className="small" href={href('/topics', mock ? { view: 'mock' } : undefined)}>
+          All topics
+        </a>
+      </div>
+      <ul className="list">
+        {rows.map(({ ch, m }) => (
+          <li key={ch.ref}>
+            <a className="list-link" href={href('/practice', { c: ch.ref })} aria-label={`Practise ${ch.title} (${ch.stream} Year ${ch.year}), ${Math.round(m * 100)}% so far`}>
+              <span className="grow">
+                {ch.title} <span className="muted small">· {ch.stream} Year {ch.year}</span>
+              </span>
+              <RagBadge mastery={m} />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -239,14 +332,14 @@ function RunCard({ attempts, course }: { attempts: Attempt[]; course: Course }) 
 export function Home() {
   const { attempts, cards } = useProgress();
   const { settings } = useSettings();
-  const exams = upcomingExams(settings.examDates, new Date(), settings.course);
-  const anyDates = Object.values(settings.examDates).some(Boolean);
+  const course = settings.course;
+  const exams = upcomingExams(settings.examDates, new Date(), course);
+  const mock = useMemo(() => nextMock(settings.mocks), [settings.mocks]);
   const [daily, setDaily] = useState<SetRecord | null>(null);
   const dailyId = `daily-${todayKey()}`;
   useEffect(() => {
     void getStore().then(async (s) => setDaily((await s.getSet(dailyId)) ?? null));
   }, [dailyId]);
-  const byCh = groupBy(attempts, (a) => a.chapter);
   const marks = attempts.reduce((s, a) => s + a.marks, 0);
   const got = attempts.reduce((s, a) => s + scoreOf(a), 0);
   const last = attempts[attempts.length - 1];
@@ -266,47 +359,23 @@ export function Home() {
   return (
     <div className="stack">
       <div>
-        <h1>{settings.course === 'as' ? 'Edexcel AS Maths practice' : 'Edexcel A Level Maths practice'}</h1>
-        <p className="muted">
-          {settings.course === 'as' ? '8MA0 (Year 1)' : '9MA0'} Pure, Statistics and Mechanics · {BANK.totals.templates} question types · {BANK.totals.questions.toLocaleString()} verified questions · {BANK.totals.fixed} explain-and-prove questions · works offline
-        </p>
-      </div>
-      {exams.length > 0 ? (
-        <section className="card countdown" aria-label="Exam countdown">
-          <div className="countdown-main">
-            <b className="countdown-days">{exams[0].days === 0 ? 'Today' : exams[0].days}</b>
-            <span>
-              {exams[0].days === 0 ? `${exams[0].label} — good luck!` : `day${exams[0].days === 1 ? '' : 's'} to ${exams[0].label}`}
-              <br />
-              <span className="muted small">{formatExamDate(exams[0].date)}</span>
-            </span>
-          </div>
-          {exams.length > 1 && (
-            <ul className="countdown-rest small">
-              {exams.slice(1).map((e) => (
-                <li key={e.id}>
-                  {e.label.split(':')[0]}: <b>{e.days}</b> days ({formatExamDate(e.date)})
-                </li>
-              ))}
-            </ul>
-          )}
-          <a className="small" href={href('/settings')}>
-            Change dates
-          </a>
-        </section>
-      ) : (
-        !anyDates && (
-          <p className="small" style={{ margin: 0 }}>
-            <a href={href('/settings')}>Add your exam dates</a> for a countdown.
+        <h1 className="home-title">{course === 'as' ? 'Edexcel AS Maths practice' : 'Edexcel A Level Maths practice'}</h1>
+        {/* what the app is, for someone new; after that the space goes to what to do next */}
+        {!attempts.length && (
+          <p className="muted">
+            {course === 'as' ? '8MA0 (Year 1)' : '9MA0'} Pure, Statistics and Mechanics · {BANK.totals.templates} question types · {BANK.totals.questions.toLocaleString()} verified questions · {BANK.totals.fixed} explain-and-prove questions · works offline
           </p>
-        )
-      )}
-      <RunCard attempts={attempts} course={settings.course} />
-      <GoalCard attempts={attempts} goal={settings.dailyGoal} />
-      <PlanCard attempts={attempts} cards={cards} setWork={setWork ?? []} exams={exams} />
-      <WeekCard attempts={attempts} />
+        )}
+      </div>
+      <Countdown mock={mock} course={course} dates={settings.examDates} />
+      <RunCard attempts={attempts} course={course} mock={mock} />
+      <PlanCard attempts={attempts} cards={cards} setWork={setWork ?? []} exams={exams} mock={mock} />
+      <div className="home-status">
+        <GoalCard attempts={attempts} goal={settings.dailyGoal} />
+        <WeekCard attempts={attempts} />
+      </div>
       <h2 className="home-section">Practise</h2>
-      <div className="grid">
+      <div className="grid grid-compact">
         {cloudMe() && <GroupTile todo={setWork ? setWork.length : null} admin={!!cloudMe()?.admin} />}
         {last && (
           <a className="card tile" href={href('/practice', { c: last.chapter })}>
@@ -316,11 +385,11 @@ export function Home() {
             <span className="muted">{CHAPTERS.find((c) => c.ref === last.chapter)?.title ?? last.chapter}</span>
           </a>
         )}
-        <a className="card tile" href={href('/exams')}>
+        <a className="card tile" href={href('/mistakes')}>
           <h3>
-            <Icon name="refresh" /> Today’s set
+            <Icon name="x" /> Mistake notebook
           </h3>
-          <span className="muted">{daily ? `${dailyDone}/${daily.items.length} done` : '5 questions picked for you'}</span>
+          <span className="muted">{openMistakes ? `${openMistakes} to put right` : 'Questions you dropped marks on'}</span>
         </a>
         <a className="card tile" href={href('/review')}>
           <h3>
@@ -328,41 +397,42 @@ export function Home() {
           </h3>
           <span className="muted">{due ? `${due} due now` : 'Nothing due'}</span>
         </a>
+        <a className="card tile" href={href('/topics')}>
+          <h3>
+            <Icon name="book" /> Topic practice
+          </h3>
+          <span className="muted">Pick a chapter or spec point</span>
+        </a>
+        <a className="card tile" href={href('/exams')}>
+          <h3>
+            <Icon name="refresh" /> Today’s set
+          </h3>
+          <span className="muted">{daily ? `${dailyDone}/${daily.items.length} done` : '5 questions picked for you'}</span>
+        </a>
         <a className="card tile" href={href('/learn')}>
           <h3>
             <Icon name="bulb" /> Learn a topic
           </h3>
-          <span className="muted">{helpTopics ? `${helpTopics} topic${helpTopics === 1 ? '' : 's'} you need help with` : 'Notes, worked examples and videos for every topic'}</span>
+          <span className="muted">{helpTopics ? `${helpTopics} topic${helpTopics === 1 ? '' : 's'} you need help with` : 'Notes, examples and videos'}</span>
         </a>
         <a className="card tile" href={href('/saved')}>
           <h3>
             <Icon name="star" /> Saved for later
           </h3>
-          <span className="muted">{savedCount ? `${savedCount} question${savedCount === 1 ? '' : 's'} saved` : 'Star any question to come back to it'}</span>
-        </a>
-        <a className="card tile" href={href('/mistakes')}>
-          <h3>
-            <Icon name="x" /> Mistake notebook
-          </h3>
-          <span className="muted">{openMistakes ? `${openMistakes} to put right` : 'Questions you dropped marks on'}</span>
-        </a>
-        <a className="card tile" href={href('/topics')}>
-          <h3>
-            <Icon name="book" /> Topic practice
-          </h3>
-          <span className="muted">Choose a textbook chapter or spec point</span>
+          <span className="muted">{savedCount ? `${savedCount} question${savedCount === 1 ? '' : 's'} saved` : 'Star a question to come back to it'}</span>
         </a>
         <a className="card tile" href={href('/booklet')}>
           <h3>
             <Icon name="book" /> Mr Astbury’s booklet
           </h3>
-          <span className="muted">Work through his exam questions chapter by chapter, saved for you to show him</span>
+          <span className="muted">His exam questions, chapter by chapter</span>
         </a>
-        <div className="card tile">
+        <div className="card tile tile-wide">
           <h3>
             <Icon name="grid" /> Mixed practice
           </h3>
-          <span className="row-wrap small">
+          <span className="row-wrap small mixed-links">
+            {mock && <a href={href('/practice', { c: mock.chapters.join(','), from: 'mock' })}>{cap(yourMock(mock.name))}</a>}
             <a href={href('/practice', { mixed: 1 })}>Everything</a>
             <a href={href('/practice', { mixed: 1, st: 'Pure' })}>Pure</a>
             <a href={href('/practice', { mixed: 1, st: 'Statistics' })}>Statistics</a>
@@ -372,18 +442,18 @@ export function Home() {
         </div>
       </div>
       <h2 className="home-section">Exams and challenges</h2>
-      <div className="grid">
+      <div className="grid grid-compact">
         <a className="card tile" href={href('/exams')}>
           <h3>
             <Icon name="clock" /> Mock papers
           </h3>
-          <span className="muted">{settings.course === 'as' ? 'AS Papers 1 and 2 under timed conditions' : 'Papers 1, 2 and 3 under timed conditions'}</span>
+          <span className="muted">{mock ? `Practice papers for ${yourMock(mock.name)}` : course === 'as' ? 'AS Papers 1 and 2, timed' : 'Papers 1, 2 and 3, timed'}</span>
         </a>
         <a className="card tile" href={href('/past-papers')}>
           <h3>
             <Icon name="scheme" /> Past papers
           </h3>
-          <span className="muted">Every A level and AS paper 2018–2025 by question, with practice on each topic</span>
+          <span className="muted">Every paper 2018 to 2025, by question</span>
         </a>
         <a className="card tile" href={href('/speed')}>
           <h3>
@@ -395,11 +465,11 @@ export function Home() {
           <h3>
             <Icon name="mountain" /> A* stretch
           </h3>
-          <span className="muted">Harder questions that mix several topics</span>
+          <span className="muted">Harder questions that mix topics</span>
         </a>
       </div>
       <h2 className="home-section">Progress and tools</h2>
-      <div className="grid">
+      <div className="grid grid-compact">
         <a className="card tile" href={href('/progress')}>
           <h3>
             <Icon name="chart" /> Progress
@@ -410,40 +480,28 @@ export function Home() {
           <h3>
             <Icon name="bulb" /> Flashcards
           </h3>
-          <span className="muted">{flashDue ? `${flashDue} due now` : 'Formulae you must learn (not in the booklet)'}</span>
+          <span className="muted">{flashDue ? `${flashDue} due now` : 'Formulae to learn by heart'}</span>
         </a>
         <a className="card tile" href={href('/graphs')}>
           <h3>
             <Icon name="graph" /> Graph plotter
           </h3>
-          <span className="muted">Plot functions and slide through transformations</span>
+          <span className="muted">Plot and transform graphs</span>
         </a>
         <a className="card tile" href={href('/data')}>
           <h3>
             <Icon name="graph" /> Large data set
           </h3>
-          <span className="muted">Explore the weather data for Paper 3: summaries, box plots, scatter, sampling</span>
+          <span className="muted">The weather data for Paper 3</span>
         </a>
         <a className="card tile" href={href('/reference')}>
           <h3>
             <Icon name="scheme" /> Formula booklet
           </h3>
-          <span className="muted">The exam booklet, what to learn, statistical tables and how marking works</span>
+          <span className="muted">The booklet, tables and how marking works</span>
         </a>
       </div>
-      <section className="card">
-        <h2>Priority topics</h2>
-        <ul className="list">
-          {PRIORITY.map((p) => (
-            <li key={p.label}>
-              <a className="list-link" href={href(`/chapter/${p.chapter}`)}>
-                <span className="grow">{p.label}</span>
-                <RagBadge mastery={mastery(byCh.get(p.chapter) ?? [])} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <WeakTopics attempts={attempts} mock={mock} course={course} />
     </div>
   );
 }

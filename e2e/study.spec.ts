@@ -25,12 +25,17 @@ test('a wrong answer goes in the mistake notebook, with a note, until it is put 
 
   await expect(page.getByRole('heading', { name: 'Mistake notebook' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'To put right (1)' })).toBeVisible();
+  // why it went wrong is one line until you open it
+  await expect(page.getByRole('button', { name: 'Careless slip' })).toBeHidden();
+  await page.getByText('Why did you drop marks? Add a note').click();
   await page.getByRole('button', { name: 'Careless slip' }).click();
   await expect(page.getByRole('button', { name: 'Careless slip' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByPlaceholder(/Note to self/).fill('Subtract F(a) from F(b), not the other way');
   await page.getByPlaceholder(/Note to self/).blur();
   await axe(page);
   await page.reload();
+  await expect(page.locator('.mistake-why summary')).toContainText('Careless slip');
+  await expect(page.locator('.mistake-why summary')).toContainText('Subtract F(a) from F(b)');
   await expect(page.getByPlaceholder(/Note to self/)).toHaveValue('Subtract F(a) from F(b), not the other way');
 
   // put it right

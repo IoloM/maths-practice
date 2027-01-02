@@ -3,7 +3,7 @@ import { diagramHtml } from './diagram';
 import type { Instance } from '../engine/templates/types';
 import type { TemplateMeta } from '../engine/templates/types';
 import type { FtValue, MarkResult, Response } from '../engine/marking/types';
-import { markPart } from '../engine/marking/mark';
+import { answerTex, markPart } from '../engine/marking/mark';
 import { getStore } from '../storage';
 import type { Attempt, Mode, Working } from '../storage/types';
 import { useSettings } from '../lib/settings';
@@ -26,6 +26,7 @@ import { ReadAloud } from './ReadAloud';
 import { SaveButton } from './SaveButton';
 import { questionSpeech } from '../lib/speech';
 import { setFlag } from '../lib/topics';
+import { openMistakeOn } from '../lib/mistakes';
 import type { QuestionReport } from './ReportDialog';
 
 const DrawingCanvas = lazy(() => import('../working/Canvas'));
@@ -56,6 +57,8 @@ interface Props {
   onFinished?: (a: Attempt) => void;
   onNext?: () => void;
   nextLabel?: string;
+  /** after dropping marks: another question of the same type, straight away */
+  onRetry?: () => void;
 }
 
 /** Typing in a field (or the maths keyboard): keyboard shortcuts stay out of the way. */
@@ -82,7 +85,10 @@ export function QuestionView(props: Props) {
   return <QuestionViewInner key={`${props.inst.templateId}:${props.inst.seed}`} {...props} />;
 }
 
-function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinished, onNext, nextLabel = 'Next question' }: Props) {
+/** The checker's own words when it has nothing more to say: the right answer says more. */
+const GENERIC_MISS = 'Not correct.';
+
+function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinished, onNext, nextLabel = 'Next question', onRetry }: Props) {
   const { settings } = useSettings();
   const key = `${inst.templateId}:${inst.seed}`;
   const total = inst.parts.reduce((s, p) => s + p.marks, 0);
@@ -101,6 +107,24 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
   const [paperH, setPaperH] = useState(400);
   const year = CHAPTER_BY_REF.get(meta.chapter)?.year ?? 1;
   const chapter = CHAPTER_BY_REF.get(meta.chapter);
+  // this kind of question is in the mistake notebook: full marks now puts it right, and we say so
+  const [onMistakeList, setOnMistakeList] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const before = Date.now();
+    openMistakeOn(inst.templateId, before)
+      .then((x) => alive && setOnMistakeList(x))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [inst.templateId]);
+  const solutionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  /** open a part's worked solution and bring it into view */
+  const seeSolution = (i: number) => {
+    setPart(i, { showSolution: true });
+    setTimeout(() => solutionRefs.current[i]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
+  };
 
   // restore draft
   useEffect(() => {
@@ -391,6 +415,10 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
               const locked = marked || gaveUp || done;
               const mine = selfScore(p.scheme, st.ticks, p.answer.type === 'self' || !!st.claimed);
               const showSelf = r && r.score < r.max && (r.selfMarkable || p.answer.type === 'self' || r.verdict === 'unanswered');
+              // dropped marks: the right answer goes in the feedback, with the way to it one tap away
+              const missed = marked && r.score < r.max && p.answer.type !== 'self';
+              const rightAnswer = missed ? answerTex(p.answer) : '';
+              const messages = r ? (missed && r.messages.length === 1 && r.messages[0] === GENERIC_MISS ? [] : r.messages) : [];
               return (
                 <section className="q-part" key={p.label || i} aria-label={p.label ? `Part ${p.label}` : 'Question'}>
                   <div className="q-part-head">
@@ -435,14 +463,26 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                         ) : null}
                         {r.ft && <span className="chip">ft</span>}
                       </div>
-                      {r.messages.length > 0 && (
+                      {messages.length > 0 && (
                         <ul>
-                          {r.messages.map((m, k) => (
+                          {messages.map((m, k) => (
                             <li key={k}>
                               <MathText src={m} inline />
                             </li>
                           ))}
                         </ul>
+                      )}
+                      {rightAnswer && (
+                        <div className="feedback-answer">
+                          <span>
+                            Answer: <MathText src={p.answer.type === 'choice' ? rightAnswer : `$${rightAnswer}$`} inline />
+                          </span>
+                          {!st.showSolution && (
+                            <button type="button" className="btn btn-small" onClick={() => seeSolution(i)}>
+                              <Icon name="book" /> See how to do it
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   )}
@@ -470,7 +510,8 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                         <Icon name="scheme" /> Mark scheme
                       </button>
                     )}
-                    {(marked || gaveUp || r?.verdict === 'self') && (
+                    {/* after a miss, "See how to do it" by the answer does this until the solution is open */}
+                    {(marked || gaveUp || r?.verdict === 'self') && !(rightAnswer && !st.showSolution) && (
                       <button className="btn btn-small" onClick={() => setPart(i, { showSolution: !st.showSolution })} aria-expanded={st.showSolution}>
                         <Icon name="book" /> {st.showSolution ? 'Hide' : 'Show'} worked solution
                       </button>
@@ -513,6 +554,21 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                       </div>
                     </div>
                   )}
+                  {st.showSolution && (
+                    <div
+                      className="panel solution-panel"
+                      ref={(el) => {
+                        solutionRefs.current[i] = el;
+                      }}
+                    >
+                      <div className="panel-title">Worked solution</div>
+                      <div className="panel-body">
+                        {p.solution.map((s, k) => (
+                          <MathText className="solution-step" key={k} src={s} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {st.showScheme && (
                     <SchemePanel
                       part={p}
@@ -526,16 +582,6 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                       onClaim={showSelf ? (on) => setPart(i, { claimed: on, ticks: on ? p.scheme.map(() => true) : allowedTicks(p.scheme, st.ticks) }) : null}
                       onReport={report}
                     />
-                  )}
-                  {st.showSolution && (
-                    <div className="panel">
-                      <div className="panel-title">Worked solution</div>
-                      <div className="panel-body">
-                        {p.solution.map((s, k) => (
-                          <MathText className="solution-step" key={k} src={s} />
-                        ))}
-                      </div>
-                    </div>
                   )}
                 </section>
               );
@@ -558,6 +604,11 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
                 <Icon name="star" /> Full marks{parts.every((p) => helpUsed(p) === 0) ? ', no hints' : ''}!
               </span>
             )}
+            {allDone && !gaveUp && total > 0 && selfTotal === total && onMistakeList && (
+              <span className="put-right small">
+                <Icon name="check" /> Put right: off your mistake list
+              </span>
+            )}
             {(gaveUp || (allDone && selfTotal < total)) && chapter && (
               <a className="btn btn-small btn-ghost" href={href(`/learn/${chapter.ref}`)} onClick={() => void setFlag(chapter.ref, 'help')}>
                 <Icon name="info" /> Need help with {chapter.title}?
@@ -567,6 +618,11 @@ function QuestionViewInner({ inst, meta, number = 1, mode, setId, clock, onFinis
             <button className="btn btn-small btn-ghost keys-hint" onClick={() => setKeysHelp((v) => !v)} aria-expanded={keysHelp}>
               Keyboard shortcuts
             </button>
+            {onRetry && (gaveUp || (allDone && selfTotal < total)) && (
+              <button className="btn" onClick={onRetry}>
+                <Icon name="refresh" /> Try another like this
+              </button>
+            )}
             {onNext && (
               <button className={`btn ${allDone ? 'btn-primary' : ''}`} onClick={onNext}>
                 {allDone ? nextLabel : 'Skip'} <Icon name="next" />

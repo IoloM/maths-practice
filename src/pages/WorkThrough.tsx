@@ -8,7 +8,8 @@ import { SessionSummary, sessionTotals, upToDate } from '../components/SessionSu
 import { Loading, ErrorBox, plural } from '../components/bits';
 import { Icon } from '../components/Icon';
 import { pickNext } from '../lib/session';
-import { aboutTime, fullMarks, isFull, knows, newRun, practiceQuery, resumeSeed, runSetId, skillsFor, startOver, viewRun, whereIs, type Gap, type Run, type RunChapter, type RunView, type Skill } from '../lib/run-through';
+import { aboutTime, fullMarks, isFull, knows, newRun, practiceQuery, resumeSeed, runChapters, runSetId, skillsFor, startOver, viewRun, whereIs, type Gap, type Run, type RunChapter, type RunView, type Skill } from '../lib/run-through';
+import { nextMock, yourMock } from '../lib/mocks';
 import { loadRun, saveRun, useRun } from '../lib/useRun';
 import { useProgress } from '../lib/useProgress';
 import { useSettings } from '../lib/settings';
@@ -59,7 +60,11 @@ export function WorkThrough({ query }: { query: URLSearchParams }) {
   const { attempts } = useProgress();
   const saved = useRun();
   const run = useMemo(() => saved ?? newRun(), [saved]);
-  const view = useMemo(() => viewRun(run, attempts, course), [run, attempts, course]);
+  // with a mock coming up, the check covers just its chapters unless you chose everything
+  const mock = useMemo(() => nextMock(settings.mocks), [settings.mocks]);
+  const canScope = !!mock && !!runChapters(null, mock, course);
+  const only = useMemo(() => runChapters(run, mock, course), [run, mock, course]);
+  const view = useMemo(() => viewRun(run, attempts, course, only), [run, attempts, course, only]);
   const [shown, setShown] = useState<Shown | null>(null);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +88,7 @@ export function WorkThrough({ query }: { query: URLSearchParams }) {
       try {
         const all = await (await getStore()).allAttempts();
         const r = change((await loadRun()) ?? newRun());
-        const v = viewRun(r, all, course);
+        const v = viewRun(r, all, course, runChapters(r, mock, course));
         if (!v.next) {
           await saveRun({ ...r, now: undefined });
           setShown(null);
@@ -111,12 +116,16 @@ export function WorkThrough({ query }: { query: URLSearchParams }) {
         busy.current = false;
       }
     },
-    [course],
+    [course, mock],
   );
 
   useEffect(() => {
     void advance();
   }, [advance]);
+  const setScope = (scope: 'mock' | 'all') => {
+    setSummary(false);
+    void advance((r) => ({ ...r, scope }));
+  };
 
   // this question's attempt, with any marks you've given yourself since
   const mine = shown && attempts.find((a) => a.setId === shown.setId && a.templateId === shown.inst.templateId && a.seed === shown.inst.seed);
@@ -174,7 +183,17 @@ export function WorkThrough({ query }: { query: URLSearchParams }) {
           <p className="small muted" style={{ margin: 0 }}>
             {at ? [at.book, at.chapter, at.section].filter(Boolean).join(' › ') : <a href={href('/topics')}>← Topics</a>}
           </p>
-          <h1>Work through everything</h1>
+          <h1>{only && mock ? `Work through ${yourMock(mock.name)}` : 'Work through everything'}</h1>
+          {canScope && mock && (
+            <div className="scope-switch" role="group" aria-label="What to check">
+              <button type="button" className={`btn btn-small ${only ? 'on' : ''}`} aria-pressed={!!only} onClick={() => setScope('mock')}>
+                Only {yourMock(mock.name)} <span className="scope-n">· {mock.chapters.length} chapter{mock.chapters.length === 1 ? '' : 's'}</span>
+              </button>
+              <button type="button" className={`btn btn-small ${only ? '' : 'on'}`} aria-pressed={!only} onClick={() => setScope('all')}>
+                Everything
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <div className="run-progress">
@@ -214,7 +233,9 @@ export function WorkThrough({ query }: { query: URLSearchParams }) {
       {!shown && !finished && !error && <Loading label="Finding your next question…" />}
       {finished && !summary && (
         <section className="card stack" aria-labelledby="run-done-h">
-          <h2 id="run-done-h">{view.skipped.length ? 'That’s every skill except the ones you skipped' : 'That’s every skill checked'}</h2>
+          <h2 id="run-done-h">
+            {view.skipped.length ? 'That’s every skill except the ones you skipped' : only && mock ? `That’s every skill in ${yourMock(mock.name)} checked` : 'That’s every skill checked'}
+          </h2>
           <p style={{ margin: 0 }}>
             You know {view.known} of {view.total}. {view.gaps.length ? `Here ${view.gaps.length === 1 ? 'is the one' : `are the ${view.gaps.length}`} to practise: full marks on a question takes it off the list.` : view.skipped.length ? '' : 'Nothing left to practise.'}
           </p>
@@ -229,6 +250,11 @@ export function WorkThrough({ query }: { query: URLSearchParams }) {
               <a className={`btn ${view.skipped.length ? '' : 'btn-primary'}`} href={href('/practice', practiceQuery(view.gaps.map((g) => g.skill)))}>
                 <Icon name="play" /> Practise all {view.gaps.length}
               </a>
+            )}
+            {only && (
+              <button className="btn" onClick={() => setScope('all')}>
+                <Icon name="play" /> Check everything else
+              </button>
             )}
             <button className="btn" onClick={restart}>
               <Icon name="refresh" /> Start again
@@ -284,7 +310,7 @@ export function WorkThrough({ query }: { query: URLSearchParams }) {
       )}
       {!listFirst && gapCard}
       <details className="card run-chapters">
-        <summary>All chapters</summary>
+        <summary>{only && mock ? `All chapters in ${yourMock(mock.name)}` : 'All chapters'}</summary>
         <p className="small muted">Pick a chapter to carry on from there. Anything you haven’t checked before it comes round again at the end.</p>
         <ul className="list">
           {view.chapters.map((c) => {

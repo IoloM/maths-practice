@@ -111,8 +111,18 @@ export interface RunChapter {
   left: number;
 }
 
-export function viewRun(run: Run, attempts: Attempt[], course: Course): RunView {
-  const skills = skillsFor(course);
+/**
+ * The chapters the check covers: with a mock coming up, just the mock's (unless you chose everything),
+ * as long as some skill is in them; otherwise null, meaning every chapter.
+ */
+export function runChapters(run: Pick<Run, 'scope'> | null | undefined, mock: { chapters: readonly string[] } | null, course: Course): Set<string> | null {
+  if (!mock || run?.scope === 'all') return null;
+  const only = new Set(mock.chapters);
+  return skillsFor(course).some((s) => only.has(s.check.chapter)) ? only : null;
+}
+
+export function viewRun(run: Run, attempts: Attempt[], course: Course, only: ReadonlySet<string> | null = null): RunView {
+  const skills = only ? skillsFor(course).filter((s) => only.has(s.check.chapter)) : skillsFor(course);
   const goes = runAttempts(run, attempts);
   const full = fullMarks(run, attempts);
   const skips = new Set(run.skipped);

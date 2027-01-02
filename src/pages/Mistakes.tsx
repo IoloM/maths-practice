@@ -17,6 +17,8 @@ function Entry({ m, note }: { m: Mistake; note: MistakeNote | undefined }) {
   const reasons = note?.reasons ?? [];
   const toggle = (r: LossReason) => void updateNote(m.key, (n) => ({ ...n, reasons: reasons.includes(r) ? reasons.filter((x) => x !== r) : [...reasons, r] }));
   const fixed = m.fixedAt !== null;
+  const why = LOSS_REASONS.filter((r) => reasons.includes(r.id)).map((r) => r.label);
+  const saved = note?.note ?? '';
   return (
     <li className={`card mistake ${fixed || note?.sorted ? 'fixed' : ''}`}>
       <div className="mistake-head">
@@ -35,26 +37,6 @@ function Entry({ m, note }: { m: Mistake; note: MistakeNote | undefined }) {
           <Icon name="check" /> Put right on {when(m.fixedAt!)} with full marks
         </p>
       )}
-      <div className="why-chips" role="group" aria-label={`What went wrong on ${questionTitle(m.templateId)}`}>
-        {LOSS_REASONS.map((r) => (
-          <button key={r.id} type="button" className={`btn btn-small why ${reasons.includes(r.id) ? 'on' : ''}`} aria-pressed={reasons.includes(r.id)} onClick={() => toggle(r.id)}>
-            {r.label}
-          </button>
-        ))}
-      </div>
-      <label className="sr-only" htmlFor={`note-${m.key}`}>
-        Note to self about {questionTitle(m.templateId)}
-      </label>
-      <textarea
-        id={`note-${m.key}`}
-        className="mistake-note"
-        rows={2}
-        maxLength={500}
-        placeholder="Note to self: what to remember next time"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => text !== (note?.note ?? '') && void updateNote(m.key, (n) => ({ ...n, note: text }))}
-      />
       <div className="btn-row">
         <a className="btn btn-small btn-primary" href={questionHref(m.templateId, m.seed)}>
           Try it again
@@ -68,6 +50,40 @@ function Entry({ m, note }: { m: Mistake; note: MistakeNote | undefined }) {
           </button>
         )}
       </div>
+      {/* what went wrong and a note to self: one line until you open it */}
+      <details className="mistake-why">
+        <summary className="small">
+          {why.length || saved ? (
+            <span className="mistake-why-text">
+              {why.length > 0 && <b>{why.join(', ')}</b>}
+              {why.length > 0 && saved ? ' · ' : ''}
+              {saved && <span className="muted">“{saved}”</span>}
+            </span>
+          ) : (
+            <span className="muted">Why did you drop marks? Add a note</span>
+          )}
+        </summary>
+        <div className="why-chips" role="group" aria-label={`What went wrong on ${questionTitle(m.templateId)}`}>
+          {LOSS_REASONS.map((r) => (
+            <button key={r.id} type="button" className={`btn btn-small why ${reasons.includes(r.id) ? 'on' : ''}`} aria-pressed={reasons.includes(r.id)} onClick={() => toggle(r.id)}>
+              {r.label}
+            </button>
+          ))}
+        </div>
+        <label className="sr-only" htmlFor={`note-${m.key}`}>
+          Note to self about {questionTitle(m.templateId)}
+        </label>
+        <textarea
+          id={`note-${m.key}`}
+          className="mistake-note"
+          rows={2}
+          maxLength={500}
+          placeholder="Note to self: what to remember next time"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => text !== (note?.note ?? '') && void updateNote(m.key, (n) => ({ ...n, note: text }))}
+        />
+      </details>
     </li>
   );
 }

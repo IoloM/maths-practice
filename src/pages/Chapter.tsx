@@ -24,6 +24,13 @@ export function ChapterPage({ chapter: chRef }: { chapter: string }) {
   const byT = groupBy(attempts, (a) => a.templateId);
   if (!ch) return <ErrorBox>Unknown chapter {chRef}</ErrorBox>;
   const filtered = entries.filter((e) => e.difficulty >= dmin && e.difficulty <= dmax);
+  const tried = entries.filter((e) => byT.has(e.id)).length;
+  // question types you've tried and not got secure yet, weakest first
+  const weak = filtered
+    .map((e) => ({ e, m: byT.has(e.id) ? mastery(byT.get(e.id)!) : null }))
+    .filter((x): x is { e: (typeof filtered)[number]; m: number } => x.m !== null && x.m < 0.8)
+    .sort((a, b) => a.m - b.m)
+    .map((x) => x.e);
   const sections = [...new Set(entries.flatMap((e) => e.sections ?? ['']))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   return (
     <div className={`stack year-${ch.year}`}>
@@ -37,31 +44,43 @@ export function ChapterPage({ chapter: chRef }: { chapter: string }) {
         <span className="spacer" />
         <RagBadge mastery={mastery(entries.flatMap((e) => byT.get(e.id) ?? []))} />
       </div>
-      <div className="row-wrap">
-        <TopicFlagButtons chapter={chRef} />
-        <a className="btn btn-small" href={href(`/learn/${chRef}`)}>
-          <Icon name="book" /> Notes and videos
-        </a>
-      </div>
-      <div className="card row">
-        <label className="row small">
+      {/* the main thing to do here first; the rest underneath */}
+      <section className="card chapter-main" aria-label="Practise this chapter">
+        <p className="small muted chapter-summary">
+          {plural(entries.length, 'question type')}
+          {tried < entries.length && ` · ${entries.length - tried} not started`}
+          {weak.length > 0 && ` · ${weak.length} dropping marks`}
+        </p>
+        <div className="chapter-actions">
+          <button className="btn btn-primary" disabled={!filtered.length} onClick={() => navigate('/practice', { c: chRef, dmin, dmax })}>
+            <Icon name="play" /> Practise {plural(filtered.length, 'question type')}
+          </button>
+          {weak.length > 0 && weak.length < filtered.length && (
+            <a className="btn" href={href('/practice', { c: chRef, t: weak.map((e) => e.id).join(',') })}>
+              Just the {weak.length === 1 ? 'one' : weak.length} you’re dropping marks on
+            </a>
+          )}
+        </div>
+        <label className="row small muted chapter-difficulty">
           Difficulty from
-          <select value={dmin} onChange={(e) => setDmin(Math.min(Number(e.target.value), dmax))}>
+          <select value={dmin} onChange={(e) => setDmin(Math.min(Number(e.target.value), dmax))} aria-label="Lowest difficulty">
             {[1, 2, 3, 4, 5].map((d) => (
               <option key={d}>{d}</option>
             ))}
           </select>
           to
-          <select value={dmax} onChange={(e) => setDmax(Math.max(Number(e.target.value), dmin))}>
+          <select value={dmax} onChange={(e) => setDmax(Math.max(Number(e.target.value), dmin))} aria-label="Highest difficulty">
             {[1, 2, 3, 4, 5].map((d) => (
               <option key={d}>{d}</option>
             ))}
           </select>
         </label>
-        <span className="spacer" />
-        <button className="btn btn-primary" disabled={!filtered.length} onClick={() => navigate('/practice', { c: chRef, dmin, dmax })}>
-          <Icon name="play" /> Practise {plural(filtered.length, 'question type')}
-        </button>
+      </section>
+      <div className="row-wrap chapter-more">
+        <a className="btn btn-small" href={href(`/learn/${chRef}`)}>
+          <Icon name="book" /> Notes and videos
+        </a>
+        <TopicFlagButtons chapter={chRef} />
       </div>
       {sections.map((sec) => {
         const list = filtered.filter((e) => (e.sections ?? [''])[0] === sec);

@@ -848,3 +848,40 @@ axe on 13 views in light and dark) — all green.
   test fail now and then in CI.
 - Checked, nothing wrong: all 614 question pages and 37 other pages on an iPhone (no errors or overflow), and
   every main page on a phone and a desktop in light and dark.
+
+## Phase 44 — Ready for the Pure mock ✅ (2 Jan 2027)
+
+Looked at the site as Iolo uses it (20 free minutes, Work through everything, a missed skill, a wrong answer, a
+past paper, progress) and as a first-time friend would, counting taps, with before and after screenshots of every
+main page on a phone and a desktop in light and dark. No open problem reports. Speed (home 333 ms, a new question
+46 to 252 ms on a 4× slowed phone), offline practice and typing answers key by key (56 of 56 right on an iPhone and
+a Mac, 3 question types in each Pure mock chapter) were already fine, so nothing changed there.
+
+- **Mocks and school tests** (`lib/mocks.ts`, `components/Mocks.tsx`, Settings › Mocks and tests): a name, a date
+  and the chapters in it (ticked by textbook, with All and None). Synced with the other settings. A link fills it
+  in: `#/settings?mock=Pure%20mock&date=2027-01-13&ch=P1,P2.1-7` (the same name again changes that mock rather
+  than adding another). Until the day is over:
+  - the home page counts down to it first, and says what's in it ("Pure Year 1 and Pure Year 2 chapters 1 to 7");
+  - Work through everything checks only its skills, with a switch for everything (`Run.scope`, `runChapters`);
+  - the plan's topic to practise is the weakest one in it (from 28 days before), and the weekly timed paper
+    says when it is;
+  - Topics has a tab for it, weakest chapter first, with "Mix questions from all of it" (`/practice?c=…&from=mock`);
+  - Exams has a full and a half practice paper on only its chapters (`mockPaper`, ids `mock-<id>`), which count
+    towards the grade like the other mock papers.
+- **Home**: one status area (the countdown and Work through), the plan, then smaller tiles in two columns on a
+  phone; the old priority list and the long introduction are gone unless you're new. The run card offers
+  "Practise the N you missed" once the check is done. The plan's minutes leave out the weekly paper.
+- **Reviews**: the plan asks for 6 a day at most, the most overdue first ("The most overdue of the 101 due"),
+  rather than every card that is due.
+- **A wrong answer**: the feedback box shows the right answer with "See how to do it", which opens the worked
+  solution above the mark scheme (the separate "Show worked solution" button waits until it is open), and "Try
+  another like this" gives a new question of the same type. Full marks on a type that is in the mistake
+  notebook says "Put right: off your mistake list".
+- **Chapter page**: a card with the Practise button first, a count of what's not started and what's dropping
+  marks, and "Just the N you're dropping marks on"; notes and the help and learn marks sit under it.
+- **Mistake notebook**: the reason chips and the note fold into one line ("Why did you drop marks? Add a note",
+  or what you chose), so each entry is about half the height.
+- Look: the course choice and the easier-font tick line up with their text on a phone.
+- Tests: `tests/mocks.test.ts` (chapters, the next mock, its papers, the scoped check, the plan) and
+  `e2e/mock.spec.ts` (the link, home, Work through, Topics, Exams, taking it off, adding by hand, a wrong answer,
+  put right, a chapter's weak types, with accessibility checks).
