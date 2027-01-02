@@ -95,12 +95,19 @@ let flushing = false;
 export function flushReports(): Promise<void> {
   if (flushing) return Promise.resolve();
   const q = loadQ(); if (!q.length) return Promise.resolve();
-  flushing = true; const keep: Ev[] = [];
+  flushing = true; const done: Record<string, 1> = {};
   let p: Promise<void> = Promise.resolve();
   for (const ev of q) {
-    p = p.then(() => send(ev).then(() => undefined).catch(() => { keep.push(ev); }));
+    // record what actually lands; a failed send is simply left in the queue to retry
+    p = p.then(() => send(ev).then(() => { if (ev && ev.dedupe_key) done[ev.dedupe_key] = 1; }, () => { /* keep */ }));
   }
-  return p.then(() => { saveQ(keep); flushing = false; }).catch(() => { flushing = false; });
+  return p.then(() => {
+    const cur = loadQ();                              // re-read: an attempt may have been queued during the flush
+    const rest = cur.filter((ev) => !(ev && done[ev.dedupe_key]));
+    saveQ(rest);                                      // drop only what landed, never overwrite new work
+    flushing = false;
+    if (rest.length && Object.keys(done).length) { try { setTimeout(() => void flushReports(), 0); } catch { /* ignore */ } }  // progress made, more waiting: drain now
+  }).catch(() => { flushing = false; });
 }
 
 function isIolo(): boolean {
